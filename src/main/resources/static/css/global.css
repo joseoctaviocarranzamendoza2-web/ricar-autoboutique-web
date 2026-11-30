@@ -1277,20 +1277,18 @@ button, .btn, a { touch-action: manipulation; }
     }
 }
 
-#modalLogin .modal-dialog {
-    max-width: min(34.375rem, calc(100vw - 2rem));
+#modalLogin .modal-dialog,
+#modalPinSupremo .modal-dialog {
+    max-width: min(550px, calc(100vw - 2rem));
 }
 
 #modalRegister .modal-dialog {
     max-width: min(50rem, calc(100vw - 2rem));
 }
 
-#modalPinSupremo .pin-supremo-dialog {
-    max-width: min(550px, calc(100vw - 2rem));
-}
-
 #pinSupremo {
     text-align: center;
+    padding-left: 67px !important;
 }
 
 .modal-body, .modal-header, .modal-footer { min-width: 0; }

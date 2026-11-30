@@ -24,6 +24,40 @@ html, body {
     padding: 0;
 }
 
+/* Mantiene la barra de scroll institucional inamovible para prevenir cualquier ensanchamiento o salto horizontal de la página */
+html {
+    overflow-y: scroll !important;
+}
+
+/* Previene que Bootstrap añada padding-right o altere el ancho del body al abrir modales */
+body.modal-open {
+    padding-right: 0 !important;
+}
+
+/* Modales: permiten scroll vertical nativo pero sin mostrar barras secundarias que dupliquen o manchen de gris el borde */
+.modal {
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    scrollbar-width: none !important;
+    -ms-overflow-style: none !important;
+}
+
+/* Oculta la scrollbar secundaria del contenedor modal en Chrome, Edge y Safari */
+.modal::-webkit-scrollbar {
+    display: none !important;
+    width: 0 !important;
+    height: 0 !important;
+    background: transparent !important;
+}
+
+.modal::-webkit-scrollbar-thumb,
+.modal::-webkit-scrollbar-track,
+.modal::-webkit-scrollbar-corner {
+    display: none !important;
+    background: transparent !important;
+    border: none !important;
+}
+
 /* Estilo base del body: Tipografía y fondo neutro para áreas administrativas */
 body {
     font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
@@ -379,7 +413,7 @@ body {
     border: 1.5px solid var(--color-blanco);
 }
 
-/* Avatar del usuario en topbar: Iniciales en caja redondeada */
+/* Botón de configuración del perfil en topbar */
 .admin-avatar {
     width: 36px;
     height: 36px;
@@ -392,6 +426,10 @@ body {
     font-size: 0.88rem;
     font-weight: 700;
     cursor: pointer;
+}
+
+.admin-avatar i {
+    font-size: 1rem;
 }
 
 /* Estado DESACTIVADO (bell-muted) - Reposo: Celeste institucional #56aee8 permanente */
@@ -685,6 +723,17 @@ body {
     margin: 0;
 }
 
+#sec-dashboard .admin-card-title > i {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1em;
+    height: 1em;
+    font-size: 1em;
+    line-height: 1;
+    vertical-align: middle;
+}
+
 /* Botones en header de tarjeta: Altura estandarizada para garantizar alineación de líneas divisorias */
 .admin-card-header .btn:not(.btn-exportar-excel):not(.btn-exportar-pdf) {
     height: 30px;
@@ -729,6 +778,14 @@ body {
     padding: 12px 14px;
     vertical-align: middle;
     border-color: #f1f5f9;
+}
+
+.dashboard-data-text {
+    font-family: inherit;
+    font-size: 0.855rem;
+    font-weight: 400;
+    line-height: 1.35;
+    color: var(--color-oscuro);
 }
 
 /* Hover en filas de tabla: Resalta fila para legibilidad */
@@ -990,6 +1047,7 @@ body {
     border-radius: 8px;
     padding: 8px 12px;
     font-size: 14px;
+    line-height: normal;
     transition: all 0.2s;
     height: 38px;
 }
@@ -1095,6 +1153,64 @@ body {
     white-space: nowrap;
     font-weight: 500;
     line-height: 1.2;
+}
+
+.admin-card-body.categoria-card-body {
+    padding-top: 10px !important;
+}
+
+.categoria-controls-bar {
+    margin: 0 -20px 12px;
+    padding: 0 24px 10px;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.categoria-tipo-switch {
+    display: flex;
+    width: 100%;
+    gap: 8px;
+    margin: 0;
+}
+
+.btn-categoria-tipo {
+    flex: 1;
+    min-width: 0;
+    min-height: 36px;
+    padding: 6px 12px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    border: 1px solid var(--color-celeste);
+    border-radius: 8px;
+    background: var(--color-celeste);
+    color: #ffffff;
+    font: inherit;
+    font-size: 0.82rem;
+    font-weight: 600;
+    line-height: 1.2;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.btn-categoria-tipo:hover,
+.btn-categoria-tipo:active,
+.btn-categoria-tipo.active {
+    border-color: var(--color-azul-oscuro);
+    background: var(--color-azul-oscuro);
+    color: #ffffff;
+}
+
+.btn-categoria-tipo:focus-visible {
+    outline: 2px solid var(--color-azul-oscuro);
+    outline-offset: 2px;
+}
+
+.btn-categoria-tipo i {
+    color: inherit;
+    font-size: 0.95rem;
+    font-weight: 400;
 }
 
 /* ========================================================
@@ -1361,6 +1477,7 @@ body {
     border-radius: 9px;
     border: 1.5px solid #dbe5f0;
     font-size: 0.9rem;
+    line-height: normal;
     color: var(--color-oscuro);
     padding: 0.5rem 0.85rem;
     transition: border-color 0.2s ease, box-shadow 0.2s ease;
@@ -1561,41 +1678,6 @@ body {
     align-items: center;
 }
 
-/* Modal Editar Datos: Cabecera con borde celeste corporativo y acento visual */
-#modalEditarDatos .modal-header {
-    border-bottom: 3px solid var(--color-celeste) !important;
-}
-
-#modalEditarDatos .modal-title::before {
-    background-color: var(--color-celeste) !important;
-}
-
-/* Modal Editar Datos: Campos de nombres, apellidos, teléfono y ciudad activan borde celeste (#56aee8) al pasar el cursor (hover) */
-#modalEditarDatos .form-control,
-#editNombres,
-#editApellidos,
-#editTelefono,
-#editCiudad {
-    border: 1.5px solid #dbe5f0 !important;
-    border-radius: 8px !important;
-    transition: border-color 0.2s ease, box-shadow 0.2s ease !important;
-}
-
-#modalEditarDatos .form-control:hover,
-#modalEditarDatos .form-control:focus,
-#editNombres:hover,
-#editNombres:focus,
-#editApellidos:hover,
-#editApellidos:focus,
-#editTelefono:hover,
-#editTelefono:focus,
-#editCiudad:hover,
-#editCiudad:focus {
-    border-color: var(--color-celeste, #56aee8) !important;
-    box-shadow: none !important;
-    outline: none !important;
-}
-
 /* Modal Editar Datos: Botones alineados matemáticamente con los campos y control estricto de 2 estados */
 .btn-modal-cancelar,
 .btn-modal-guardar {
@@ -1761,35 +1843,28 @@ body {
     color: #fff;
 }
 /* Responsive final: panel gerente */
-@media (max-width: 1199.98px) {
-    #mainContent { min-width: 0; }
-    .admin-card, .kpi-card { min-width: 0; }
-    .admin-card-header { min-width: 0; flex-wrap: wrap; gap: .5rem; }
-    .admin-card-title { overflow-wrap: anywhere; }
-    .admin-table { min-width: 680px; }
-    .filtros-ventas, #filtrosVentas, #filtrosUsuarios { min-width: 0; }
-}
-
 @media (max-width: 767.98px) {
-    #mainContent { padding: 1rem !important; }
-    .kpi-card { padding: 1rem !important; }
-    .admin-card-header { padding: .85rem 1rem !important; }
-    .admin-card-body { padding: 1rem !important; overflow-wrap: anywhere; }
-    .admin-table { font-size: .78rem; }
-    .admin-card-body .row > * { min-width: 0; }
-    .admin-card-body .btn { min-height: 40px; }
-    .tab-ventas-btn, .btn-filtro-rol { min-height: 42px !important; }
-    .ventas-tabs-nav { max-width: 100%; flex-wrap: wrap; }
-    .paginacion-resumen-paginas { width: 100%; text-align: center; }
-    #sec-reportes .row.g-3 .admin-card-header .admin-card-title { font-size: .88rem !important; }
-}
+    #mainContent,
+    .admin-card,
+    .kpi-card {
+        min-width: 0;
+    }
 
-@media (max-width: 420px) {
-    #mainContent { padding: .75rem !important; }
-    .admin-card-body { padding: .75rem !important; }
-    .admin-table { min-width: 600px; }
-    .ventas-tabs-nav { width: 100%; }
-    .tab-ventas-btn { flex: 1 1 100%; justify-content: center; }
+    .admin-card-header {
+        min-width: 0;
+        flex-wrap: wrap;
+        gap: .5rem;
+    }
+
+    .admin-card-title {
+        overflow-wrap: anywhere;
+    }
+
+    .filtros-ventas,
+    #filtrosVentas,
+    #filtrosUsuarios {
+        min-width: 0;
+    }
 }
 
 @media (max-width: 991px) {
@@ -1801,7 +1876,10 @@ body {
         overscroll-behavior: contain;
         padding-bottom: env(safe-area-inset-bottom);
     }
-    #sidebar .sidebar-nav { padding-bottom: 1rem; }
+    #sidebar .sidebar-nav {
+        padding-bottom: 1rem;
+    }
+
     #sidebar .sidebar-link {
         min-height: 46px;
         white-space: normal;
@@ -1810,24 +1888,124 @@ body {
 }
 
 @media (max-width: 767.98px) {
+    #mainContent {
+        padding: 1rem !important;
+    }
+
+    .kpi-card {
+        padding: 1rem !important;
+    }
+
+    .admin-card-header {
+        padding: .85rem 1rem !important;
+    }
+
+    .admin-card-body {
+        padding: 1rem !important;
+        overflow-wrap: anywhere;
+    }
+
+    .admin-card-body.categoria-card-body {
+        padding-top: 8px !important;
+    }
+
+    .categoria-controls-bar {
+        margin-right: -16px;
+        margin-left: -16px;
+        padding-right: 20px;
+        padding-bottom: 8px;
+        padding-left: 20px;
+    }
+
+    .admin-table {
+        min-width: 680px;
+        font-size: .78rem;
+    }
+
+    .admin-card-body .row > * {
+        min-width: 0;
+    }
+
+    .admin-card-body .btn {
+        min-height: 40px;
+    }
+
+    .tab-ventas-btn,
+    .btn-filtro-rol {
+        min-height: 42px !important;
+    }
+
+    .ventas-tabs-nav {
+        max-width: 100%;
+        flex-wrap: wrap;
+    }
+
+    .paginacion-resumen-paginas {
+        width: 100%;
+        text-align: center;
+    }
+
+    #sec-reportes .row.g-3 .admin-card-header .admin-card-title {
+        font-size: .88rem !important;
+    }
+
     #sec-dashboard .table-responsive > table,
     #sec-ventas .table-responsive > table,
     #sec-reportes .table-responsive > table,
     #sec-usuarios .table-responsive > table,
     .table-responsive:has(#tbodyVentas) > table,
-    .table-responsive:has(#tbodyUsuariosGestion) > table { min-width: 720px; }
+    .table-responsive:has(#tbodyUsuariosGestion) > table {
+        min-width: 720px;
+    }
 
-    #sec-dashboard .table-responsive td:nth-child(1),
     #sec-ventas .table-responsive td:nth-child(1),
     #sec-reportes .table-responsive td:nth-child(1),
-    #sec-usuarios .table-responsive td:nth-child(1) { white-space: nowrap; }
+    #sec-usuarios .table-responsive td:nth-child(1) {
+        white-space: nowrap;
+    }
 
     #sec-dashboard .table-responsive td:nth-child(4),
-    #sec-ventas .table-responsive td:nth-child(4) { min-width: 120px; }
+    #sec-ventas .table-responsive td:nth-child(4) {
+        min-width: 120px;
+    }
 
     #sec-ventas .table-responsive td:nth-child(3),
-    #sec-usuarios .table-responsive td:nth-child(1) { min-width: 150px; }
+    #sec-usuarios .table-responsive td:nth-child(1) {
+        min-width: 150px;
+    }
 
     #sec-ventas .table-responsive td:last-child,
-    #sec-usuarios .table-responsive td:last-child { min-width: 120px; }
+    #sec-usuarios .table-responsive td:last-child {
+        min-width: 120px;
+    }
+}
+
+@media (max-width: 420px) {
+    #mainContent {
+        padding: .75rem !important;
+    }
+
+    .admin-card-body {
+        padding: .75rem !important;
+    }
+
+    .categoria-controls-bar {
+        margin-right: -12px;
+        margin-left: -12px;
+        padding-right: 16px;
+        padding-left: 16px;
+    }
+
+    .table-responsive > .admin-table {
+        min-width: 600px;
+    }
+
+    .ventas-tabs-nav {
+        width: 100%;
+    }
+
+    .tab-ventas-btn {
+        flex: 1 1 100%;
+        justify-content: center;
+    }
 }

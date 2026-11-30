@@ -1,5 +1,6 @@
 package com.mecatools.web.api;
 
+import com.mecatools.web.dto.ActualizarPerfilRequest;
 import com.mecatools.web.models.Usuario;
 import com.mecatools.web.security.UsuarioDetails;
 import com.mecatools.web.services.UsuarioService;
@@ -8,8 +9,10 @@ import org.springframework.security.core.Authentication;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.BindingResult;
+import org.springframework.validation.FieldError;
 import org.springframework.web.bind.annotation.*;
 import java.util.List;
+import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.NoSuchElementException;
 
@@ -142,16 +145,25 @@ public class UsuarioApiController {
 
     // Método para editar el perfil de un cliente existente. Valida los datos recibidos y devuelve una respuesta HTTP con el estado OK y el cliente editado, o un estado Not Found si no se encuentra el cliente.
     @PutMapping("/{id}")
-    public ResponseEntity<?> editarPerfil(@PathVariable Long id, @RequestBody Map<String, String> body, Authentication auth) {
+    public ResponseEntity<?> editarPerfil(@PathVariable Long id, @Valid @RequestBody ActualizarPerfilRequest body, BindingResult result, Authentication auth) {
         UsuarioDetails usuarioAutenticado = (UsuarioDetails) auth.getPrincipal();
         boolean esAdministrador = auth.getAuthorities().stream().anyMatch(a -> "administrador".equals(a.getAuthority()));
         if (!esAdministrador && !id.equals(usuarioAutenticado.getUsuario().getId())) {
             return ResponseEntity.status(HttpStatus.FORBIDDEN).body(Map.of("error", "No puedes editar otro usuario"));
         }
+        if (result.hasErrors()) {
+            Map<String, String> fieldErrors = new LinkedHashMap<>();
+            for (FieldError fieldError : result.getFieldErrors()) {
+                fieldErrors.putIfAbsent(fieldError.getField(), fieldError.getDefaultMessage());
+            }
+            return ResponseEntity.badRequest().body(Map.of("fieldErrors", fieldErrors));
+        }
         try {
             return ResponseEntity.ok(usuarioService.editarPerfil(id, body));
         } catch (NoSuchElementException e) {
             return ResponseEntity.notFound().build();
+        } catch (IllegalStateException e) {
+            return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of("error", e.getMessage()));
         }
     }
 

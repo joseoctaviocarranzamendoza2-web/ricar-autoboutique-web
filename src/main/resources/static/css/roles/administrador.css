@@ -25,6 +25,40 @@ body {
     padding: 0;
 }
 
+/* Mantiene la barra de scroll institucional inamovible para prevenir cualquier ensanchamiento o salto horizontal de la página */
+html {
+    overflow-y: scroll !important;
+}
+
+/* Previene que Bootstrap añada padding-right o altere el ancho del body al abrir modales */
+body.modal-open {
+    padding-right: 0 !important;
+}
+
+/* Modales: permiten scroll vertical nativo pero sin mostrar barras secundarias que dupliquen o manchen de gris el borde */
+.modal {
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    scrollbar-width: none !important;
+    -ms-overflow-style: none !important;
+}
+
+/* Oculta la scrollbar secundaria del contenedor modal en Chrome, Edge y Safari */
+.modal::-webkit-scrollbar {
+    display: none !important;
+    width: 0 !important;
+    height: 0 !important;
+    background: transparent !important;
+}
+
+.modal::-webkit-scrollbar-thumb,
+.modal::-webkit-scrollbar-track,
+.modal::-webkit-scrollbar-corner {
+    display: none !important;
+    background: transparent !important;
+    border: none !important;
+}
+
 /* Cuerpo principal: Define fuente, fondo neutro y color por defecto */
 body {
     font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
@@ -379,7 +413,7 @@ body {
     border: 1.5px solid var(--color-blanco);
 }
 
-/* Avatar admin: Avatar cuadrado con iniciales, estilo clickable */
+/* Botón de configuración del perfil de administrador */
 .admin-avatar {
     width: 36px;
     height: 36px;
@@ -392,6 +426,19 @@ body {
     font-size: 0.88rem;
     font-weight: 700;
     cursor: pointer;
+    padding: 0;
+    border: 0;
+    line-height: 1;
+}
+
+.admin-avatar i {
+    font-size: 1rem;
+    font-weight: 400;
+}
+
+.admin-avatar:focus-visible {
+    outline: 2px solid var(--color-celeste);
+    outline-offset: 2px;
 }
 
 /* Estado DESACTIVADO (bell-muted) - Reposo: Celeste institucional #56aee8 permanente */
@@ -1449,6 +1496,7 @@ body {
     border-radius: 8px;
     padding: 8px 12px;
     font-size: 14px;
+    line-height: normal;
     transition: all 0.2s;
     height: 38px;
 }
@@ -1495,6 +1543,7 @@ textarea.form-control {
     border-radius: 8px;
     padding: 8px 12px;
     font-size: 14px;
+    line-height: normal;
     transition: all 0.2s;
     min-height: 114px;
     height: 114px;
@@ -1865,41 +1914,6 @@ textarea.form-control {
     outline: none !important;
 }
 
-/* Modal Editar Datos: Cabecera con borde celeste corporativo y acento visual */
-#modalEditarDatos .modal-header {
-    border-bottom: 3px solid var(--color-celeste) !important;
-}
-
-#modalEditarDatos .modal-title::before {
-    background-color: var(--color-celeste) !important;
-}
-
-/* Modal Editar Datos: Campos de nombres, apellidos, teléfono y ciudad activan borde celeste (#56aee8) al pasar el cursor (hover) */
-#modalEditarDatos .form-control,
-#editNombres,
-#editApellidos,
-#editTelefono,
-#editCiudad {
-    border: 1.5px solid #dbe5f0 !important;
-    border-radius: 8px !important;
-    transition: border-color 0.2s ease, box-shadow 0.2s ease !important;
-}
-
-#modalEditarDatos .form-control:hover,
-#modalEditarDatos .form-control:focus,
-#editNombres:hover,
-#editNombres:focus,
-#editApellidos:hover,
-#editApellidos:focus,
-#editTelefono:hover,
-#editTelefono:focus,
-#editCiudad:hover,
-#editCiudad:focus {
-    border-color: var(--color-celeste, #56aee8) !important;
-    box-shadow: none !important;
-    outline: none !important;
-}
-
 /* Modal Editar Datos: Botones alineados matemáticamente con los campos y control estricto de 2 estados */
 .btn-modal-cancelar,
 .btn-modal-guardar {
@@ -2254,8 +2268,8 @@ textarea.form-control {
 /* Ancho ampliado para los modales de Cancelar Cita, Inhabilitar Usuario y Habilitar Usuario */
 .modal-confirmacion-ext,
 #dialogModalEliminar.modal-confirmacion-ext {
-    --bs-modal-width: 580px !important;
-    max-width: min(580px, 95vw) !important;
+    --bs-modal-width: 560px !important;
+    max-width: min(560px, 95vw) !important;
     width: 100% !important;
 }
 
@@ -2754,10 +2768,105 @@ textarea.form-control {
     color: #ffffff !important;
 }
 
+@media (max-width: 767.98px) {
+    .admin-card,
+    .kpi-card,
+    .admin-card-body,
+    .admin-card-header {
+        min-width: 0;
+    }
+
+    .admin-card-header {
+        flex-wrap: wrap;
+        gap: .5rem;
+    }
+
+    .admin-card-title {
+        overflow-wrap: anywhere;
+    }
+}
+
+@media (max-width: 991px) {
+    #sidebar.mobile-open {
+        width: min(var(--ancho-sidebar), 86vw);
+        max-width: 300px;
+        height: 100dvh;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        padding-bottom: env(safe-area-inset-bottom);
+    }
+
+    #sidebar .sidebar-link {
+        min-height: 46px;
+        white-space: normal;
+        overflow-wrap: break-word;
+    }
+}
+
+@media (max-width: 767.98px) {
+    .admin-card-body {
+        padding: 1rem !important;
+        overflow-wrap: anywhere;
+    }
+
+    .admin-card-header {
+        padding: .85rem 1rem !important;
+    }
+
+    .admin-table {
+        min-width: 680px;
+        font-size: .78rem;
+    }
+
+    .admin-card-body .row > * {
+        min-width: 0;
+    }
+
+    .admin-card-body .btn {
+        min-height: 40px;
+    }
+
+    .table-responsive:has(#tablaCitas) > table,
+    .table-responsive:has(#tablaClientes) > table,
+    .table-responsive:has(#tablaComprasCliente) > table {
+        min-width: 760px;
+    }
+
+    #tablaCitas td:nth-child(4),
+    #tablaCitas td:nth-child(5) {
+        min-width: 130px;
+    }
+
+    #tablaClientes td:nth-child(2) {
+        min-width: 170px;
+    }
+
+    #tablaClientes td:nth-child(6) {
+        min-width: 120px;
+    }
+
+    #tablaComprasCliente td:nth-child(2) {
+        min-width: 190px;
+    }
+
+    #tablaComprasCliente td:last-child {
+        min-width: 145px;
+    }
+}
+
+@media (max-width: 420px) {
+    .admin-card-body {
+        padding: .75rem !important;
+    }
+
+    .table-responsive > .admin-table {
+        min-width: 600px;
+    }
+}
 
 
 /* Responsive final: panel administrador */
-@media (max-width: 1199.98px) {
+@media (max-width: 767.98px) {
     .admin-card, .kpi-card, .admin-card-body, .admin-card-header { min-width: 0; }
     .admin-card-header { flex-wrap: wrap; gap: .5rem; }
     .admin-card-title { overflow-wrap: anywhere; }

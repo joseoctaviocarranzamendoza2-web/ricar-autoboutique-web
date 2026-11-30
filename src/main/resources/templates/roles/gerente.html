@@ -11,9 +11,9 @@
     <!-- Bootstrap Icons 1.11.3 CDN: Iconos SVG usados en sidebar, KPIs y botones de acción del panel -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
     <!-- global.css: Estilos compartidos entre todos los roles; incluye variables de color y utilidades generales -->
-    <link rel="stylesheet" th:href="@{/css/global.css(v='2.3')}">
+    <link rel="stylesheet" th:href="@{/css/global.css(v='4.7')}">
     <!-- gerente.css: Define estilos exclusivos del panel gerente, incluidos sidebar, topbar, tarjetas, tablas y layout SPA -->
-    <link rel="stylesheet" th:href="@{/css/roles/gerente.css(v='7.1')}">
+    <link rel="stylesheet" th:href="@{/css/roles/gerente.css(v='7.16')}">
     <!-- Favicon del sitio -->
     <link rel="icon" th:href="@{/img/icono/icon.png}" type="image/png">
     <script th:inline="javascript">
@@ -90,8 +90,9 @@
                 <span id="badgeCampanaNotif" class="badge-notif-pill d-none" role="status" aria-live="polite">0</span>
             </button>
             <div class="dropdown">
-                <!-- Desplegable Bootstrap para acciones de cuenta del gerente, nombre inyectado por Thymeleaf con valor predeterminado seguro; esto permite editar perfil o cerrar sesión desde el header sin salir del panel -->
-                <div class="admin-avatar dropdown-toggle" data-bs-toggle="dropdown" id="gerenteNombreAvatar" role="button" tabindex="0" title="Perfil" aria-label="Menú de perfil de gerente">G</div>
+                <button class="admin-avatar dropdown-toggle" data-bs-toggle="dropdown" id="gerenteNombreAvatar" type="button" title="Editar perfil" aria-label="Editar perfil">
+                    <i class="bi bi-gear" aria-hidden="true"></i>
+                </button>
                 <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0">
                     <li>
                         <h6 class="dropdown-header" id="gerenteNombreMenu" th:text="${param.nombre != null ? param.nombre : 'gerente'}">gerente</h6>
@@ -114,13 +115,13 @@
     <main id="mainContent">
         <!-- Sección Dashboard visible por defecto; gerente.js carga métricas, KPIs y gráficos dinámicamente tras inicializar el panel. Cada sección se oculta o muestra sin recarga mediante la función mostrarSeccion() -->
         <section id="sec-dashboard" class="admin-section" th:classappend="${seccionActiva == 'dashboard' || seccionActiva == null ? 'active' : ''}">
-            <div class="row g-3 mb-4">
+            <div class="row g-4 mb-4">
                 <div class="col-6 col-md-3">
                     <div class="kpi-card">
-                        <div class="kpi-icon" style="background-color: #56aee8 !important;"><i class="bi bi-credit-card" style="color: #ffffff !important;"></i></div>
+                        <div class="kpi-icon" style="background-color: #56aee8 !important;"><i class="bi bi-people" style="color: #ffffff !important;"></i></div>
                         <div>
-                            <div class="kpi-value">S/ 0</div>
-                            <div class="kpi-label">Ventas de este mes</div>
+                            <div class="kpi-value">0</div>
+                            <div class="kpi-label">Clientes registrados</div>
                         </div>
                     </div>
                 </div>
@@ -144,16 +145,16 @@
                 </div>
                 <div class="col-6 col-md-3">
                     <div class="kpi-card">
-                        <div class="kpi-icon" style="background-color: #56aee8 !important;"><i class="bi bi-people" style="color: #ffffff !important;"></i></div>
+                        <div class="kpi-icon" style="background-color: #56aee8 !important;"><i class="bi bi-gear" style="color: #ffffff !important;"></i></div>
                         <div>
                             <div class="kpi-value">0</div>
-                            <div class="kpi-label">Clientes registrados</div>
+                            <div class="kpi-label">Servicios activos</div>
                         </div>
                     </div>
                 </div>
             </div>
-            <!-- KPIs en el dashboard: Métricas clave de ventas, citas, inventario y clientes que se actualizan desde el JS del panel -->
-            <div class="row g-3 mb-4">
+            <!-- KPIs en el dashboard: métricas de clientes, citas, productos y servicios -->
+            <div class="row g-4 mb-4">
                 <div class="col-lg-8 d-flex">
                     <!-- Lienzo del gráfico poblado por Chart.js con datos del dashboard del gerente; gerente.js inicializa ambos gráficos con métricas de ventas y compara por período -->
                     <div class="admin-card w-100 h-100 d-flex flex-column">
@@ -164,9 +165,9 @@
                                 <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-2" id="btnAnioNext" onclick="cambiarAnioVentas(1); this.blur();" title="Año siguiente"><i class="bi bi-chevron-right"></i></button>
                             </div>
                         </div>
-                        <div class="admin-card-body flex-grow-1 p-3">
+                        <div class="admin-card-body flex-grow-1 d-flex flex-column p-3">
                             <!-- Gráfico de ventas cargado con Chart.js y datos de procesos internos del panel gerente -->
-                            <div class="chart-ventas-wrapper position-relative w-100" style="height: 280px; min-height: 280px;">
+                            <div class="chart-ventas-wrapper position-relative w-100 flex-grow-1" style="min-height: 280px;">
                                 <canvas id="chartVentas"></canvas>
                             </div>
                         </div>
@@ -174,8 +175,12 @@
                 </div>
                 <div class="col-lg-4 d-flex">
                     <div class="admin-card w-100 h-100 d-flex flex-column">
-                        <div class="admin-card-header">
+                        <div class="admin-card-header categoria-card-header">
                             <h6 class="admin-card-title mb-0"><i class="bi bi-pie-chart me-2"></i>Por Categoría</h6>
+                            <div class="categoria-tipo-switch" role="group" aria-label="Tipo de categorías">
+                                <button type="button" class="btn-categoria-tipo active" id="btnCategoriasProductos" aria-pressed="true" onclick="cambiarTipoGraficoCategorias('productos')">Productos</button>
+                                <button type="button" class="btn-categoria-tipo" id="btnCategoriasServicios" aria-label="Servicios" aria-pressed="false" onclick="cambiarTipoGraficoCategorias('servicios')"><i class="bi bi-gear" aria-hidden="true"></i>Servicios</button>
+                            </div>
                         </div>
                         <div class="admin-card-body flex-grow-1 d-flex flex-column justify-content-between">
                             <div class="chart-doughnut-wrapper position-relative" style="height: 185px;">
@@ -186,7 +191,7 @@
                     </div>
                 </div>
             </div>
-            <div class="row g-3">
+            <div class="row g-4">
                 <div class="col-lg-6 d-flex">
                     <div class="admin-card w-100 h-100 d-flex flex-column">
                         <div class="admin-card-header">
@@ -242,7 +247,7 @@
                     <!-- Filtros de ventas para búsqueda y rango de fechas; en el archivo gerente.js se espera manejar la lógica de filtrado y actualización de la tabla sin recargar la página, usando estas entradas para buscar texto y fechas -->
                     <div class="row g-2 align-items-center">
                         <div class="col-12 col-md-4">
-                            <input type="text" class="form-control" id="filtroVentasBuscar" placeholder="Buscar cliente, producto o servicio...">
+                            <input type="text" class="form-control" id="filtroVentasBuscar" placeholder="Buscar cliente, producto o servicio..." title="Buscar cliente, producto o servicio...">
                         </div>
                         <div class="col-6 col-md-2">
                             <input type="date" class="form-control" id="filtroVentasDesde" title="Fecha inicial">
@@ -251,7 +256,7 @@
                             <input type="date" class="form-control" id="filtroVentasHasta" title="Fecha final">
                         </div>
                         <div class="col-6 col-md-2">
-                            <button type="button" class="btn btn-sm btn-filtrar-ventas w-100" id="btnFiltrarVentas"><i class="bi bi-search me-1"></i>Filtrar</button>
+                            <button type="button" class="btn btn-sm btn-filtrar-ventas w-100" id="btnFiltrarVentas" onclick="this.blur()"><i class="bi bi-search me-1"></i>Filtrar</button>
                         </div>
                         <div class="col-6 col-md-2">
                             <button type="button" class="btn btn-sm btn-limpiar-filtros w-100" id="btnLimpiarFiltrosVentas" onclick="limpiarFiltrosVentas(); this.blur();"><i class="bi bi-arrow-counterclockwise me-1"></i>Limpiar filtros</button>
@@ -492,40 +497,43 @@
         </section>
     </main>
     <!-- Modal de edición del gerente usa marcado de modal Bootstrap y JS personalizado que salvaguarda los datos antes de enviar cambios al servidor -->
-    <div class="modal fade" id="modalEditarDatos" tabindex="-1">
+    <div class="modal fade" id="modalEditarDatos" tabindex="-1" aria-labelledby="modalEditarDatosTitulo" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content">
-                <div class="modal-header" style="background:var(--azul-oscuro);">
-                    <h5 class="modal-title text-white fw-bold"><i class="bi bi-pencil-square me-2"></i>Editar mis datos</h5>
-                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                <div class="modal-header justify-content-center position-relative">
+                    <h5 class="modal-title" id="modalEditarDatosTitulo"><i class="bi bi-pencil-square me-2" aria-hidden="true"></i>Editar mis datos</h5>
+                    <button type="button" class="btn-close position-absolute end-0 me-3" data-bs-dismiss="modal" aria-label="Cerrar"></button>
                 </div>
-                <!-- Modal de edición de datos del gerente: Los campos se validan localmente antes de enviar cambios al servidor a través de gerente.js -->
                 <div class="modal-body">
                     <div class="row g-3">
                         <div class="col-sm-6">
-                            <label class="form-label small fw-semibold">Nombres</label>
-                            <input type="text" id="editNombres" class="form-control" maxlength="50">
+                            <label class="form-label" for="editNombres">Nombres <span class="text-danger" aria-hidden="true">*</span></label>
+                            <input type="text" id="editNombres" class="form-control" maxlength="50" required aria-required="true" aria-invalid="false" aria-describedby="editNombresError" title="Ingresa tus nombres.">
+                            <div class="invalid-feedback" id="editNombresError" aria-live="polite"></div>
                         </div>
                         <div class="col-sm-6">
-                            <label class="form-label small fw-semibold">Apellidos</label>
-                            <input type="text" id="editApellidos" class="form-control" maxlength="50">
+                            <label class="form-label" for="editApellidos">Apellidos <span class="text-danger" aria-hidden="true">*</span></label>
+                            <input type="text" id="editApellidos" class="form-control" maxlength="50" required aria-required="true" aria-invalid="false" aria-describedby="editApellidosError" title="Ingresa tus apellidos.">
+                            <div class="invalid-feedback" id="editApellidosError" aria-live="polite"></div>
                         </div>
                         <div class="col-sm-6">
-                            <label class="form-label small fw-semibold">Teléfono</label>
-                            <input type="tel" id="editTelefono" class="form-control" maxlength="9">
+                            <label class="form-label" for="editTelefono">Teléfono <span class="text-danger" aria-hidden="true">*</span></label>
+                            <input type="tel" id="editTelefono" class="form-control" maxlength="9" required aria-required="true" aria-invalid="false" aria-describedby="editTelefonoError" title="Ingresa un teléfono de 9 dígitos.">
+                            <div class="invalid-feedback" id="editTelefonoError" aria-live="polite"></div>
                         </div>
                         <div class="col-sm-6">
-                            <label class="form-label small fw-semibold">Ciudad</label>
-                            <input type="text" id="editCiudad" class="form-control" maxlength="50">
+                            <label class="form-label" for="editCiudad">Ciudad (opcional)</label>
+                            <input type="text" id="editCiudad" class="form-control" maxlength="50" aria-invalid="false" aria-describedby="editCiudadError" title="Ingresa tu ciudad (opcional).">
+                            <div class="invalid-feedback" id="editCiudadError" aria-live="polite"></div>
                         </div>
                     </div>
                     <div id="editDatosError" class="alert alert-danger py-2 text-center mt-3 d-none"></div>
-                    <div class="row g-3 mt-1">
+                    <div class="row g-3 mt-0">
                         <div class="col-6">
                             <button type="button" class="btn btn-modal-cancelar w-100" data-bs-dismiss="modal">Cancelar</button>
                         </div>
                         <div class="col-6">
-                            <button type="button" class="btn btn-modal-guardar w-100 fw-semibold" onclick="guardarEdicionDatos()"><i class="bi bi-check2 me-1"></i>Guardar cambios</button>
+                            <button type="button" class="btn btn-modal-guardar w-100 fw-semibold" onclick="this.blur(); guardarEdicionDatos()"><i class="bi bi-check2 me-1"></i>Guardar cambios</button>
                         </div>
                     </div>
                 </div>
@@ -728,9 +736,9 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
     <!-- global.js: Utilidades compartidas entre roles; debe cargarse antes de gerente.js -->
-    <script th:src="@{/js/global.js(v='2.8')}"></script>
+    <script th:src="@{/js/global.js(v='3.7')}"></script>
     <!-- gerente.js: Lógica principal del panel gerente; gestiona la SPA interna, carga y filtra ventas, reportes, clientes y citas, y controla modales y exportaciones -->
-    <script th:src="@{/js/roles/gerente.js(v='2.8')}"></script>
+    <script th:src="@{/js/roles/gerente.js(v='3.8')}"></script>
     <!-- Activa la sección correspondiente según la URL solicitada al servidor o memoria local -->
     <script th:inline="javascript">
         /*<![CDATA[*/

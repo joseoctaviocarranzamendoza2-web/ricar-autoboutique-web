@@ -30,7 +30,7 @@ function registrarActividadUsuario() {
         _ultimaActividadLocal = ahora;
         try {
             localStorage.setItem(ACTIVIDAD_KEY, String(ahora));
-        } catch (e) {}
+        } catch (e) { }
     }
 }
 ['mousedown', 'keydown', 'scroll', 'touchstart', 'mousemove', 'click'].forEach(evt => {
@@ -64,7 +64,7 @@ async function renovarTokenJWT() {
                 console.warn('Renovación de token rechazada por el servidor:', resp.status);
                 if (resp.status === 401 || resp.status === 403) {
                     sessionStorage.removeItem(REFRESH_KEY);
-                    try { localStorage.removeItem(REFRESH_KEY); } catch (e) {}
+                    try { localStorage.removeItem(REFRESH_KEY); } catch (e) { }
                 }
                 return null;
             }
@@ -78,7 +78,7 @@ async function renovarTokenJWT() {
 
                 if (data.refreshToken) {
                     sessionStorage.setItem(REFRESH_KEY, data.refreshToken);
-                    try { localStorage.setItem(REFRESH_KEY, data.refreshToken); } catch (e) {}
+                    try { localStorage.setItem(REFRESH_KEY, data.refreshToken); } catch (e) { }
                     document.cookie = `refresh_token=${data.refreshToken}; path=/; max-age=${7 * 24 * 60 * 60}; SameSite=Lax`;
                 }
 
@@ -115,7 +115,7 @@ window.fetch = async (input, init = {}) => {
     const headers = new Headers(init.headers || (input instanceof Request ? input.headers : undefined));
     let token = sessionStorage.getItem(JWT_KEY) || (typeof obtenerCookie === 'function' ? obtenerCookie('access_token') : null);
     if (token && !sessionStorage.getItem(JWT_KEY)) {
-        try { sessionStorage.setItem(JWT_KEY, token); } catch (e) {}
+        try { sessionStorage.setItem(JWT_KEY, token); } catch (e) { }
     }
     const method = String(init.method || (input instanceof Request ? input.method : 'GET')).toUpperCase();
     const esLecturaPublica = method === 'GET'
@@ -169,7 +169,7 @@ function guardarSesion(usuario) {
     }
     if (refreshToken) {
         sessionStorage.setItem(REFRESH_KEY, refreshToken);
-        try { localStorage.setItem(REFRESH_KEY, refreshToken); } catch (e) {}
+        try { localStorage.setItem(REFRESH_KEY, refreshToken); } catch (e) { }
         document.cookie = `refresh_token=${refreshToken}; path=/; max-age=${7 * 24 * 60 * 60}; SameSite=Lax`;
         delete datosSesion.refreshToken;
     }
@@ -188,7 +188,7 @@ async function cerrarSesion() {
     try {
         localStorage.removeItem(REFRESH_KEY);
         localStorage.removeItem(ACTIVIDAD_KEY);
-    } catch (e) {}
+    } catch (e) { }
     document.cookie = 'access_token=; path=/; max-age=0; SameSite=Lax';
     document.cookie = 'jwt_token=; path=/; max-age=0; SameSite=Lax';
     document.cookie = 'refresh_token=; path=/; max-age=0; SameSite=Lax';
@@ -439,14 +439,16 @@ function actualizarUrlModalAuth(idModal) {
     const vieneDeOtroModal = esUrlDeModalAuth();
     modalAuthActivo = idModal;
     if (window.location.pathname === rutaDestino) return;
-    const estado = { ...(window.history.state || {}), modalAuth: idModal };
-    if (vieneDeOtroModal) {
-        // Cambio entre login <-> registro: se reemplaza la entrada para no acumular historial
-        window.history.replaceState(estado, '', rutaDestino);
-    } else {
-        extraUrlPreviaAuth = `${window.location.search}${window.location.hash}`;
-        window.history.pushState(estado, '', rutaDestino);
-    }
+    try {
+        const estado = { ...(window.history.state || {}), modalAuth: idModal };
+        if (vieneDeOtroModal) {
+            // Cambio entre login <-> registro: se reemplaza la entrada para no acumular historial
+            window.history.replaceState(estado, '', rutaDestino);
+        } else {
+            extraUrlPreviaAuth = `${window.location.search}${window.location.hash}`;
+            window.history.pushState(estado, '', rutaDestino);
+        }
+    } catch (e) { }
 }
 
 // Restaura la URL base al cerrar un modal, solo si sigue siendo el modal activo
@@ -454,13 +456,54 @@ function restaurarUrlModalAuth(idModal) {
     if (modalAuthActivo !== idModal) return;
     modalAuthActivo = null;
     if (!esUrlDeModalAuth()) return;
-    const { modalAuth, ...estadoSinModal } = window.history.state || {};
-    window.history.replaceState(estadoSinModal, '', `${obtenerRutaBaseAuth()}${extraUrlPreviaAuth}`);
+    try {
+        const { modalAuth, ...estadoSinModal } = window.history.state || {};
+        window.history.replaceState(estadoSinModal, '', `${obtenerRutaBaseAuth()}${extraUrlPreviaAuth}`);
+    } catch (e) { }
     extraUrlPreviaAuth = '';
+}
+
+let _cambiandoModalesAuth = false;
+
+// Transición limpia e inmediata entre modales de autenticación sin conflictos de backdrops ni scrollbars
+function cambiarEntreModalesAuth(idOrigen, idDestino) {
+    const modalOrigen = document.getElementById(idOrigen);
+    const modalDestino = document.getElementById(idDestino);
+    if (!modalDestino) return;
+
+    if (modalOrigen) {
+        const instOrigen = bootstrap.Modal.getInstance(modalOrigen);
+        if (instOrigen && modalOrigen.classList.contains('show')) {
+            _cambiandoModalesAuth = true;
+
+            modalOrigen.addEventListener('hidden.bs.modal', function onHidden() {
+                modalOrigen.removeEventListener('hidden.bs.modal', onHidden);
+                document.body.classList.add('modal-open');
+
+                const instDestino = bootstrap.Modal.getOrCreateInstance(modalDestino);
+                instDestino.show();
+
+                modalDestino.addEventListener('shown.bs.modal', function onShown() {
+                    modalDestino.removeEventListener('shown.bs.modal', onShown);
+                    _cambiandoModalesAuth = false;
+                }, { once: true });
+
+                setTimeout(() => {
+                    _cambiandoModalesAuth = false;
+                }, 1000);
+            }, { once: true });
+
+            instOrigen.hide();
+            return;
+        }
+    }
+    document.body.classList.add('modal-open');
+    bootstrap.Modal.getOrCreateInstance(modalDestino).show();
 }
 
 // Limpia fondos (backdrops) sobrantes de modales para evitar problemas de scroll/overlay
 function limpiarBackdropsSobrantes() {
+    if (_cambiandoModalesAuth) return;
     const modalesAbiertos = document.querySelectorAll('.modal.show');
     if (modalesAbiertos.length === 0) {
         document.querySelectorAll('.modal-backdrop').forEach(b => b.remove());
@@ -468,6 +511,7 @@ function limpiarBackdropsSobrantes() {
         document.body.style.removeProperty('overflow');
         document.body.style.removeProperty('padding-right');
     } else {
+        document.body.classList.add('modal-open');
         const backdrops = document.querySelectorAll('.modal-backdrop');
         if (backdrops.length > modalesAbiertos.length) {
             for (let i = 0; i < backdrops.length - modalesAbiertos.length; i++) {
@@ -613,21 +657,8 @@ async function confirmarPinSupremo() {
     }
 }
 
-// Inicializa tooltips de Bootstrap con soporte para teclado (hover focus) cumpliendo WCAG 1.4.13 y 2.1.1
-function inicializarTooltips(contenedor = document) {
-    if (typeof bootstrap === 'undefined' || !bootstrap.Tooltip) return;
-    const raiz = contenedor || document;
-    raiz.querySelectorAll('[data-bs-toggle="tooltip"]').forEach(el => {
-        const previa = bootstrap.Tooltip.getInstance(el);
-        if (previa) previa.dispose();
-        new bootstrap.Tooltip(el, { trigger: 'hover focus', container: 'body' });
-    });
-}
-window.inicializarTooltips = inicializarTooltips;
-
 // Inicializaciones y bindings que deben ejecutarse cuando el DOM está listo
 document.addEventListener('DOMContentLoaded', () => {
-    inicializarTooltips();
     // Garantiza que la cookie access_token de 20m, refresh_token y rol_activo estén activas si ya existen en sessionStorage
     const tokenActivo = sessionStorage.getItem(JWT_KEY);
     if (tokenActivo && !document.cookie.includes('access_token=')) {
@@ -645,14 +676,63 @@ document.addEventListener('DOMContentLoaded', () => {
         document.cookie = `rol_activo=${sesionActiva.rol}; path=/; max-age=${20 * 60}; SameSite=Lax`;
     }
     actualizarNavbar();
-    document.addEventListener('hidden.bs.modal', limpiarBackdropsSobrantes);
-    document.addEventListener('shown.bs.modal', (e) => {
+    // Control de desplazamiento y foco al abrir/cerrar modales
+    let _posicionScrollAlCerrarModal = null;
+    let _ignorarScrollEnFocus = false;
+    const _origFocusElemento = HTMLElement.prototype.focus;
+    HTMLElement.prototype.focus = function (options) {
+        if (_ignorarScrollEnFocus) {
+            return _origFocusElemento.call(this, { ...(options || {}), preventScroll: true });
+        }
+        return _origFocusElemento.apply(this, arguments);
+    };
+
+    document.addEventListener('show.bs.modal', () => {
+        document.body.classList.add('modal-open');
+    });
+
+    document.addEventListener('hide.bs.modal', (e) => {
+        // Guarda la posición exacta del scroll donde el usuario se encuentra actualmente
+        _posicionScrollAlCerrarModal = window.scrollY || document.documentElement.scrollTop;
+        _ignorarScrollEnFocus = true;
+
+        // Intercepta también el foco del botón disparador por si Bootstrap invoca directamente
         const modalEl = e.target;
-        if (!modalEl) return;
-        const enfocado = document.activeElement;
-        if (!enfocado || !modalEl.contains(enfocado)) {
-            const primerCampo = modalEl.querySelector('input:not([type="hidden"]):not([disabled]):not([readonly]), select:not([disabled]), textarea:not([disabled]), button:not([disabled])');
-            if (primerCampo) primerCampo.focus({ preventScroll: true });
+        if (modalEl && typeof bootstrap !== 'undefined') {
+            const inst = bootstrap.Modal.getInstance(modalEl);
+            if (inst && inst._triggerElement) {
+                const origFocus = inst._triggerElement.focus;
+                inst._triggerElement.focus = function (options) {
+                    return origFocus.call(this, { ...(options || {}), preventScroll: true });
+                };
+            }
+        }
+    });
+
+    document.addEventListener('hidden.bs.modal', (e) => {
+        limpiarBackdropsSobrantes();
+
+        // Mantiene al usuario exactamente donde se movió con el scroll mientras el modal estaba abierto
+        if (_posicionScrollAlCerrarModal !== null) {
+            const pos = _posicionScrollAlCerrarModal;
+
+            // Restaura de inmediato la posición
+            window.scrollTo({ top: pos, behavior: 'instant' });
+
+            // Mantiene el scroll y desenfoca si el disparador quedó fuera de la vista
+            setTimeout(() => {
+                window.scrollTo({ top: pos, behavior: 'instant' });
+                if (document.activeElement && typeof document.activeElement.blur === 'function') {
+                    const rect = document.activeElement.getBoundingClientRect();
+                    if (rect.top < 0 || rect.bottom > window.innerHeight) {
+                        document.activeElement.blur();
+                    }
+                }
+                _ignorarScrollEnFocus = false;
+                _posicionScrollAlCerrarModal = null;
+            }, 100);
+        } else {
+            _ignorarScrollEnFocus = false;
         }
     });
     const modalLogin = document.getElementById('modalLogin');
@@ -770,7 +850,7 @@ setInterval(async () => {
     try {
         const actStore = Number(localStorage.getItem(ACTIVIDAD_KEY) || '0');
         if (actStore > ultimaActividad) ultimaActividad = actStore;
-    } catch (e) {}
+    } catch (e) { }
 
     const tiempoInactivo = ahora - ultimaActividad;
     // Si el usuario tuvo interacción en los últimos 20 minutos
@@ -1222,12 +1302,12 @@ async function manejarRegister() {
 
     // Validación local del formulario (aprovecha recursos del cliente, sin peticiones innecesarias al servidor)
     const valido = validarTexto(campos.nombres, 'El nombre es obligatorio') &
-                   validarTexto(campos.apellidos, 'El apellido es obligatorio') &
-                   validarEmail(campos.email) &
-                   validarTel(campos.tel) &
-                   validarPassword(campos.password) &
-                   validarConfirm(campos.password, campos.confirm) &
-                   validarCheckbox(campos.checkbox);
+        validarTexto(campos.apellidos, 'El apellido es obligatorio') &
+        validarEmail(campos.email) &
+        validarTel(campos.tel) &
+        validarPassword(campos.password) &
+        validarConfirm(campos.password, campos.confirm) &
+        validarCheckbox(campos.checkbox);
     if (!valido) return;
 
     // Enviar registro como cuenta cliente estándar exclusivamente
@@ -1473,6 +1553,36 @@ function marcarValido(campo) {
     if (fb) {
         fb.textContent = '';
         fb.style.display = '';
+    }
+}
+
+function limpiarErroresCamposPerfil() {
+    ['Nombres', 'Apellidos', 'Telefono', 'Ciudad'].forEach(campo => {
+        const input = document.getElementById(`edit${campo}`);
+        const error = document.getElementById(`edit${campo}Error`);
+        input?.classList.remove('is-invalid', 'is-valid');
+        input?.setAttribute('aria-invalid', 'false');
+        if (error) {
+            error.textContent = '';
+            error.style.display = '';
+        }
+    });
+}
+
+function mostrarErroresCamposPerfil(errores) {
+    const orden = ['nombres', 'apellidos', 'telefono', 'ciudad'];
+    orden.forEach(campo => {
+        const mensaje = errores[campo];
+        if (!mensaje) return;
+        const id = campo.charAt(0).toUpperCase() + campo.slice(1);
+        const input = document.getElementById(`edit${id}`);
+        if (!input) return;
+        marcarInvalido(input, mensaje);
+        input.setAttribute('aria-invalid', 'true');
+    });
+    const primerCampo = orden.find(campo => errores[campo]);
+    if (primerCampo) {
+        document.getElementById(`edit${primerCampo.charAt(0).toUpperCase() + primerCampo.slice(1)}`)?.focus();
     }
 }
 

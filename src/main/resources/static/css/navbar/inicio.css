@@ -330,7 +330,19 @@
     color: var(--oscuro);
 }
 @media (max-width: 767.98px) {
-    .card-servicio, .card-testimonio, .card-porque { min-width: 0; }
-    .card-servicio, .card-testimonio { height: auto; }
-    #gridProductosDestacados > *, #gridTestimonios > * { min-width: 0; }
+    .card-servicio,
+    .card-testimonio,
+    .card-porque {
+        min-width: 0;
+    }
+
+    .card-servicio,
+    .card-testimonio {
+        height: auto;
+    }
+
+    #gridProductosDestacados > *,
+    #gridTestimonios > * {
+        min-width: 0;
+    }
 }

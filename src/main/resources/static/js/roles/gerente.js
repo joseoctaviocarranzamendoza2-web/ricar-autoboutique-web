@@ -8,7 +8,9 @@ let _productos = [];
 let _usuarios = [];
 let _comprasFiltradas = [];
 let _citasFiltradas = [];
+let _servicios = [];
 let _tipoVentasActivo = 'productos';
+let _tipoCategoriaGrafico = 'productos';
 let _paginaVentasActual = 1;
 const VENTAS_POR_PAGINA = 20;
 let _anioVentas = new Date().getFullYear();
@@ -25,12 +27,9 @@ document.addEventListener('DOMContentLoaded', async () => {
         window.location.href = '/inicio';
         return;
     }
-    const avatar = document.getElementById('gerenteNombreAvatar');
     const menu = document.getElementById('gerenteNombreMenu');
     const breadcrumb = document.getElementById('topbarBreadcrumb');
     const nombreCompleto = `${sesion.nombres || ''} ${sesion.apellidos || ''}`.trim();
-    const iniciales = (sesion.nombres[0] + (sesion.apellidos?.[0] || '')).toUpperCase();
-    if (avatar) avatar.textContent = iniciales;
     if (menu) menu.textContent = nombreCompleto;
     if (breadcrumb) breadcrumb.textContent = `Gerente ${nombreCompleto}`;
 
@@ -54,11 +53,13 @@ document.addEventListener('DOMContentLoaded', async () => {
 // Carga en paralelo compras, citas, productos y usuarios
 async function cargarTodos() {
     try {
-        const [rCompras, rCitas, rProductos, rUsuarios] = await Promise.all([fetch('/api/compras').catch(() => null), fetch(API.citas), fetch(API.productos), fetch(API.usuarios)]);
+        const [rCompras, rCitas, rProductos, rUsuarios, rServicios] = await Promise.all([fetch('/api/compras').catch(() => null), fetch(API.citas), fetch(API.productos), fetch(API.usuarios), fetch(API.servicios)]);
         _compras = (rCompras && rCompras.ok) ? await rCompras.json() : [];
         _citas = rCitas.ok ? await rCitas.json() : [];
         _productos = rProductos.ok ? await rProductos.json() : [];
         _usuarios = rUsuarios.ok ? await rUsuarios.json() : [];
+        if (!rServicios.ok) throw new Error(`No se pudieron cargar los servicios (${rServicios.status}).`);
+        _servicios = await rServicios.json();
         _comprasFiltradas = ordenarVentasDesc(_compras);
         _citasFiltradas = ordenarVentasDesc(_citas);
         _paginaVentasActual = 1;
@@ -290,12 +291,14 @@ function renderDashboard() {
     const ventasMes = metricasMes.ventas;
     const citasMes = _citas.filter(c => c.fecha && fechaEsteMes(c.fecha)).length;
     const prodActivos = _productos.filter(p => !p.estado || p.estado === 'Activo').length;
-    const clientes = _usuarios.length;
+    const serviciosActivos = _servicios.filter(s =>
+        s.estado === 'Activo' && !String(s.nombre || '').trim().toLowerCase().includes('personalizad')
+    ).length;
     const kpis = document.querySelectorAll('#sec-dashboard .kpi-value');
-    if (kpis[0]) kpis[0].textContent = `S/ ${ventasMes.toFixed(0)}`;
+    if (kpis[0]) kpis[0].textContent = `S/ ${Math.round(ventasMes)}`;
     if (kpis[1]) kpis[1].textContent = citasMes;
     if (kpis[2]) kpis[2].textContent = prodActivos;
-    if (kpis[3]) kpis[3].textContent = clientes;
+    if (kpis[3]) kpis[3].textContent = serviciosActivos;
     const tbodyCitas = document.querySelector('#sec-dashboard tbody');
     if (tbodyCitas) {
         const proximas = _citas.filter(c => c.estado === 'Pendiente' || c.estado === 'Confirmada').slice(0, 5);
@@ -307,14 +310,14 @@ function renderDashboard() {
         } else {
             tbodyCitas.innerHTML = proximas.map(c => `
             <tr>
-                <td class="fw-semibold text-center align-middle" style="padding-left: 1.25rem;" title="${c.usuario?.nombres || ''} ${c.usuario?.apellidos || ''}">
-                    ${c.usuario?.nombres || '—'} ${c.usuario?.apellidos || ''}
-                </td>
-                <td class="text-center align-middle" style="white-space: normal; line-height: 1.35;" title="${c.servicio?.nombre || ''}">
-                    ${c.servicio?.nombre || '—'}
+                <td class="text-center align-middle" style="padding-left: 1.25rem;">
+                    <span class="dashboard-data-text">${c.usuario?.nombres || '—'}<br>${c.usuario?.apellidos || ''}</span>
                 </td>
                 <td class="text-center align-middle" style="white-space: normal; line-height: 1.35;">
-                    <div>${c.fecha || '—'}</div>
+                    <span class="dashboard-data-text">${c.servicio?.nombre || '—'}</span>
+                </td>
+                <td class="text-center align-middle" style="white-space: normal; line-height: 1.35;">
+                    <div class="dashboard-data-text">${c.fecha || '—'}</div>
                     <small class="text-muted">${resolverTextoHoraCita(c.hora, c.estado)}</small>
                 </td>
                 <td class="text-center align-middle" style="padding-right: 1.25rem;">
@@ -339,7 +342,7 @@ function renderDashboard() {
             contenedorTop.innerHTML = topProductos.map(([nombre, cant], idx) => `
         <div class="${idx === topProductos.length - 1 ? 'mb-0' : 'mb-3'}">
             <div class="d-flex justify-content-between mb-1">
-                <small class="fw-semibold text-truncate me-2" title="${nombre}">${nombre}</small>
+                <span class="dashboard-data-text text-truncate me-2">${nombre}</span>
                 <small class="text-muted text-nowrap">${cant} uds.</small>
             </div>
             <div class="progress" style="height:8px;">
@@ -1406,6 +1409,16 @@ function cambiarAnioVentas(delta) {
 function renderCharts() {
     const lblAnio = document.getElementById('lblAnioVentas');
     if (lblAnio) lblAnio.textContent = _anioVentas;
+    const tooltipEstilo = {
+        backgroundColor: '#333333',
+        titleColor: '#ffffff',
+        bodyColor: '#ffffff',
+        borderColor: '#c5c5c5',
+        borderWidth: 1,
+        cornerRadius: 0,
+        titleFont: { family: 'Arial', size: 12, weight: 'normal' },
+        bodyFont: { family: 'Arial', size: 12, weight: 'normal' }
+    };
 
     const ctxVentas = document.getElementById('chartVentas');
     if (ctxVentas) {
@@ -1458,9 +1471,13 @@ function renderCharts() {
             options: {
                 responsive: true,
                 maintainAspectRatio: false,
+                layout: { padding: { left: 12 } },
                 plugins: {
                     legend: { display: false },
                     tooltip: {
+                        ...tooltipEstilo,
+                        backgroundColor: '#0a3d6b',
+                        borderColor: '#ffffff',
                         multiKeyBackground: 'transparent',
                         callbacks: {
                             // Muestra el nombre completo del mes en el tooltip
@@ -1470,14 +1487,6 @@ function renderCharts() {
                             },
                             label: function(item) {
                                 return ` Ventas (S/): ${item.parsed.y.toFixed(0)}`;
-                            },
-                            labelColor: function(context) {
-                                return {
-                                    borderColor: '#56aee8',
-                                    backgroundColor: '#0a3d6b',
-                                    borderWidth: 1.5,
-                                    borderRadius: 2
-                                };
                             }
                         }
                     }
@@ -1487,8 +1496,11 @@ function renderCharts() {
                         beginAtZero: true,
                         min: 0,
                         max: maxEscala,
+                        border: { display: false },
+                        grid: { drawBorder: false },
                         ticks: {
                             stepSize: stepEscala,
+                            crossAlign: 'far',
                             callback: v => `S/ ${v}`
                         }
                     }
@@ -1508,8 +1520,15 @@ function renderCharts() {
     const legendCatEl = document.getElementById('legendCategorias');
     if (ctxCat) {
         const porCat = {};
-        _productos.forEach(p => {
-            const cat = (p.categoria && p.categoria.nombre) ? p.categoria.nombre : 'Sin categoría';
+        const esGraficoServicios = _tipoCategoriaGrafico === 'servicios';
+        const elementos = esGraficoServicios ? _servicios : _productos;
+        elementos.forEach(elemento => {
+            const cat = (elemento.categoria && elemento.categoria.nombre)
+                ? elemento.categoria.nombre
+                : (typeof elemento.categoria === 'string' && elemento.categoria.trim())
+                    ? elemento.categoria.trim()
+                    : 'Sin categoría';
+            if (String(cat).trim().toLocaleLowerCase('es') === 'personalizado') return;
             porCat[cat] = (porCat[cat] || 0) + 1;
         });
         const labels = Object.keys(porCat);
@@ -1526,7 +1545,9 @@ function renderCharts() {
 
         if (labels.length === 0) {
             if (legendCatEl) {
-                legendCatEl.innerHTML = '<p class="text-muted small text-center mb-0 py-3">No hay productos ni categorías registradas</p>';
+                legendCatEl.className = 'mt-3 pt-3 border-top';
+                legendCatEl.textContent = `No hay ${esGraficoServicios ? 'servicios' : 'productos'} ni categorías registradas`;
+                legendCatEl.classList.add('text-muted', 'small', 'text-center', 'mb-0', 'py-3');
             }
         } else {
             window._chartCat = new Chart(ctxCat, {
@@ -1548,11 +1569,15 @@ function renderCharts() {
                             display: false
                         },
                         tooltip: {
-                            multiKeyBackground: 'transparent',
+                            ...tooltipEstilo,
+                            displayColors: true,
                             callbacks: {
+                                title: function() {
+                                    return '';
+                                },
                                 label: function(context) {
                                     const val = context.parsed || 0;
-                                    return ` ${context.label}: ${val} prod.`;
+                                    return ` ${context.label}: ${val} ${esGraficoServicios ? 'serv.' : 'prod.'}`;
                                 }
                             }
                         }
@@ -1566,12 +1591,22 @@ function renderCharts() {
                 const filasPorColumna = Math.max(1, Math.ceil(totalCategorias / 2));
                 legendCatEl.style.setProperty('--legend-rows', filasPorColumna);
                 legendCatEl.className = 'legend-cat-grid mt-3 pt-3 border-top';
-                legendCatEl.innerHTML = labels.map((label, idx) => `
-                    <div class="legend-cat-item" data-index="${idx}" title="${label} (${data[idx]} productos)">
-                        <span class="legend-cat-color" style="background-color: ${colores[idx]};"></span>
-                        <span class="legend-cat-text">${label}</span>
-                    </div>
-                `).join('');
+                legendCatEl.replaceChildren();
+                labels.forEach((label, idx) => {
+                    const item = document.createElement('div');
+                    item.className = 'legend-cat-item';
+                    item.dataset.index = String(idx);
+                    item.title = `${label} (${data[idx]} ${esGraficoServicios ? 'servicios' : 'productos'})`;
+
+                    const color = document.createElement('span');
+                    color.className = 'legend-cat-color';
+                    color.style.backgroundColor = colores[idx];
+                    const text = document.createElement('span');
+                    text.className = 'legend-cat-text';
+                    text.textContent = label;
+                    item.append(color, text);
+                    legendCatEl.appendChild(item);
+                });
 
                 legendCatEl.querySelectorAll('.legend-cat-item').forEach(item => {
                     item.addEventListener('click', () => {
@@ -1588,6 +1623,20 @@ function renderCharts() {
     }
 }
 
+function cambiarTipoGraficoCategorias(tipo) {
+    if (tipo !== 'productos' && tipo !== 'servicios') return;
+    _tipoCategoriaGrafico = tipo;
+    const btnProductos = document.getElementById('btnCategoriasProductos');
+    const btnServicios = document.getElementById('btnCategoriasServicios');
+    [btnProductos, btnServicios].forEach((boton, index) => {
+        if (!boton) return;
+        const activo = (index === 0 ? tipo === 'productos' : tipo === 'servicios');
+        boton.classList.toggle('active', activo);
+        boton.setAttribute('aria-pressed', String(activo));
+    });
+    renderCharts();
+}
+
 // Abre modal para editar los datos del gerente
 function abrirModalEditarDatos() {
     const sesion = obtenerSesion();
@@ -1595,8 +1644,9 @@ function abrirModalEditarDatos() {
     document.getElementById('editNombres').value = sesion.nombres || '';
     document.getElementById('editApellidos').value = sesion.apellidos || '';
     document.getElementById('editTelefono').value = sesion.telefono || '';
-    document.getElementById('editCiudad').value = sesion.ciudad || 'Trujillo';
+    document.getElementById('editCiudad').value = sesion.ciudad || '';
     document.getElementById('editDatosError')?.classList.add('d-none');
+    limpiarErroresCamposPerfil();
     new bootstrap.Modal(document.getElementById('modalEditarDatos')).show();
 }
 
@@ -1607,24 +1657,29 @@ async function guardarEdicionDatos() {
     const nombres = document.getElementById('editNombres').value.trim();
     const apellidos = document.getElementById('editApellidos').value.trim();
     const telefono = document.getElementById('editTelefono').value.trim();
-    const ciudad = document.getElementById('editCiudad').value.trim() || 'Trujillo';
+    const ciudad = document.getElementById('editCiudad').value.trim();
     const errorEl = document.getElementById('editDatosError');
     errorEl?.classList.add('d-none');
-    if (!nombres || !apellidos) {
-        errorEl.textContent = 'Nombres y apellidos son obligatorios';
-        errorEl.classList.remove('d-none');
-        return;
-    }
-    if (!/^9[0-9]{8}$/.test(telefono)) {
-        errorEl.textContent = 'El teléfono debe empezar con 9 y tener 9 dígitos';
-        errorEl.classList.remove('d-none');
+    limpiarErroresCamposPerfil();
+    const errores = {};
+    if (nombres.length < 2 || nombres.length > 50) errores.nombres = 'Usa entre 2 y 50 caracteres.';
+    if (apellidos.length < 2 || apellidos.length > 50) errores.apellidos = 'Usa entre 2 y 50 caracteres.';
+    if (!/^9(?!87654321)[0-9]{8}$/.test(telefono)) errores.telefono = 'Ingresa 9 dígitos y comienza con 9.';
+    if (ciudad.length > 50) errores.ciudad = 'La ciudad no puede superar los 50 caracteres.';
+    if (Object.keys(errores).length) {
+        mostrarErroresCamposPerfil(errores);
         return;
     }
     try {
         const resp = await fetch(`/api/usuarios/${sesion.id}`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ nombres, apellidos, telefono, ciudad }) });
         if (!resp.ok) {
-            errorEl.textContent = 'Error al guardar los cambios';
-            errorEl.classList.remove('d-none');
+            const data = resp.headers.get('content-type')?.includes('application/json') ? await resp.json() : {};
+            if (data.fieldErrors) {
+                mostrarErroresCamposPerfil(data.fieldErrors);
+            } else if (errorEl) {
+                errorEl.textContent = data.error || 'Error al guardar los cambios.';
+                errorEl.classList.remove('d-none');
+            }
             return;
         }
         sesion.nombres = nombres;
@@ -1632,19 +1687,18 @@ async function guardarEdicionDatos() {
         sesion.telefono = telefono;
         sesion.ciudad = ciudad;
         guardarSesion(sesion);
-        const iniciales = (nombres[0] + (apellidos?.[0] || '')).toUpperCase();
-        const avatar = document.getElementById('adminNombreAvatar') || document.getElementById('gerenteNombreAvatar');
-        const menu = document.getElementById('adminNombreMenu') || document.getElementById('gerenteNombreMenu');
+        const menu = document.getElementById('gerenteNombreMenu');
         const breadcrumb = document.getElementById('topbarBreadcrumb');
         const nombreCompleto = `${nombres} ${apellidos}`.trim();
-        if (avatar) avatar.textContent = iniciales;
         if (menu) menu.textContent = nombreCompleto;
         if (breadcrumb) breadcrumb.textContent = `Gerente ${nombreCompleto}`;
         bootstrap.Modal.getInstance(document.getElementById('modalEditarDatos'))?.hide();
         mostrarToast('Datos actualizados correctamente', 'success');
     } catch (e) {
-        errorEl.textContent = 'Error de conexión';
-        errorEl.classList.remove('d-none');
+        if (errorEl) {
+            errorEl.textContent = 'Error de conexión. Inténtalo nuevamente.';
+            errorEl.classList.remove('d-none');
+        }
     }
 }
 
@@ -1680,12 +1734,12 @@ function inicializarEstadoCampana() {
     if (silenciada) {
         btn.classList.add('bell-muted');
         icono.className = 'bi bi-bell-slash';
-        btn.title = 'Notificaciones silenciadas';
+        actualizarTooltipCampana(btn, 'Notificaciones silenciadas');
         if (badge) badge.classList.add('d-none');
     } else {
         btn.classList.remove('bell-muted');
         icono.className = 'bi bi-bell';
-        btn.title = 'Notificaciones activas';
+        actualizarTooltipCampana(btn, 'Notificaciones activas');
         if (badge) {
             const count = parseInt(badge.getAttribute('data-count') || '0', 10);
             if (count > 0) badge.classList.remove('d-none');
@@ -1700,7 +1754,7 @@ function toggleCampana() {
     if (!btn || !icono) return;
     const silenciada = btn.classList.toggle('bell-muted');
     icono.className = silenciada ? 'bi bi-bell-slash' : 'bi bi-bell';
-    btn.title = silenciada ? 'Notificaciones silenciadas' : 'Notificaciones activas';
+    actualizarTooltipCampana(btn, silenciada ? 'Notificaciones silenciadas' : 'Notificaciones activas');
     try {
         localStorage.setItem('notificacionesSilenciadas', silenciada ? 'true' : 'false');
     } catch (e) {}
@@ -1720,6 +1774,11 @@ function toggleCampana() {
             if (count > 0) badge.classList.remove('d-none');
         }
     }
+}
+
+function actualizarTooltipCampana(btn, texto) {
+    btn.title = texto;
+    btn.setAttribute('aria-label', texto);
 }
 
 // Conteo de notificaciones de consultas de clientes pendientes (para rol gerente)
@@ -1891,13 +1950,13 @@ function renderUsuariosGestion() {
             accionesHtml = '<span class="text-muted small">Protegido</span>';
         } else {
             accionesHtml = `
-                <button type="button" class="btn btn-gestionar-privilegios" onclick="abrirModalGestionPrivilegios(${u.id})" data-bs-toggle="tooltip" data-bs-placement="top" title="Configurar roles y vigencia de privilegios">
+                <button type="button" class="btn btn-gestionar-privilegios" onclick="abrirModalGestionPrivilegios(${u.id})" title="Configurar roles y vigencia de privilegios">
                     <i class="bi bi-sliders me-1" aria-hidden="true"></i>Privilegios
                 </button>
             `;
             if (roles.length > 1 || !roles.includes('cliente')) {
                 accionesHtml += `
-                    <button type="button" class="btn btn-revocar-cliente ms-1" onclick="revocarPrivilegios(${u.id})" data-bs-toggle="tooltip" data-bs-placement="top" title="Revertir de inmediato a cliente" aria-label="Revertir privilegios de ${nombreCompleto} a cliente">
+                    <button type="button" class="btn btn-revocar-cliente ms-1" onclick="revocarPrivilegios(${u.id})" title="Revertir de inmediato a cliente" aria-label="Revertir privilegios de ${nombreCompleto} a cliente">
                         <i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i>
                     </button>
                 `;
@@ -1922,7 +1981,6 @@ function renderUsuariosGestion() {
             </tr>
         `;
     }).join('');
-    window.inicializarTooltips?.(tbody);
 }
 
 // Abre el modal para configurar los privilegios del usuario seleccionado

@@ -250,6 +250,29 @@ class CitaExpiradaIntegrationTest {
         }
     }
 
+    @Test
+    void crearCitaConMetodoPagoGuardaMetodoYMantieneEstadoPendiente() {
+        Cita conPago = new Cita();
+        conPago.setFecha(LocalDate.now().plusDays(4));
+        conPago.setHora("09:00 – 10:00");
+        conPago.setVehiculo("Kia Rio 2020");
+        conPago.setNotas("Revisión general");
+        conPago.setEstado("Completada"); // Debe forzarse a Pendiente al crear
+        conPago.setMetodoPago("  Yape  ");
+        conPago.setUsuario(admin);
+        conPago.setServicio(servicio);
+
+        ResponseEntity<?> resp = citaApiController.crear(conPago, new BeanPropertyBindingResult(conPago, "cita"));
+        assertEquals(201, resp.getStatusCode().value());
+        Cita guardada = (Cita) resp.getBody();
+        assertEquals("Yape", guardada.getMetodoPago());
+        assertEquals("Pendiente", guardada.getEstado());
+
+        Cita enBd = citaRepository.findById(guardada.getId()).orElseThrow();
+        assertEquals("Yape", enBd.getMetodoPago());
+        assertEquals("Pendiente", enBd.getEstado());
+    }
+
     private Cita crearCitaEnBd(LocalDate fecha, String hora, String estado) {
         Cita cita = new Cita();
         cita.setFecha(fecha);

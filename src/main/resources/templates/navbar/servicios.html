@@ -11,9 +11,9 @@
     <!-- Bootstrap Icons 1.11.3 CDN: Iconos usados en cards, badges y botones -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
     <!-- global.css: Estilos compartidos entre páginas públicas -->
-    <link th:href="@{/css/global.css(v='4.9')}" rel="stylesheet">
+    <link th:href="@{/css/global.css(v='5.7')}" rel="stylesheet">
     <!-- servicios.css: Estilos específicos del listado y grid de servicios -->
-    <link th:href="@{/css/navbar/servicios.css(v='2.3')}" rel="stylesheet">
+    <link th:href="@{/css/navbar/servicios.css(v='2.4')}" rel="stylesheet">
     <!-- Favicon del sitio -->
     <link rel="icon" th:href="@{/img/icono/icon.png}" type="image/png">
 </head>
@@ -42,8 +42,8 @@
                         </p>
                         <!-- CTA hero de servicios: Dirige al usuario a agendar una cita o ver el catálogo completo -->
                         <div class="d-flex flex-wrap justify-content-center justify-content-lg-start gap-3">
-                            <button class="btn btn-light fw-bold px-4 text-primary btn-agendar-serv" data-servicio="Cita general"><i class="bi bi-calendar-check me-2"></i>Agendar Cita</button>
-                            <a href="#catalogo-servicios" class="btn btn-outline-light fw-bold px-4"><i class="bi bi-grid me-2"></i>Ver Servicios</a>
+                            <button class="btn btn-light fw-bold px-4 text-primary" id="btn-agendar-hero"><i class="bi bi-calendar-check me-2"></i>Agendar Cita</button>
+                            <a th:href="@{/servicios/catalogo}" data-ruta-carrusel="/servicios" data-seccion-carrusel="catalogo" class="btn btn-outline-light fw-bold px-4"><i class="bi bi-grid me-2"></i>Ver Servicios</a>
                         </div>
                         <!-- Métricas de confianza del hero: Refuerzan credibilidad antes de presentar el catálogo -->
                         <div class="row mt-4 g-3">
@@ -599,8 +599,8 @@
     <!-- Bootstrap 5.3.3 JS Bundle CDN: Habilita modales, dropdowns y tooltips usados en la navegación pública -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <!-- global.js: Scripts compartidos de interacción general, validación de formularios y comportamientos de navbar -->
-    <script th:src="@{/js/global.js(v='3.7')}"></script>
+    <script th:src="@{/js/global.js(v='4.1')}"></script>
     <!-- servicios.js: Lógica de comportamiento específica de la página de servicios -->
-    <script th:src="@{/js/navbar/servicios.js(v='1.4')}"></script>
+    <script th:src="@{/js/navbar/servicios.js(v='1.6')}"></script>
 </body>
 </html>

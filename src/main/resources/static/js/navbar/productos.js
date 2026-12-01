@@ -328,94 +328,50 @@ function confirmarCompra() {
     abrirModalMetodoPago();
 }
 
-// Crea o abre el modal de selección de método de pago y configura handlers internos
+// Abre el modal compartido de selección de método de pago para finalizar la compra del carrito
 function abrirModalMetodoPago() {
-    let modal = document.getElementById('modalMetodoPago');
-    if (!modal) {
-        document.body.insertAdjacentHTML('beforeend', `
-        <div class="modal fade" id="modalMetodoPago" tabindex="-1" aria-hidden="true">
-            <div class="modal-dialog modal-dialog-centered">
-                <div class="modal-content">
-                    <div class="modal-header" style="background:var(--azul-oscuro,#0d1b2a);">
-                        <h5 class="modal-title text-white fw-bold"><i class="bi bi-credit-card me-2"></i>Selecciona tu método de pago</h5>
-                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
-                    </div>
-                    <div class="modal-body">
-                        <p class="text-muted small mb-3">Total a pagar: <strong id="pagoTotalMostrado">S/ 0.00</strong></p>
-                        <div class="d-flex flex-column gap-2" id="opcionesPago">
-                            <button class="btn btn-outline-primary text-start d-flex align-items-center gap-2" data-metodo="Efectivo"><i class="bi bi-cash-coin fs-5"></i> Efectivo (al recoger)</button>
-                            <button class="btn btn-outline-primary text-start d-flex align-items-center gap-2" data-metodo="Tarjeta BCP"><i class="bi bi-credit-card fs-5"></i> Tarjeta BCP</button>
-                            <button class="btn btn-outline-primary text-start d-flex align-items-center gap-2" data-metodo="Tarjeta Interbank"><i class="bi bi-credit-card fs-5"></i> Tarjeta Interbank</button>
-                            <button class="btn btn-outline-primary text-start d-flex align-items-center gap-2" data-metodo="Tarjeta BBVA"><i class="bi bi-credit-card fs-5"></i> Tarjeta BBVA</button>
-                            <button class="btn btn-outline-primary text-start d-flex align-items-center gap-2" data-metodo="Yape"><i class="bi bi-phone fs-5"></i> Yape</button>
-                            <button class="btn btn-outline-primary text-start d-flex align-items-center gap-2" data-metodo="Plin"><i class="bi bi-phone fs-5"></i> Plin</button>
-                        </div>
-                        <div id="metodoPagoError" class="alert alert-danger py-2 text-center mt-3 d-none">Selecciona un método de pago para continuar.</div>
-                    </div>
-                    <div class="modal-footer border-0 justify-content-between">
-                        <button type="button" class="btn btn-outline-secondary" id="btnVolverCarrito"><i class="bi bi-arrow-left me-1"></i>Volver al carrito</button>
-                        <button type="button" class="btn btn-primary fw-semibold" id="btnFinalizarPago"><i class="bi bi-check-circle me-2"></i>Confirmar pago</button>
-                    </div>
-                </div>
-            </div>
-        </div>`);
-        modal = document.getElementById('modalMetodoPago');
-        // Configura los botones de selección de método dentro del modal
-        modal.querySelectorAll('#opcionesPago button').forEach(btn => {
-            btn.addEventListener('click', function () {
-                modal.querySelectorAll('#opcionesPago button').forEach(b => b.classList.remove('active', 'btn-primary'));
-                modal.querySelectorAll('#opcionesPago button').forEach(b => b.classList.add('btn-outline-primary'));
-                this.classList.remove('btn-outline-primary');
-                this.classList.add('active', 'btn-primary');
-                metodoPagoSeleccionado = this.dataset.metodo;
-                document.getElementById('metodoPagoError')?.classList.add('d-none');
-            });
-        });
-        // Volver al carrito desde el modal de pago
-        document.getElementById('btnVolverCarrito')?.addEventListener('click', () => {
-            bootstrap.Modal.getInstance(modal)?.hide();
-            modal.addEventListener('hidden.bs.modal', function handler() {
-                abrirModal('modalCarrito');
-                modal.removeEventListener('hidden.bs.modal', handler);
-            }, { once: true });
-        });
-        // Confirmar pago: invoca la función que procesa compra y pago
-        document.getElementById('btnFinalizarPago')?.addEventListener('click', procesarPagoYCompra);
-    }
     const totalVal = carrito.reduce((acc, i) => acc + i.precio * i.cantidad, 0);
-    document.getElementById('pagoTotalMostrado').textContent = `S/ ${totalVal.toFixed(2)}`;
     metodoPagoSeleccionado = null;
-    modal.querySelectorAll('#opcionesPago button').forEach(b => {
-        b.classList.remove('active', 'btn-primary');
-        b.classList.add('btn-outline-primary');
-    });
-    document.getElementById('metodoPagoError')?.classList.add('d-none');
-    // Si venimos del modal carrito, lo cerramos y abrimos modalMetodoPago al ocultarse
-    bootstrap.Modal.getInstance(document.getElementById('modalCarrito'))?.hide();
-    document.getElementById('modalCarrito').addEventListener('hidden.bs.modal', function handler() {
-        abrirModal('modalMetodoPago');
-        document.getElementById('modalCarrito').removeEventListener('hidden.bs.modal', handler);
-    }, { once: true });
+    const modalCarritoEl = document.getElementById('modalCarrito');
+    const instanciaCarrito = modalCarritoEl ? bootstrap.Modal.getInstance(modalCarritoEl) : null;
+    const abrirPago = () => {
+        abrirModalMetodoPagoCompartido({
+            total: totalVal,
+            textoEfectivo: 'Efectivo (al recoger)',
+            textoVolver: 'Volver al carrito',
+            onVolver: () => abrirModal('modalCarrito'),
+            onConfirmar: procesarPagoYCompra
+        });
+    };
+    if (instanciaCarrito && modalCarritoEl.classList.contains('show')) {
+        modalCarritoEl.addEventListener('hidden.bs.modal', abrirPago, { once: true });
+        instanciaCarrito.hide();
+    } else {
+        abrirPago();
+    }
 }
 
 // Procesa el pago y crea la compra en el backend, mostrando estados y feedback al usuario
-async function procesarPagoYCompra() {
+async function procesarPagoYCompra(metodoElegido, ui) {
     const sesion = obtenerSesion();
     if (!sesion || carrito.length === 0) return;
+    metodoPagoSeleccionado = metodoElegido || obtenerMetodoPagoModalSeleccionado();
     if (!metodoPagoSeleccionado) {
-        document.getElementById('metodoPagoError')?.classList.remove('d-none');
+        ui?.mostrarError?.('Selecciona un método de pago para continuar.');
         return;
     }
-    const btn = document.getElementById('btnFinalizarPago');
-    btn.disabled = true;
-    btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Procesando pago...';
+    const btn = ui?.btnConfirmar || document.getElementById('btnFinalizarPago');
+    if (btn) {
+        btn.disabled = true;
+        btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Procesando pago...';
+    }
     try {
         const items = carrito.map(item => ({ idProducto: item.id, cantidad: item.cantidad }));
         const resp = await fetch('/api/compras', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ idUsuario: sesion.id, items, metodoPago: metodoPagoSeleccionado }) });
         if (resp.status === 400) {
             const err = await resp.json();
             mostrarAlertaCompra(err.error || 'Error al procesar la compra', 'danger');
-            bootstrap.Modal.getInstance(document.getElementById('modalMetodoPago'))?.hide();
+            ui?.cerrar?.();
             return;
         }
         if (!resp.ok) throw new Error('Error del servidor');
@@ -424,22 +380,23 @@ async function procesarPagoYCompra() {
         fetch('/api/productos/activos').then(r => r.json()).then(p => { _productosDB = p.filter(prod => !prod.estado || prod.estado === 'Activo'); }).catch(() => { });
         carrito = [];
         actualizarBadgeCarrito();
-        bootstrap.Modal.getInstance(document.getElementById('modalMetodoPago'))?.hide();
         // Al cerrarse el modal, mostrar toast de éxito con resumen
-        document.getElementById('modalMetodoPago').addEventListener('hidden.bs.modal', function handler() {
+        document.getElementById('modalMetodoPago')?.addEventListener('hidden.bs.modal', function handler() {
             mostrarToastCarrito('Compra realizada', 0, '0');
             const toastBody = document.getElementById('toastCarritoBody');
             if (toastBody) {
                 toastBody.innerHTML = `<i class="bi bi-check-circle-fill me-1"></i>Compra exitosa. Total: S/ ${data.total?.toFixed(2) || '—'} (${metodoPagoSeleccionado})`;
             }
-            document.getElementById('modalMetodoPago').removeEventListener('hidden.bs.modal', handler);
         }, { once: true });
+        ui?.cerrar?.();
     } catch (e) {
         console.error(e);
         mostrarAlertaCompra('Error de conexión. Intenta de nuevo.', 'danger');
     } finally {
-        btn.disabled = false;
-        btn.innerHTML = '<i class="bi bi-check-circle me-2"></i>Confirmar pago';
+        if (btn) {
+            btn.disabled = false;
+            btn.innerHTML = '<i class="bi bi-check-circle me-2"></i>Confirmar pago';
+        }
     }
 }
 

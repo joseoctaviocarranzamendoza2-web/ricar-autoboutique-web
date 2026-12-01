@@ -2,6 +2,11 @@
 let servicioActualId = null;
 let servicioActualNombre = '';
 let servicioActualDuracionHoras = 1;
+let servicioActualPrecio = 0;
+let citaPendientePago = null;
+let transicionAModalPago = false;
+let transicionVolverACita = false;
+let conflictoHorarioPendiente = null;
 
 // Obtiene la duración en horas de un servicio (maneja registros en horas o heredados en minutos)
 function obtenerHorasServicio(s) {
@@ -91,33 +96,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     await cargarServiciosDesdeDB();
     iniciarModalCita();
     iniciarModalPersonalizado();
-    iniciarBotonHero();
 });
-
-// Configura el botón hero para agendar una "Cita general" (valida sesión y rol)
-function iniciarBotonHero() {
-    const btnHero = document.querySelector('.btn-agendar-serv[data-servicio="Cita general"]');
-    if (!btnHero) return;
-    btnHero.removeAttribute('data-servicio');
-    btnHero.addEventListener('click', () => {
-        const sesion = obtenerSesion();
-        if (!sesion) {
-            const loginError = document.getElementById('loginError');
-            if (loginError) {
-                loginError.innerHTML = '<i class="bi bi-info-circle me-2"></i>Inicia sesión para agendar tu cita.';
-                loginError.classList.remove('d-none', 'alert-danger');
-                loginError.classList.add('alert-info');
-            }
-            abrirModal('modalLogin');
-            return;
-        }
-        if (sesion.rol !== 'cliente' && (!Array.isArray(sesion.roles) || !sesion.roles.includes('cliente'))) {
-            mostrarModalNoPermitido();
-            return;
-        }
-        abrirModalPersonalizadoConDatos();
-    });
-}
 
 // Obtiene el catálogo de servicios activos desde la API y muestra un spinner mientras carga
 async function cargarServiciosDesdeDB() {
@@ -182,7 +161,7 @@ function renderizarServicios(grid, servicios) {
                 </div>
                 <div class="card-serv-footer">
                     <span class="badge-duracion"><i class="bi bi-clock me-1"></i>${duracion}</span>
-                    <button class="btn btn-sm btn-serv btn-agendar-serv" data-servicio-id="${s.id}" data-servicio="${s.nombre}" data-duracion-horas="${horasServicio}"><i class="bi bi-calendar-check me-1"></i>Agendar</button>
+                    <button class="btn btn-sm btn-serv btn-agendar-serv" data-servicio-id="${s.id}" data-servicio="${s.nombre}" data-duracion-horas="${horasServicio}" data-precio="${Number(s.precioBase || 0).toFixed(2)}"><i class="bi bi-calendar-check me-1"></i>Agendar</button>
                 </div>
             </div>
         </div>`;
@@ -218,7 +197,7 @@ function renderizarServicios(grid, servicios) {
 
 // Agrega listeners a los botones generados: Agendar y personalizado
 function asociarEventosBotones() {
-    document.querySelectorAll('.btn-agendar-serv').forEach(btn => {
+    document.querySelectorAll('#grid-servicios-catalogo .btn-agendar-serv').forEach(btn => {
         btn.addEventListener('click', function () {
             const sesion = obtenerSesion();
             if (!sesion) {
@@ -238,6 +217,9 @@ function asociarEventosBotones() {
             servicioActualId = parseInt(this.dataset.servicioId) || null;
             servicioActualNombre = this.dataset.servicio || '—';
             servicioActualDuracionHoras = parseInt(this.dataset.duracionHoras) || 1;
+            servicioActualPrecio = parseFloat(this.dataset.precio) || 0;
+            citaPendientePago = null;
+            conflictoHorarioPendiente = null;
             const spanNombre = document.getElementById('citaNombreServicio');
             if (spanNombre) {
                 spanNombre.textContent = `${servicioActualNombre} (${formatearDuracionServicio(servicioActualDuracionHoras)})`;
@@ -378,6 +360,120 @@ async function actualizarHorariosDisponibles(fecha) {
     }
 }
 
+// Muestra alertas de validación o resultado dentro del modal de cita
+function mostrarResultadoModalCita(msg, tipo) {
+    const el = document.getElementById('citaExito');
+    if (!el) return;
+    const icono = document.getElementById('citaExitoIcon');
+    const titulo = document.getElementById('citaExitoTitulo');
+    if (icono) {
+        icono.className = tipo === 'success'
+            ? 'bi bi-check-circle-fill me-2 fs-5'
+            : (tipo === 'warning' ? 'bi bi-exclamation-triangle-fill me-2 fs-5' : 'bi bi-x-circle-fill me-2 fs-5');
+    }
+    if (titulo) {
+        titulo.textContent = tipo === 'success' ? '¡Cita agendada!' : (tipo === 'warning' ? 'Horario no disponible' : 'Error al agendar');
+    }
+    document.getElementById('citaExitoMsg').textContent = msg;
+    el.className = `alert alert-${tipo} py-3 text-center mt-3 mb-0`;
+    el.classList.remove('d-none');
+}
+
+// Restablece los campos, validaciones y estado temporal del modal de agendar cita
+function resetearModalCita() {
+    ['citaNombre', 'citaTelefono', 'citaFecha', 'citaModelo', 'citaAnio', 'citaDescripcion'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) {
+            el.value = '';
+            el.classList.remove('is-valid', 'is-invalid');
+        }
+    });
+    ['citaMarca', 'citaHora'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) {
+            el.value = '';
+            el.classList.remove('is-valid', 'is-invalid');
+            el._customRefs?.trigger?.classList.remove('is-valid', 'is-invalid');
+            el._customRefs?.wrapper?.classList.remove('is-valid', 'is-invalid');
+            if (typeof sincronizarSelectPersonalizado === 'function') {
+                sincronizarSelectPersonalizado(el);
+            }
+        }
+    });
+    if (typeof cerrarTodosSelectsPersonalizados === 'function') {
+        cerrarTodosSelectsPersonalizados();
+    }
+    restaurarOpcionesHora();
+    const contador = document.getElementById('citaDescContador');
+    if (contador) contador.textContent = '0 / 400';
+    document.getElementById('citaExito')?.classList.add('d-none');
+    const btn = document.getElementById('btnConfirmarCita');
+    if (btn) {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="bi bi-calendar-check me-2"></i>Confirmar cita';
+    }
+    servicioActualId = null;
+    servicioActualPrecio = 0;
+    citaPendientePago = null;
+    conflictoHorarioPendiente = null;
+}
+
+// Registra la cita pendiente junto al método de pago seleccionado desde el modal de pago
+async function procesarPagoYCita(metodoPago, ui) {
+    const sesion = obtenerSesion();
+    if (!sesion || !citaPendientePago) return;
+    const btn = ui?.btnConfirmar;
+    if (btn) {
+        btn.disabled = true;
+        btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Procesando...';
+    }
+    try {
+        const body = {
+            fecha: citaPendientePago.fecha,
+            hora: citaPendientePago.hora,
+            vehiculo: citaPendientePago.vehiculo,
+            notas: citaPendientePago.notas,
+            estado: 'Pendiente',
+            metodoPago,
+            usuario: citaPendientePago.usuario,
+            servicio: citaPendientePago.servicio
+        };
+        const resp = await fetch('/api/citas', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(body)
+        });
+        if (resp.status === 409) {
+            const errData = await resp.json().catch(() => ({}));
+            conflictoHorarioPendiente = errData.error || 'Este horario ya alcanzó el máximo de 3 vehículos permitidos. Elige otro horario.';
+            transicionVolverACita = true;
+            ui?.volver?.();
+            return;
+        }
+        if (!resp.ok) {
+            const errData = await resp.json().catch(() => ({}));
+            ui?.mostrarError?.(errData.error || 'No se pudo registrar la cita. Intenta de nuevo.');
+            if (btn) {
+                btn.disabled = false;
+                btn.innerHTML = '<i class="bi bi-check-circle me-2"></i>Confirmar pago';
+            }
+            return;
+        }
+        const nombre = citaPendientePago.nombreCliente || sesion.nombres.split(' ')[0];
+        const msg = `${nombre}, tu cita para "${citaPendientePago.nombreServicio}" el ${citaPendientePago.fecha} a las ${citaPendientePago.hora} fue registrada con método de pago ${metodoPago}. Te confirmaremos pronto.`;
+        citaPendientePago = null;
+        ui?.mostrarExito?.('¡Cita y pago confirmados!', msg);
+        ui?.programarCierre?.(2800);
+    } catch (e) {
+        console.error(e);
+        ui?.mostrarError?.('Error de conexión. Intenta de nuevo.');
+        if (btn) {
+            btn.disabled = false;
+            btn.innerHTML = '<i class="bi bi-check-circle me-2"></i>Confirmar pago';
+        }
+    }
+}
+
 // Inicializa el modal de agendar cita, fija la fecha mínima a mañana y valida campos antes de enviar
 function iniciarModalCita() {
     const actualizarMinFecha = () => {
@@ -402,12 +498,27 @@ function iniciarModalCita() {
         });
     });
 
-    document.getElementById('modalCita')?.addEventListener('show.bs.modal', () => {
+    document.getElementById('modalCita')?.addEventListener('show.bs.modal', async () => {
+        transicionVolverACita = false;
         actualizarMinFecha();
         actualizarOpcionesHorariosSegunServicio(servicioActualDuracionHoras);
         const fechaActual = document.getElementById('citaFecha')?.value;
-        if (fechaActual) actualizarHorariosDisponibles(fechaActual);
+        if (fechaActual) await actualizarHorariosDisponibles(fechaActual);
         else restaurarOpcionesHora();
+        const btn = document.getElementById('btnConfirmarCita');
+        if (btn) {
+            btn.disabled = false;
+            btn.innerHTML = '<i class="bi bi-calendar-check me-2"></i>Confirmar cita';
+        }
+        if (conflictoHorarioPendiente) {
+            document.getElementById('citaFecha')?.classList.add('is-invalid');
+            const horaEl = document.getElementById('citaHora');
+            horaEl?.classList.add('is-invalid');
+            horaEl?._customRefs?.trigger?.classList.add('is-invalid');
+            horaEl?._customRefs?.wrapper?.classList.add('is-invalid');
+            mostrarResultadoModalCita(conflictoHorarioPendiente, 'warning');
+            conflictoHorarioPendiente = null;
+        }
     });
     document.getElementById('citaFecha')?.addEventListener('change', function () {
         this.classList.remove('is-invalid');
@@ -421,37 +532,11 @@ function iniciarModalCita() {
         this.value = this.value.replace(/\D/g, '').slice(0, 9);
     });
     document.getElementById('modalCita')?.addEventListener('hidden.bs.modal', () => {
-        ['citaNombre', 'citaTelefono', 'citaFecha', 'citaModelo', 'citaAnio', 'citaDescripcion'].forEach(id => {
-            const el = document.getElementById(id);
-            if (el) {
-                el.value = '';
-                el.classList.remove('is-valid', 'is-invalid');
-            }
-        });
-        ['citaMarca', 'citaHora'].forEach(id => {
-            const el = document.getElementById(id);
-            if (el) {
-                el.value = '';
-                el.classList.remove('is-valid', 'is-invalid');
-                el._customRefs?.trigger?.classList.remove('is-valid', 'is-invalid');
-                el._customRefs?.wrapper?.classList.remove('is-valid', 'is-invalid');
-                if (typeof sincronizarSelectPersonalizado === 'function') {
-                    sincronizarSelectPersonalizado(el);
-                }
-            }
-        });
-        if (typeof cerrarTodosSelectsPersonalizados === 'function') {
-            cerrarTodosSelectsPersonalizados();
+        if (transicionAModalPago) {
+            transicionAModalPago = false;
+            return;
         }
-        restaurarOpcionesHora();
-        document.getElementById('citaDescContador').textContent = '0 / 400';
-        document.getElementById('citaExito')?.classList.add('d-none');
-        const btn = document.getElementById('btnConfirmarCita');
-        if (btn) {
-            btn.disabled = false;
-            btn.innerHTML = '<i class="bi bi-calendar-check me-2"></i>Confirmar cita';
-        }
-        servicioActualId = null;
+        resetearModalCita();
     });
     document.getElementById('modalLogin')?.addEventListener('hidden.bs.modal', () => {
         const loginError = document.getElementById('loginError');
@@ -462,26 +547,10 @@ function iniciarModalCita() {
             loginError.innerHTML = '<i class="bi bi-exclamation-circle me-2"></i>Correo o contraseña incorrectos.';
         }
     });
-    // Handler para confirmar y registrar la cita en el backend tras validar campos y disponibilidad
+    // Handler para validar campos/disponibilidad y abrir el modal de selección de método de pago
     document.getElementById('btnConfirmarCita')?.addEventListener('click', async function () {
         const sesion = obtenerSesion();
         if (!sesion) return;
-        const mostrarResultado = (msg, tipo) => {
-            const el = document.getElementById('citaExito');
-            const icono = document.getElementById('citaExitoIcon');
-            const titulo = document.getElementById('citaExitoTitulo');
-            if (icono) {
-                icono.className = tipo === 'success'
-                    ? 'bi bi-check-circle-fill me-2 fs-5'
-                    : (tipo === 'warning' ? 'bi bi-exclamation-triangle-fill me-2 fs-5' : 'bi bi-x-circle-fill me-2 fs-5');
-            }
-            if (titulo) {
-                titulo.textContent = tipo === 'success' ? '¡Cita agendada!' : (tipo === 'warning' ? 'Horario no disponible' : 'Error al agendar');
-            }
-            document.getElementById('citaExitoMsg').textContent = msg;
-            el.className = `alert alert-${tipo} py-3 text-center`;
-            el.classList.remove('d-none');
-        };
         let valido = true;
         const requeridos = [{ id: 'citaNombre', test: v => v.trim().length >= 3 }, { id: 'citaTelefono', test: v => /^9[0-9]{8}$/.test(v.trim()) }, { id: 'citaFecha', test: v => v !== '' }, { id: 'citaHora', test: v => v !== '' }, { id: 'citaMarca', test: v => v !== '' }, { id: 'citaModelo', test: v => v.trim().length >= 1 }, { id: 'citaAnio', test: v => +v >= 1990 && +v <= 2026 }];
         requeridos.forEach(({ id, test }) => {
@@ -521,7 +590,7 @@ function iniciarModalCita() {
         if (fecha <= hoy) {
             document.getElementById('citaFecha').classList.add('is-invalid');
             document.getElementById('citaFecha').classList.remove('is-valid');
-            mostrarResultado('La fecha debe ser a partir de mañana.', 'warning');
+            mostrarResultadoModalCita('La fecha debe ser a partir de mañana.', 'warning');
             return;
         }
         const marca = document.getElementById('citaMarca').value;
@@ -541,42 +610,60 @@ function iniciarModalCita() {
                 horaEl?._customRefs?.trigger?.classList.add('is-invalid');
                 horaEl?._customRefs?.wrapper?.classList.add('is-invalid');
                 await actualizarHorariosDisponibles(fecha);
-                mostrarResultado('Este horario ya alcanzó el máximo de 3 vehículos permitidos. Elige otro horario.', 'warning');
+                mostrarResultadoModalCita('Este horario ya alcanzó el máximo de 3 vehículos permitidos. Elige otro horario.', 'warning');
                 return;
             }
-            let idServicio = servicioActualId;
+            const idServicio = servicioActualId;
             if (!idServicio) {
-                mostrarResultado('No se identificó el servicio. Usa el catálogo para seleccionar uno.', 'warning');
+                mostrarResultadoModalCita('No se identificó el servicio. Usa el catálogo para seleccionar uno.', 'warning');
                 return;
             }
-            const body = { fecha, hora, vehiculo, notas, estado: 'Pendiente', usuario: { id: sesion.id }, servicio: { id: idServicio } };
-            const resp = await fetch('/api/citas', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
-            if (resp.status === 409) {
-                const errData = await resp.json().catch(() => ({}));
-                document.getElementById('citaFecha').classList.add('is-invalid');
-                const horaEl = document.getElementById('citaHora');
-                horaEl?.classList.add('is-invalid');
-                horaEl?._customRefs?.trigger?.classList.add('is-invalid');
-                horaEl?._customRefs?.wrapper?.classList.add('is-invalid');
-                await actualizarHorariosDisponibles(fecha);
-                mostrarResultado(errData.error || 'Este horario ya alcanzó el máximo de 3 vehículos permitidos. Elige otro horario.', 'warning');
-                return;
+            citaPendientePago = {
+                fecha,
+                hora,
+                vehiculo,
+                notas,
+                estado: 'Pendiente',
+                usuario: { id: sesion.id },
+                servicio: { id: idServicio },
+                nombreServicio: servicioActualNombre,
+                precio: servicioActualPrecio,
+                nombreCliente: sesion.nombres.split(' ')[0]
+            };
+            const modalCitaEl = document.getElementById('modalCita');
+            const instanciaCita = modalCitaEl ? bootstrap.Modal.getInstance(modalCitaEl) : null;
+            const abrirPagoCita = () => {
+                transicionVolverACita = false;
+                abrirModalMetodoPagoCompartido({
+                    total: citaPendientePago.precio,
+                    textoEfectivo: 'Efectivo (en taller)',
+                    textoVolver: 'Volver a la cita',
+                    onVolver: () => {
+                        transicionVolverACita = true;
+                        abrirModal('modalCita');
+                    },
+                    onCerrar: () => {
+                        if (!transicionVolverACita) {
+                            resetearModalCita();
+                        }
+                        transicionVolverACita = false;
+                    },
+                    onConfirmar: procesarPagoYCita
+                });
+            };
+            if (instanciaCita && modalCitaEl.classList.contains('show')) {
+                transicionAModalPago = true;
+                modalCitaEl.addEventListener('hidden.bs.modal', abrirPagoCita, { once: true });
+                instanciaCita.hide();
+            } else {
+                abrirPagoCita();
             }
-            if (!resp.ok) throw new Error('Error del servidor');
-            const nombre = sesion.nombres.split(' ')[0];
-            mostrarResultado(`${nombre}, tu cita para "${servicioActualNombre}" el ${fecha} ` + `a las ${hora} fue registrada. Te confirmaremos pronto.`, 'success');
-            this.innerHTML = '<i class="bi bi-check2-circle me-2"></i>Cita confirmada';
-            setTimeout(() => {
-                bootstrap.Modal.getInstance(document.getElementById('modalCita'))?.hide();
-            }, 3000);
         } catch (e) {
             console.error(e);
-            mostrarResultado('Error de conexión. Intenta de nuevo.', 'danger');
+            mostrarResultadoModalCita('Error de conexión. Intenta de nuevo.', 'danger');
         } finally {
-            if (this.innerHTML.includes('Procesando')) {
-                this.disabled = false;
-                this.innerHTML = '<i class="bi bi-calendar-check me-2"></i>Confirmar cita';
-            }
+            this.disabled = false;
+            this.innerHTML = '<i class="bi bi-calendar-check me-2"></i>Confirmar cita';
         }
     });
 }

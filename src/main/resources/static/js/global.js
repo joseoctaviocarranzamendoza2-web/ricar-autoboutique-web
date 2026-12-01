@@ -209,6 +209,18 @@ function getNombreParam() {
 
 // Actualiza visualmente los botones de la barra de navegación según la sesión y la ruta
 function actualizarNavbar() {
+    const rutaActual = window.location.pathname.replace(/\/+$/, '') || '/';
+    document.querySelectorAll('#navbar-principal .nav-link[data-nav-route]').forEach(enlace => {
+        const ruta = enlace.dataset.navRoute;
+        const activo = rutaActual === ruta || rutaActual.startsWith(`${ruta}/`);
+        enlace.classList.toggle('active', activo);
+        if (activo) {
+            enlace.setAttribute('aria-current', 'page');
+        } else {
+            enlace.removeAttribute('aria-current');
+        }
+    });
+
     const sesion = obtenerSesion();
     const btns = { registrarse: document.getElementById('btn-registrarse'), login: document.getElementById('btn-login'), perfil: document.getElementById('btn-perfil'), administracion: document.getElementById('btn-administracion'), gestion: document.getElementById('btn-gestion'), regresar: document.getElementById('btn-regresar'), cerrarSesion: document.getElementById('btn-cerrar-sesion') };
     const ruta = window.location.pathname;
@@ -306,7 +318,62 @@ function irAContacto() {
     navegarConParametro('/contacto');
 }
 
-// Maneja la acción del botón "Agendar": Valida sesión y rol, muestra modal o redirige según corresponda
+const SECCIONES_CARRUSEL = {
+    '/servicios': { catalogo: 'catalogo-servicios' },
+    '/productos': { catalogo: 'productos' },
+    '/nosotros': { trayectoria: 'trayectoria' },
+    '/contacto': { canales: 'canales' }
+};
+
+function desplazarASeccionCarrusel(ruta, seccion, intentosRestantes = 0) {
+    const idSeccion = SECCIONES_CARRUSEL[ruta]?.[seccion];
+    const elemento = idSeccion ? document.getElementById(idSeccion) : null;
+    if (!elemento) return;
+
+    const altoNavbar = document.getElementById('navbar-principal')?.getBoundingClientRect().height || 0;
+    const posicion = elemento.getBoundingClientRect().top + window.scrollY - altoNavbar;
+    const scrollMaximo = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+    if (posicion > scrollMaximo && intentosRestantes > 0) {
+        window.setTimeout(() => desplazarASeccionCarrusel(ruta, seccion, intentosRestantes - 1), 150);
+        return;
+    }
+    window.scrollTo({ top: posicion, behavior: 'smooth' });
+}
+
+function inicializarNavegacionSeccionesCarrusel() {
+    document.querySelectorAll('[data-ruta-carrusel][data-seccion-carrusel]').forEach(enlace => {
+        enlace.addEventListener('click', event => {
+            const ruta = enlace.dataset.rutaCarrusel;
+            const seccion = enlace.dataset.seccionCarrusel;
+            if (!SECCIONES_CARRUSEL[ruta]?.[seccion]) return;
+
+            event.preventDefault();
+            const sesion = obtenerSesion();
+            const contexto = sesion && sesion.rol && sesion.id != null
+                ? `/${encodeURIComponent(sesion.rol)}/${encodeURIComponent(sesion.id)}`
+                : '';
+            const destino = `${ruta}${contexto}/${seccion}`;
+
+            if (window.location.pathname !== destino) {
+                window.history.pushState(
+                    { ...(window.history.state || {}), seccionCarrusel: seccion },
+                    '',
+                    destino
+                );
+            }
+            desplazarASeccionCarrusel(ruta, seccion);
+        });
+    });
+
+    const segmentos = window.location.pathname.split('/').filter(Boolean);
+    const ruta = segmentos.length ? `/${segmentos[0]}` : '';
+    const seccion = segmentos[segmentos.length - 1];
+    if (SECCIONES_CARRUSEL[ruta]?.[seccion]) {
+        requestAnimationFrame(() => desplazarASeccionCarrusel(ruta, seccion, 20));
+    }
+}
+
+// El CTA de agendar solo abre el acceso para visitantes o dirige a servicios si ya hay sesión
 function manejarBtnAgendar() {
     const sesion = obtenerSesion();
     if (!sesion) {
@@ -319,11 +386,7 @@ function manejarBtnAgendar() {
         abrirModal('modalLogin');
         return;
     }
-    if (sesion.rol === 'cliente' || (Array.isArray(sesion.roles) && sesion.roles.includes('cliente'))) {
-        navegarConParametro('/servicios');
-        return;
-    }
-    mostrarModalNoPermitido();
+    navegarConParametro('/servicios');
 }
 
 // Crea y muestra un modal informativo cuando el rol no puede realizar la acción solicitada
@@ -676,6 +739,7 @@ document.addEventListener('DOMContentLoaded', () => {
         document.cookie = `rol_activo=${sesionActiva.rol}; path=/; max-age=${20 * 60}; SameSite=Lax`;
     }
     actualizarNavbar();
+    inicializarNavegacionSeccionesCarrusel();
     // Control de desplazamiento y foco al abrir/cerrar modales
     let _posicionScrollAlCerrarModal = null;
     let _ignorarScrollEnFocus = false;
@@ -1816,4 +1880,209 @@ function iniciarSelectPersonalizado(selectTarget, opciones = {}) {
             }
         }, true);
     }
+}
+
+// Estado y helpers compartidos para el modal de selección de método de pago (productos y citas)
+let _metodoPagoModalSeleccionado = null;
+let _accionCierreModalMetodoPago = 'cerrar';
+let _timerCierreModalMetodoPago = null;
+let _handlersModalMetodoPago = { onVolver: null, onConfirmar: null, onCerrar: null };
+
+function obtenerMetodoPagoModalSeleccionado() {
+    return _metodoPagoModalSeleccionado;
+}
+
+function asegurarModalMetodoPago() {
+    let modal = document.getElementById('modalMetodoPago');
+    if (modal) return modal;
+
+    const opciones = [
+        { metodo: 'Efectivo', clase: 'pago-opcion-efectivo', logo: '/img/pago/Efectivo_logo.png', texto: 'Efectivo (al recoger)', idTexto: 'pagoTextoEfectivo' },
+        { metodo: 'Tarjeta BCP', clase: 'pago-opcion-bcp', logo: '/img/pago/BCP_logo.png', texto: 'Tarjeta BCP' },
+        { metodo: 'Tarjeta Interbank', clase: 'pago-opcion-interbank', logo: '/img/pago/Interbank_logo.svg.webp', texto: 'Tarjeta Interbank' },
+        { metodo: 'Tarjeta BBVA', clase: 'pago-opcion-bbva', logo: '/img/pago/BBVA_logo.svg.webp', texto: 'Tarjeta BBVA' },
+        { metodo: 'Yape', clase: 'pago-opcion-yape', logo: '/img/pago/yape_logo.svg', texto: 'Yape' },
+        { metodo: 'Plin', clase: 'pago-opcion-plin', logo: '/img/pago/Plin_logo.webp', texto: 'Plin' }
+    ];
+
+    const botonesHtml = opciones.map(op => `
+        <button type="button" class="btn pago-opcion ${op.clase} d-flex align-items-center gap-2" data-metodo="${op.metodo}" aria-pressed="false">
+            <span class="pago-opcion-logo-wrap" aria-hidden="true"><img class="pago-opcion-logo" src="${op.logo}" alt=""></span><span${op.idTexto ? ` id="${op.idTexto}"` : ''}>${op.texto}</span>
+        </button>`).join('');
+
+    document.body.insertAdjacentHTML('beforeend', `
+    <div class="modal fade" id="modalMetodoPago" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header" style="background:var(--azul-oscuro,#0d1b2a);">
+                    <h5 class="modal-title text-white fw-bold"><i class="bi bi-credit-card me-2"></i>Selecciona tu método de pago</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                </div>
+                <div class="modal-body">
+                    <p class="text-muted small mb-3">Total a pagar: <strong id="pagoTotalMostrado">S/ 0.00</strong></p>
+                    <div class="d-flex flex-column gap-2" id="opcionesPago">
+                        ${botonesHtml}
+                    </div>
+                    <div id="metodoPagoError" class="alert alert-danger py-2 text-center mt-3 mb-0 d-none">Selecciona un método de pago para continuar.</div>
+                    <div id="metodoPagoExito" class="alert alert-success py-3 text-center mt-3 mb-0 d-none">
+                        <i class="bi bi-check-circle-fill me-2 fs-5"></i>
+                        <strong id="metodoPagoExitoTitulo">¡Confirmado!</strong><br>
+                        <span id="metodoPagoExitoMsg"></span>
+                    </div>
+                </div>
+                <div class="modal-footer border-0 justify-content-between">
+                    <button type="button" class="btn btn-outline-secondary" id="btnVolverCarrito"><i class="bi bi-arrow-left me-1"></i><span id="textoBtnVolverPago">Volver al carrito</span></button>
+                    <button type="button" class="btn btn-primary fw-semibold" id="btnFinalizarPago"><i class="bi bi-check-circle me-2"></i>Confirmar pago</button>
+                </div>
+            </div>
+        </div>
+    </div>`);
+
+    modal = document.getElementById('modalMetodoPago');
+
+    modal.querySelectorAll('#opcionesPago button').forEach(btn => {
+        btn.addEventListener('click', function () {
+            if (this.disabled) return;
+            modal.querySelectorAll('#opcionesPago button').forEach(b => {
+                b.classList.remove('active');
+                b.setAttribute('aria-pressed', 'false');
+            });
+            this.classList.add('active');
+            this.setAttribute('aria-pressed', 'true');
+            _metodoPagoModalSeleccionado = this.dataset.metodo;
+            document.getElementById('metodoPagoError')?.classList.add('d-none');
+        });
+    });
+
+    document.getElementById('btnVolverCarrito')?.addEventListener('click', () => {
+        _accionCierreModalMetodoPago = 'volver';
+        bootstrap.Modal.getInstance(modal)?.hide();
+    });
+
+    document.getElementById('btnFinalizarPago')?.addEventListener('click', async () => {
+        const errorEl = document.getElementById('metodoPagoError');
+        if (!_metodoPagoModalSeleccionado) {
+            if (errorEl) {
+                errorEl.textContent = 'Selecciona un método de pago para continuar.';
+                errorEl.classList.remove('d-none');
+            }
+            return;
+        }
+        const btnConfirmar = document.getElementById('btnFinalizarPago');
+        const btnVolver = document.getElementById('btnVolverCarrito');
+        const exitoEl = document.getElementById('metodoPagoExito');
+        const instancia = bootstrap.Modal.getInstance(modal);
+
+        const controles = {
+            btnConfirmar,
+            btnVolver,
+            errorEl,
+            exitoEl,
+            mostrarError: (msg) => {
+                if (errorEl) {
+                    errorEl.textContent = msg;
+                    errorEl.classList.remove('d-none');
+                }
+            },
+            mostrarExito: (titulo, msg) => {
+                modal.querySelectorAll('#opcionesPago button').forEach(b => { b.disabled = true; });
+                if (btnVolver) btnVolver.disabled = true;
+                if (btnConfirmar) {
+                    btnConfirmar.disabled = true;
+                    btnConfirmar.innerHTML = '<i class="bi bi-check2-circle me-2"></i>Pago confirmado';
+                }
+                const titEl = document.getElementById('metodoPagoExitoTitulo');
+                const msgEl = document.getElementById('metodoPagoExitoMsg');
+                if (titEl) titEl.textContent = titulo;
+                if (msgEl) msgEl.textContent = msg;
+                exitoEl?.classList.remove('d-none');
+            },
+            cerrar: () => {
+                _accionCierreModalMetodoPago = 'cerrar';
+                instancia?.hide();
+            },
+            volver: () => {
+                _accionCierreModalMetodoPago = 'volver';
+                instancia?.hide();
+            },
+            programarCierre: (delayMs = 2600) => {
+                if (_timerCierreModalMetodoPago) clearTimeout(_timerCierreModalMetodoPago);
+                _timerCierreModalMetodoPago = setTimeout(() => {
+                    _accionCierreModalMetodoPago = 'cerrar';
+                    instancia?.hide();
+                }, delayMs);
+            }
+        };
+
+        if (typeof _handlersModalMetodoPago.onConfirmar === 'function') {
+            await _handlersModalMetodoPago.onConfirmar(_metodoPagoModalSeleccionado, controles);
+        }
+    });
+
+    modal.addEventListener('hidden.bs.modal', () => {
+        if (_timerCierreModalMetodoPago) {
+            clearTimeout(_timerCierreModalMetodoPago);
+            _timerCierreModalMetodoPago = null;
+        }
+        const accion = _accionCierreModalMetodoPago;
+        _accionCierreModalMetodoPago = 'cerrar';
+        if (accion === 'volver') {
+            _handlersModalMetodoPago.onVolver?.();
+        } else {
+            _handlersModalMetodoPago.onCerrar?.();
+        }
+    });
+
+    return modal;
+}
+
+function abrirModalMetodoPagoCompartido({
+    total = 0,
+    textoEfectivo = 'Efectivo (al recoger)',
+    textoVolver = 'Volver al carrito',
+    onVolver = null,
+    onConfirmar = null,
+    onCerrar = null
+} = {}) {
+    const modal = asegurarModalMetodoPago();
+    if (_timerCierreModalMetodoPago) {
+        clearTimeout(_timerCierreModalMetodoPago);
+        _timerCierreModalMetodoPago = null;
+    }
+    _metodoPagoModalSeleccionado = null;
+    _accionCierreModalMetodoPago = 'cerrar';
+    _handlersModalMetodoPago = { onVolver, onConfirmar, onCerrar };
+
+    const totalEl = document.getElementById('pagoTotalMostrado');
+    if (totalEl) totalEl.textContent = `S/ ${Number(total || 0).toFixed(2)}`;
+
+    const efectivoEl = document.getElementById('pagoTextoEfectivo');
+    if (efectivoEl) efectivoEl.textContent = textoEfectivo;
+
+    const volverTextEl = document.getElementById('textoBtnVolverPago');
+    if (volverTextEl) volverTextEl.textContent = textoVolver;
+
+    modal.querySelectorAll('#opcionesPago button').forEach(b => {
+        b.disabled = false;
+        b.classList.remove('active');
+        b.setAttribute('aria-pressed', 'false');
+    });
+
+    const errEl = document.getElementById('metodoPagoError');
+    if (errEl) {
+        errEl.textContent = 'Selecciona un método de pago para continuar.';
+        errEl.classList.add('d-none');
+    }
+    document.getElementById('metodoPagoExito')?.classList.add('d-none');
+
+    const btnVolver = document.getElementById('btnVolverCarrito');
+    if (btnVolver) btnVolver.disabled = false;
+
+    const btnConfirmar = document.getElementById('btnFinalizarPago');
+    if (btnConfirmar) {
+        btnConfirmar.disabled = false;
+        btnConfirmar.innerHTML = '<i class="bi bi-check-circle me-2"></i>Confirmar pago';
+    }
+
+    abrirModal('modalMetodoPago');
 }

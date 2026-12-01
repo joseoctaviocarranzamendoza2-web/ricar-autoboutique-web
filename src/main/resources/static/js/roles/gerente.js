@@ -50,26 +50,65 @@ document.addEventListener('DOMContentLoaded', async () => {
     setInterval(actualizarConteoNotificacionesGerente, 15000);
 });
 
-// Carga en paralelo compras, citas, productos y usuarios
-async function cargarTodos() {
+// Carga una lista de API sin impedir que se procesen las demás si una falla
+async function cargarListaApi(nombre, url) {
     try {
-        const [rCompras, rCitas, rProductos, rUsuarios, rServicios] = await Promise.all([fetch('/api/compras').catch(() => null), fetch(API.citas), fetch(API.productos), fetch(API.usuarios), fetch(API.servicios)]);
-        _compras = (rCompras && rCompras.ok) ? await rCompras.json() : [];
-        _citas = rCitas.ok ? await rCitas.json() : [];
-        _productos = rProductos.ok ? await rProductos.json() : [];
-        _usuarios = rUsuarios.ok ? await rUsuarios.json() : [];
-        if (!rServicios.ok) throw new Error(`No se pudieron cargar los servicios (${rServicios.status}).`);
-        _servicios = await rServicios.json();
-        _comprasFiltradas = ordenarVentasDesc(_compras);
-        _citasFiltradas = ordenarVentasDesc(_citas);
-        _paginaVentasActual = 1;
-        renderDashboard();
-        renderVentas();
-        renderReportes();
-        renderCharts();
-        renderUsuariosGestion();
-    } catch (e) {
-        console.error('Error cargando datos del gerente:', e);
+        const respuesta = await fetch(url);
+        if (!respuesta.ok) {
+            throw new Error(`La API de ${nombre} respondió con estado ${respuesta.status}.`);
+        }
+        const datos = await respuesta.json();
+        if (!Array.isArray(datos)) {
+            throw new Error(`La API de ${nombre} devolvió un formato inesperado.`);
+        }
+        return { datos, error: null };
+    } catch (error) {
+        console.error(`Error cargando ${nombre}:`, error);
+        return { datos: [], error };
+    }
+}
+
+// Carga en paralelo compras, citas, productos, usuarios y servicios
+async function cargarTodos() {
+    const resultados = await Promise.all(
+        Object.entries(API).map(async ([nombre, url]) => [nombre, await cargarListaApi(nombre, url)])
+    );
+    const cargas = Object.fromEntries(resultados);
+    _compras = cargas.compras.datos;
+    _citas = cargas.citas.datos;
+    _productos = cargas.productos.datos;
+    _usuarios = cargas.usuarios.datos;
+    _servicios = cargas.servicios.datos;
+
+    _comprasFiltradas = ordenarVentasDesc(_compras);
+    _citasFiltradas = ordenarVentasDesc(_citas);
+    _paginaVentasActual = 1;
+
+    const erroresRender = [];
+    [
+        ['dashboard', renderDashboard],
+        ['ventas', renderVentas],
+        ['reportes', renderReportes],
+        ['gráficos', renderCharts],
+        ['usuarios', renderUsuariosGestion]
+    ].forEach(([seccion, renderizar]) => {
+        try {
+            renderizar();
+        } catch (error) {
+            console.error(`Error mostrando ${seccion} del gerente:`, error);
+            erroresRender.push(seccion);
+        }
+    });
+
+    const erroresCarga = Object.entries(cargas)
+        .filter(([, carga]) => carga.error)
+        .map(([nombre]) => nombre);
+    const errores = [
+        ...(erroresCarga.length ? [`No se pudieron cargar: ${erroresCarga.join(', ')}`] : []),
+        ...(erroresRender.length ? [`No se pudieron mostrar: ${erroresRender.join(', ')}`] : [])
+    ];
+    if (errores.length) {
+        mostrarToast(`${errores.join('. ')}. Revisa la conexión e inténtalo nuevamente.`, 'error');
     }
 }
 
@@ -162,9 +201,20 @@ function calcularIngresosServiciosCompletados(citas = _citas) {
     return (citas || []).filter(c => c.estado === 'Completada' && c.servicio?.precioBase).reduce((acc, c) => acc + c.servicio.precioBase, 0);
 }
 
+function compraGeneraIngresos(compra) {
+    const estado = String(compra?.estado || '').trim().toLowerCase();
+    return estado === 'por entregar' || estado === 'entregado';
+}
+
+function calcularIngresosCompras(compras) {
+    return (compras || [])
+        .filter(compraGeneraIngresos)
+        .reduce((acc, compra) => acc + (Number(compra.total) || 0), 0);
+}
+
 // Suma los ingresos por compras entregadas y los ingresos por servicios completados
 function calcularVentasTotales() {
-    const ingresosCompras = _compras.reduce((acc, c) => acc + (c.total || 0), 0);
+    const ingresosCompras = calcularIngresosCompras(_compras);
     const ingresosServicios = calcularIngresosServiciosCompletados(_citas);
     return ingresosCompras + ingresosServicios;
 }
@@ -259,7 +309,7 @@ function calcularMetricasPeriodo(filtroFn) {
     const comprasPeriodo = _compras.filter(c => c.fecha && filtroFn(c.fecha));
     const citasCompletadasPeriodo = _citas.filter(c => (c.estado === 'Completada' || c.estado === 'Atendida') && c.fecha && filtroFn(c.fecha));
 
-    const ventasCompras = comprasPeriodo.reduce((acc, c) => acc + (Number(c.total) || 0), 0);
+    const ventasCompras = calcularIngresosCompras(comprasPeriodo);
     const ventasServicios = citasCompletadasPeriodo.reduce((acc, c) => acc + (Number(c.servicio?.precioBase) || 0), 0);
     const ventas = ventasCompras + ventasServicios;
 
@@ -285,21 +335,29 @@ function calcularMetricasPeriodo(filtroFn) {
     };
 }
 
+// Resuelve el texto horario para citas sin hora confirmada
+function resolverTextoHoraCita(hora, estado) {
+    const textoHora = String(hora || '').trim();
+    if (!textoHora || textoHora.toLowerCase().includes('confirmar')) {
+        return (estado === 'Pendiente' || !estado) ? 'Por confirmar' : estado;
+    }
+    return textoHora;
+}
+
 // Renderiza KPIs y pequeños resúmenes para el dashboard del gerente
 function renderDashboard() {
-    const metricasMes = calcularMetricasPeriodo(fechaEsteMes);
-    const ventasMes = metricasMes.ventas;
+    const clientesRegistrados = _usuarios.filter(u => obtenerRolMasAlto(u) === 'cliente').length;
     const citasMes = _citas.filter(c => c.fecha && fechaEsteMes(c.fecha)).length;
     const prodActivos = _productos.filter(p => !p.estado || p.estado === 'Activo').length;
     const serviciosActivos = _servicios.filter(s =>
         s.estado === 'Activo' && !String(s.nombre || '').trim().toLowerCase().includes('personalizad')
     ).length;
     const kpis = document.querySelectorAll('#sec-dashboard .kpi-value');
-    if (kpis[0]) kpis[0].textContent = `S/ ${Math.round(ventasMes)}`;
+    if (kpis[0]) kpis[0].textContent = clientesRegistrados;
     if (kpis[1]) kpis[1].textContent = citasMes;
     if (kpis[2]) kpis[2].textContent = prodActivos;
     if (kpis[3]) kpis[3].textContent = serviciosActivos;
-    const tbodyCitas = document.querySelector('#sec-dashboard tbody');
+    const tbodyCitas = document.querySelector('#tablaProximasCitas tbody');
     if (tbodyCitas) {
         const proximas = _citas.filter(c => c.estado === 'Pendiente' || c.estado === 'Confirmada').slice(0, 5);
         if (proximas.length === 0) {
@@ -311,14 +369,15 @@ function renderDashboard() {
             tbodyCitas.innerHTML = proximas.map(c => `
             <tr>
                 <td class="text-center align-middle" style="padding-left: 1.25rem;">
-                    <span class="dashboard-data-text">${c.usuario?.nombres || '—'}<br>${c.usuario?.apellidos || ''}</span>
+                    <span class="dashboard-data-text cliente-cita-linea">${c.usuario?.nombres || '—'}</span>
+                    <span class="dashboard-data-text cliente-cita-linea">${c.usuario?.apellidos || ''}</span>
                 </td>
                 <td class="text-center align-middle" style="white-space: normal; line-height: 1.35;">
                     <span class="dashboard-data-text">${c.servicio?.nombre || '—'}</span>
                 </td>
                 <td class="text-center align-middle" style="white-space: normal; line-height: 1.35;">
                     <div class="dashboard-data-text">${c.fecha || '—'}</div>
-                    <small class="text-muted">${resolverTextoHoraCita(c.hora, c.estado)}</small>
+                    <small class="text-muted">${escapeHtml(resolverTextoHoraCita(c.hora, c.estado))}</small>
                 </td>
                 <td class="text-center align-middle" style="padding-right: 1.25rem;">
                     <span class="badge ${c.estado === 'Confirmada' ? 'bg-success' : 'bg-warning'} px-2 py-1">${c.estado}</span>
@@ -358,7 +417,6 @@ function renderDashboard() {
 
 // Alterna entre la tabla de ventas de productos y ventas por servicio
 function cambiarTipoVentas(tipo) {
-    if (_tipoVentasActivo === tipo) return;
     _tipoVentasActivo = tipo;
     _paginaVentasActual = 1;
     const btnProd = document.getElementById('btnTabVentasProductos');
@@ -369,7 +427,12 @@ function cambiarTipoVentas(tipo) {
         btnProd.blur();
         btnServ.blur();
     }
-    ejecutarFiltroVentas(false);
+    if (tipo === 'productos') {
+        _comprasFiltradas = ordenarVentasDesc(_compras);
+    } else {
+        _citasFiltradas = ordenarVentasDesc(_citas);
+    }
+    renderVentas();
 }
 
 // Inicializa filtros y acciones del panel de ventas (buscar, filtrar, exportar)
@@ -394,10 +457,6 @@ function iniciarFiltrosVentas() {
         }
     });
 
-    // Búsqueda en tiempo real conforme el usuario escribe (cliente, producto o servicio)
-    inputBusq?.addEventListener('input', () => {
-        ejecutarFiltroVentas(false);
-    });
     inputBusq?.addEventListener('keydown', (e) => {
         if (e.key === 'Enter') {
             e.preventDefault();
@@ -405,22 +464,8 @@ function iniciarFiltrosVentas() {
         }
     });
 
-    // Botón Filtrar: Valida estrictamente que se haya seleccionado un rango de fechas antes de filtrar
+    // Botón Filtrar: requiere texto de búsqueda y un rango de fechas completo
     btnFiltrar?.addEventListener('click', () => {
-        const desde = inputFechaIni?.value || '';
-        const hasta = inputFechaFin?.value || '';
-        if (!desde && !hasta) {
-            mostrarToast('Seleccione un rango de fechas primero para procesar el filtro', 'error');
-            return;
-        }
-        if (!desde || !hasta) {
-            mostrarToast('Seleccione un rango de fechas completo para procesar el filtro', 'error');
-            return;
-        }
-        if (desde > hasta) {
-            mostrarToast('El rango de fechas no es válido. La fecha inicial debe ser anterior o igual a la final.', 'error');
-            return;
-        }
         ejecutarFiltroVentas(true);
         btnFiltrar.blur();
     });
@@ -471,6 +516,14 @@ function limpiarFiltrosVentas() {
     const inputBusq = document.getElementById('filtroVentasBuscar');
     const inputFechaIni = document.getElementById('filtroVentasDesde');
     const inputFechaFin = document.getElementById('filtroVentasHasta');
+    const hayFiltros = Boolean(
+        inputBusq?.value.trim() || inputFechaIni?.value || inputFechaFin?.value
+    );
+    if (!hayFiltros) {
+        mostrarToast('No hay filtros ingresados para limpiar', 'error');
+        return;
+    }
+
     if (inputBusq) inputBusq.value = '';
     if (inputFechaIni) {
         inputFechaIni.value = '';
@@ -484,6 +537,7 @@ function limpiarFiltrosVentas() {
     _citasFiltradas = ordenarVentasDesc(_citas);
     _paginaVentasActual = 1;
     renderVentas();
+    mostrarToast('Filtros limpiados correctamente', 'success');
 }
 window.limpiarFiltrosVentas = limpiarFiltrosVentas;
 
@@ -495,7 +549,14 @@ function ejecutarFiltroVentas(conToast = false) {
     const termino = (inputBusq?.value || '').toLowerCase().trim();
     const desde = inputFechaIni?.value || '';
     const hasta = inputFechaFin?.value || '';
-    // Validación estricta: el rango no puede ir de presente al pasado
+    if (!termino) {
+        mostrarToast('Ingrese un cliente, producto o servicio para aplicar el filtro', 'error');
+        return;
+    }
+    if (!desde || !hasta) {
+        mostrarToast('Seleccione un rango de fechas completo para procesar el filtro', 'error');
+        return;
+    }
     if (desde && hasta && desde > hasta) {
         mostrarToast('El rango de fechas no es válido. La fecha inicial debe ser anterior o igual a la final.', 'error');
         return;
@@ -543,33 +604,14 @@ function ejecutarFiltroVentas(conToast = false) {
     }
 }
 
-// Resuelve el texto de horario para una cita, sincronizando "Por confirmar" con su estado real
-function resolverTextoHoraCita(hora, estado) {
-    const h = (hora || '').trim();
-    if (!h || h.toLowerCase().includes('confirmar')) {
-        return (estado === 'Pendiente' || !estado) ? 'Por confirmar' : estado;
-    }
-    return h;
-}
-
-// Formatea fechas separando fecha y hora en dos líneas consistentes
-function formatearFechaHora(fechaStr, horaStr = '', estado = '') {
+// Muestra fecha y hora en líneas separadas, sin duplicar el estado de la venta
+function formatearFechaHora(fechaStr, horaStr = '') {
     if (!fechaStr) return '—';
-    const hFinal = resolverTextoHoraCita(horaStr, estado);
-    if (hFinal) {
-        return `<div>${fechaStr}</div><small class="text-muted">${hFinal}</small>`;
-    }
-    if (fechaStr.includes('T')) {
-        const [f, h] = fechaStr.split('T');
-        return `<div>${f}</div><small class="text-muted">${(h || '').substring(0, 5)}</small>`;
-    }
-    const partes = (fechaStr || '').trim().split(/\s+/);
-    if (partes.length > 1) {
-        const f = partes[0];
-        const h = partes.slice(1).join(' ').substring(0, 5);
-        return `<div>${f}</div><small class="text-muted">${h}</small>`;
-    }
-    return `<div>${fechaStr}</div>`;
+    const partesFecha = String(fechaStr).trim().split(/[T\s]+/, 2);
+    const fecha = partesFecha[0];
+    let hora = String(horaStr || partesFecha[1] || '').trim();
+    if (hora.toLowerCase().includes('confirmar')) hora = '';
+    return `<div>${escapeHtml(fecha)}</div>${hora ? `<div>${escapeHtml(hora.substring(0, 5))}</div>` : ''}`;
 }
 
 // Ordena transacciones (ventas de productos o servicios) mostrando la última venta registrada primero
@@ -605,8 +647,11 @@ function obtenerDatosPagoCita(cita) {
     const esCompletada = cita?.estado === 'Completada';
     const monto = esCancelada ? 0 : Number(cita?.servicio?.precioBase || 0);
     const metodoPago = esCancelada ? 'Sin cobro' : (cita?.metodoPago || (esCompletada ? 'Efectivo' : 'Pendiente'));
-    const badgePago = esCancelada ? 'bg-secondary' : (esCompletada ? 'bg-info text-dark' : 'bg-warning text-dark');
-    return { monto, metodoPago, badgePago };
+    return { monto, metodoPago };
+}
+
+function formatearMetodoPago(metodoPago) {
+    return escapeHtml(String(metodoPago || 'No especificado').trim());
 }
 
 // Renderiza la tabla de ventas según el tipo activo (Productos o Servicios) con paginación
@@ -651,16 +696,16 @@ function renderVentas() {
             return `
             <tr>
                 <td class="fw-semibold text-center align-middle" style="padding-left: 1.25rem;">#V-${String(c.id).padStart(3, '0')}</td>
-                <td class="text-center align-middle" style="white-space: normal; line-height: 1.35;">${c.usuario?.nombres || '—'} ${c.usuario?.apellidos || ''}</td>
-                <td class="text-center align-middle" style="white-space: normal; line-height: 1.35;">${productos}</td>
-                <td class="text-center align-middle" style="white-space: normal; line-height: 1.35;">${formatearFechaHora(c.fecha, c.hora, c.estado)}</td>
-                <td class="text-center align-middle"><span class="monto-tabla">S/ ${(c.total || 0).toFixed(2)}</span></td>
-                <td class="text-center align-middle"><span class="badge ${claseEstado} px-2 py-1">${c.estado || '—'}</span></td>
-                <td class="text-center align-middle" style="padding-right: 1.25rem;"><span class="badge bg-info text-dark px-2 py-1">${metodoPago}</span></td>
+                <td class="text-center align-middle" style="white-space: normal; line-height: 1.35;">${escapeHtml(c.usuario?.nombres || '—')}<br>${escapeHtml(c.usuario?.apellidos || '')}</td>
+                <td class="text-center align-middle" style="white-space: normal; line-height: 1.35;">${escapeHtml(productos)}</td>
+                <td class="text-center align-middle" style="white-space: normal; line-height: 1.35;">${formatearFechaHora(c.fecha, c.hora)}</td>
+                <td class="text-center align-middle">S/ ${(Number(c.total) || 0).toFixed(2)}</td>
+                <td class="text-center align-middle"><span class="badge ${claseEstado} px-2 py-1">${escapeHtml(c.estado || '—')}</span></td>
+                <td class="text-center align-middle" style="padding-right: 1.25rem;">${formatearMetodoPago(metodoPago)}</td>
             </tr>`;
         }).join('');
 
-        const total = _comprasFiltradas.reduce((acc, c) => acc + (c.total || 0), 0);
+        const total = calcularIngresosCompras(_comprasFiltradas);
         actualizarTotalVentasUI(totalEl, 'Total de productos en este mes:', total);
         renderPaginacionVentas(_comprasFiltradas.length);
 
@@ -701,16 +746,16 @@ function renderVentas() {
 
         tbody.innerHTML = paginaCitas.map((c) => {
             const claseEstado = badgeEstadoCita[c.estado] || 'bg-secondary';
-            const { monto, metodoPago, badgePago } = obtenerDatosPagoCita(c);
+            const { monto, metodoPago } = obtenerDatosPagoCita(c);
             return `
             <tr>
                 <td class="fw-semibold text-center align-middle" style="padding-left: 1.25rem;">#S-${String(c.id).padStart(3, '0')}</td>
-                <td class="text-center align-middle" style="white-space: normal; line-height: 1.35;">${c.usuario?.nombres || '—'} ${c.usuario?.apellidos || ''}</td>
-                <td class="text-center align-middle" style="white-space: normal; line-height: 1.35;">${c.servicio?.nombre || '—'}</td>
-                <td class="text-center align-middle" style="white-space: normal; line-height: 1.35;">${formatearFechaHora(c.fecha, c.hora, c.estado)}</td>
-                <td class="text-center align-middle"><span class="monto-tabla">S/ ${monto.toFixed(2)}</span></td>
-                <td class="text-center align-middle"><span class="badge ${claseEstado} px-2 py-1">${c.estado || '—'}</span></td>
-                <td class="text-center align-middle" style="padding-right: 1.25rem;"><span class="badge ${badgePago} px-2 py-1">${metodoPago}</span></td>
+                <td class="text-center align-middle" style="white-space: normal; line-height: 1.35;">${escapeHtml(c.usuario?.nombres || '—')}<br>${escapeHtml(c.usuario?.apellidos || '')}</td>
+                <td class="text-center align-middle" style="white-space: normal; line-height: 1.35;">${escapeHtml(c.servicio?.nombre || '—')}</td>
+                <td class="text-center align-middle" style="white-space: normal; line-height: 1.35;">${formatearFechaHora(c.fecha, c.hora)}</td>
+                <td class="text-center align-middle">S/ ${monto.toFixed(2)}</td>
+                <td class="text-center align-middle"><span class="badge ${claseEstado} px-2 py-1">${escapeHtml(c.estado || '—')}</span></td>
+                <td class="text-center align-middle" style="padding-right: 1.25rem;">${formatearMetodoPago(metodoPago)}</td>
             </tr>`;
         }).join('');
 
@@ -1409,23 +1454,13 @@ function cambiarAnioVentas(delta) {
 function renderCharts() {
     const lblAnio = document.getElementById('lblAnioVentas');
     if (lblAnio) lblAnio.textContent = _anioVentas;
-    const tooltipEstilo = {
-        backgroundColor: '#333333',
-        titleColor: '#ffffff',
-        bodyColor: '#ffffff',
-        borderColor: '#c5c5c5',
-        borderWidth: 1,
-        cornerRadius: 0,
-        titleFont: { family: 'Arial', size: 12, weight: 'normal' },
-        bodyFont: { family: 'Arial', size: 12, weight: 'normal' }
-    };
 
     const ctxVentas = document.getElementById('chartVentas');
     if (ctxVentas) {
         const meses = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
         const ventasPorMes = Array(12).fill(0);
         _compras.forEach(c => {
-            if (!c.fecha) return;
+            if (!compraGeneraIngresos(c) || !c.fecha) return;
             const anio = parseInt((c.fecha || '').substring(0, 4));
             if (anio !== _anioVentas) return;
             const mes = parseInt((c.fecha || '').substring(5, 7)) - 1;
@@ -1468,6 +1503,24 @@ function renderCharts() {
                     borderRadius: 6
                 }]
             },
+            plugins: [{
+                id: 'ventas-right-boundary',
+                afterDraw(chart) {
+                    const { ctx, chartArea } = chart;
+                    const xScale = chart.scales.x;
+                    if (!chartArea || !xScale) return;
+                    const x = Math.round(chartArea.right) - 0.5;
+                    const tickLength = xScale.options.grid.tickLength;
+                    ctx.save();
+                    ctx.beginPath();
+                    ctx.strokeStyle = 'rgba(0, 0, 0, 0.1)';
+                    ctx.lineWidth = 1;
+                    ctx.moveTo(x, chartArea.top);
+                    ctx.lineTo(x, chartArea.bottom + tickLength);
+                    ctx.stroke();
+                    ctx.restore();
+                }
+            }],
             options: {
                 responsive: true,
                 maintainAspectRatio: false,
@@ -1475,23 +1528,47 @@ function renderCharts() {
                 plugins: {
                     legend: { display: false },
                     tooltip: {
-                        ...tooltipEstilo,
-                        backgroundColor: '#0a3d6b',
-                        borderColor: '#ffffff',
-                        multiKeyBackground: 'transparent',
-                        callbacks: {
-                            // Muestra el nombre completo del mes en el tooltip
-                            title: function(items) {
-                                const idx = items[0]?.dataIndex;
-                                return typeof idx === 'number' ? mesesCompletos[idx] : '';
-                            },
-                            label: function(item) {
-                                return ` Ventas (S/): ${item.parsed.y.toFixed(0)}`;
+                        enabled: false,
+                        external({ chart, tooltip }) {
+                            const tooltipEl = document.getElementById('tooltipVentas');
+                            if (!tooltipEl) return;
+                            const punto = tooltip.dataPoints?.[0];
+                            if (tooltip.opacity === 0 || !punto) {
+                                tooltipEl.classList.remove('is-visible');
+                                tooltipEl.setAttribute('aria-hidden', 'true');
+                                return;
                             }
+                            const dataset = chart.data.datasets[punto.datasetIndex];
+                            const color = Array.isArray(dataset.hoverBackgroundColor)
+                                ? dataset.hoverBackgroundColor[punto.dataIndex]
+                                : dataset.hoverBackgroundColor;
+                            tooltipEl.querySelector('.tooltip-categoria-color').style.backgroundColor = color;
+                            tooltipEl.querySelector('.tooltip-ventas-titulo').textContent = mesesCompletos[punto.dataIndex];
+                            tooltipEl.querySelector('.tooltip-categoria-text').textContent =
+                                `Ventas (S/): ${punto.parsed.y.toFixed(0)}`;
+
+                            const contenedor = chart.canvas.parentElement;
+                            const leftAtCursor = chart.canvas.offsetLeft + tooltip.caretX + 8;
+                            const topAtCursor = chart.canvas.offsetTop + tooltip.caretY + 8;
+                            const maxLeft = Math.max(4, contenedor.clientWidth - tooltipEl.offsetWidth - 4);
+                            const maxTop = Math.max(4, contenedor.clientHeight - tooltipEl.offsetHeight - 4);
+                            const left = leftAtCursor > maxLeft
+                                ? chart.canvas.offsetLeft + tooltip.caretX - tooltipEl.offsetWidth - 8
+                                : leftAtCursor;
+                            const top = topAtCursor > maxTop
+                                ? chart.canvas.offsetTop + tooltip.caretY - tooltipEl.offsetHeight - 8
+                                : topAtCursor;
+                            tooltipEl.style.left = `${Math.max(4, Math.min(left, maxLeft))}px`;
+                            tooltipEl.style.top = `${Math.max(4, Math.min(top, maxTop))}px`;
+                            tooltipEl.classList.add('is-visible');
+                            tooltipEl.setAttribute('aria-hidden', 'false');
                         }
                     }
                 },
                 scales: {
+                    x: {
+                        grid: { tickLength: 8 }
+                    },
                     y: {
                         beginAtZero: true,
                         min: 0,
@@ -1569,16 +1646,34 @@ function renderCharts() {
                             display: false
                         },
                         tooltip: {
-                            ...tooltipEstilo,
-                            displayColors: true,
-                            callbacks: {
-                                title: function() {
-                                    return '';
-                                },
-                                label: function(context) {
-                                    const val = context.parsed || 0;
-                                    return ` ${context.label}: ${val} ${esGraficoServicios ? 'serv.' : 'prod.'}`;
+                            enabled: false,
+                            external({ chart, tooltip }) {
+                                const tooltipEl = document.getElementById('tooltipCategorias');
+                                if (!tooltipEl) return;
+                                const punto = tooltip.dataPoints?.[0];
+                                if (tooltip.opacity === 0 || !punto) {
+                                    tooltipEl.classList.remove('is-visible');
+                                    tooltipEl.setAttribute('aria-hidden', 'true');
+                                    return;
                                 }
+                                tooltipEl.querySelector('.tooltip-categoria-color').style.backgroundColor = colores[punto.dataIndex];
+                                tooltipEl.querySelector('.tooltip-categoria-text').textContent =
+                                    `${labels[punto.dataIndex]}: ${data[punto.dataIndex]} ${esGraficoServicios ? 'serv.' : 'prod.'}`;
+                                const contenedor = chart.canvas.parentElement;
+                                const leftAtCursor = chart.canvas.offsetLeft + tooltip.caretX + 8;
+                                const topAtCursor = chart.canvas.offsetTop + tooltip.caretY + 8;
+                                const maxLeft = Math.max(4, contenedor.clientWidth - tooltipEl.offsetWidth - 4);
+                                const maxTop = Math.max(4, contenedor.clientHeight - tooltipEl.offsetHeight - 4);
+                                const left = leftAtCursor > maxLeft
+                                    ? chart.canvas.offsetLeft + tooltip.caretX - tooltipEl.offsetWidth - 8
+                                    : leftAtCursor;
+                                const top = topAtCursor > maxTop
+                                    ? chart.canvas.offsetTop + tooltip.caretY - tooltipEl.offsetHeight - 8
+                                    : topAtCursor;
+                                tooltipEl.style.left = `${Math.max(4, Math.min(left, maxLeft))}px`;
+                                tooltipEl.style.top = `${Math.max(4, Math.min(top, maxTop))}px`;
+                                tooltipEl.classList.add('is-visible');
+                                tooltipEl.setAttribute('aria-hidden', 'false');
                             }
                         }
                     },
@@ -1621,6 +1716,8 @@ function renderCharts() {
             }
         }
     }
+    document.getElementById('estadoCargaVentasChart')?.classList.add('d-none');
+    document.getElementById('estadoCargaCategoriasChart')?.classList.add('d-none');
 }
 
 function cambiarTipoGraficoCategorias(tipo) {

@@ -63,6 +63,11 @@ public class Cita {
     @Column(nullable = false)
     private String estado;
 
+    // Método de pago elegido por el cliente al agendar la cita
+    @Size(max = 60, message = "El método de pago no puede superar los 60 caracteres")
+    @Column(name = "metodo_pago", length = 60)
+    private String metodoPago;
+
     // Motivo de cancelación registrado por administración o el usuario
     @Column(name = "motivo_cancelacion", columnDefinition = "TEXT")
     private String motivoCancelacion;

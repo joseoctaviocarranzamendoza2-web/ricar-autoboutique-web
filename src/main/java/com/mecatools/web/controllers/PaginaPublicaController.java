@@ -28,7 +28,7 @@ public class PaginaPublicaController {
         return "navbar/inicio";
     }
 
-    @GetMapping("/servicios")
+    @GetMapping({"/servicios", "/servicios/catalogo"})
     public String servicios() {
         return "navbar/servicios";
     }
@@ -43,7 +43,7 @@ public class PaginaPublicaController {
         return "navbar/servicios";
     }
 
-    @GetMapping("/productos")
+    @GetMapping({"/productos", "/productos/catalogo"})
     public String productos() {
         return "navbar/productos";
     }
@@ -58,7 +58,7 @@ public class PaginaPublicaController {
         return "navbar/productos";
     }
 
-    @GetMapping("/nosotros")
+    @GetMapping({"/nosotros", "/nosotros/trayectoria"})
     public String nosotros() {
         return "navbar/nosotros";
     }
@@ -73,7 +73,7 @@ public class PaginaPublicaController {
         return "navbar/nosotros";
     }
 
-    @GetMapping("/contacto")
+    @GetMapping({"/contacto", "/contacto/canales"})
     public String contacto() {
         return "navbar/contacto";
     }

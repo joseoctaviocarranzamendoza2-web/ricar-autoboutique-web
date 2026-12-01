@@ -11,9 +11,9 @@
     <!-- Bootstrap Icons 1.11.3 CDN: Iconos SVG usados en sidebar, KPIs y botones de acción del panel -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
     <!-- global.css: Estilos compartidos entre todos los roles; incluye variables de color y utilidades generales -->
-    <link rel="stylesheet" th:href="@{/css/global.css(v='4.9')}">
+    <link rel="stylesheet" th:href="@{/css/global.css(v='5.7')}">
     <!-- gerente.css: Define estilos exclusivos del panel gerente, incluidos sidebar, topbar, tarjetas, tablas y layout SPA -->
-    <link rel="stylesheet" th:href="@{/css/roles/gerente.css(v='7.16')}">
+    <link rel="stylesheet" th:href="@{/css/roles/gerente.css(v='7.37')}">
     <!-- Favicon del sitio -->
     <link rel="icon" th:href="@{/img/icono/icon.png}" type="image/png">
     <script th:inline="javascript">
@@ -78,7 +78,7 @@
     </nav>
     <!-- Barra superior que contiene el botón de alternancia del sidebar móvil, notificaciones y desplegable de perfil seguro -->
     <header id="topbar">
-        <button class="btn-toggle-sidebar" onclick="toggleSidebar()" data-bs-toggle="tooltip" data-bs-placement="right" title="Alternar menú lateral" aria-label="Alternar menú lateral"><i class="bi bi-list" aria-hidden="true"></i></button>
+        <button class="btn-toggle-sidebar" onclick="toggleSidebar()" aria-label="Alternar menú lateral"><i class="bi bi-list" aria-hidden="true"></i></button>
         <div>
             <div class="topbar-breadcrumb" id="topbarBreadcrumb">Gerente</div>
         </div>
@@ -90,7 +90,7 @@
                 <span id="badgeCampanaNotif" class="badge-notif-pill d-none" role="status" aria-live="polite">0</span>
             </button>
             <div class="dropdown">
-                <button class="admin-avatar dropdown-toggle" data-bs-toggle="dropdown" id="gerenteNombreAvatar" type="button" title="Editar perfil" aria-label="Editar perfil">
+                <button class="admin-avatar" data-bs-toggle="dropdown" id="gerenteNombreAvatar" type="button" title="Editar perfil" aria-label="Editar perfil">
                     <i class="bi bi-gear" aria-hidden="true"></i>
                 </button>
                 <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0">
@@ -118,7 +118,7 @@
             <div class="row g-4 mb-4">
                 <div class="col-6 col-md-3">
                     <div class="kpi-card">
-                        <div class="kpi-icon" style="background-color: #56aee8 !important;"><i class="bi bi-people" style="color: #ffffff !important;"></i></div>
+                        <div class="kpi-icon"><i class="bi bi-people" style="color: #ffffff !important;"></i></div>
                         <div>
                             <div class="kpi-value">0</div>
                             <div class="kpi-label">Clientes registrados</div>
@@ -127,7 +127,7 @@
                 </div>
                 <div class="col-6 col-md-3">
                     <div class="kpi-card">
-                        <div class="kpi-icon" style="background-color: #56aee8 !important;"><i class="bi bi-calendar-check" style="color: #ffffff !important;"></i></div>
+                        <div class="kpi-icon"><i class="bi bi-calendar-check" style="color: #ffffff !important;"></i></div>
                         <div>
                             <div class="kpi-value">0</div>
                             <div class="kpi-label">Citas de este mes</div>
@@ -136,7 +136,7 @@
                 </div>
                 <div class="col-6 col-md-3">
                     <div class="kpi-card">
-                        <div class="kpi-icon" style="background-color: #56aee8 !important;"><i class="bi bi-box-seam" style="color: #ffffff !important;"></i></div>
+                        <div class="kpi-icon"><i class="bi bi-box-seam" style="color: #ffffff !important;"></i></div>
                         <div>
                             <div class="kpi-value">0</div>
                             <div class="kpi-label">Productos activos</div>
@@ -145,7 +145,7 @@
                 </div>
                 <div class="col-6 col-md-3">
                     <div class="kpi-card">
-                        <div class="kpi-icon" style="background-color: #56aee8 !important;"><i class="bi bi-gear" style="color: #ffffff !important;"></i></div>
+                        <div class="kpi-icon"><i class="bi bi-gear" style="color: #ffffff !important;"></i></div>
                         <div>
                             <div class="kpi-value">0</div>
                             <div class="kpi-label">Servicios activos</div>
@@ -169,6 +169,14 @@
                             <!-- Gráfico de ventas cargado con Chart.js y datos de procesos internos del panel gerente -->
                             <div class="chart-ventas-wrapper position-relative w-100 flex-grow-1" style="min-height: 280px;">
                                 <canvas id="chartVentas"></canvas>
+                                <div id="estadoCargaVentasChart" class="position-absolute top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center bg-white text-muted small" role="status" aria-live="polite">Cargando...</div>
+                                <div id="tooltipVentas" class="tooltip-nativo" role="tooltip" aria-hidden="true">
+                                    <span class="tooltip-ventas-titulo"></span>
+                                    <div class="tooltip-ventas-cuerpo">
+                                        <span class="tooltip-categoria-color" aria-hidden="true"></span>
+                                        <span class="tooltip-categoria-text"></span>
+                                    </div>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -177,14 +185,21 @@
                     <div class="admin-card w-100 h-100 d-flex flex-column">
                         <div class="admin-card-header categoria-card-header">
                             <h6 class="admin-card-title mb-0"><i class="bi bi-pie-chart me-2"></i>Por Categoría</h6>
-                            <div class="categoria-tipo-switch" role="group" aria-label="Tipo de categorías">
-                                <button type="button" class="btn-categoria-tipo active" id="btnCategoriasProductos" aria-pressed="true" onclick="cambiarTipoGraficoCategorias('productos')">Productos</button>
-                                <button type="button" class="btn-categoria-tipo" id="btnCategoriasServicios" aria-label="Servicios" aria-pressed="false" onclick="cambiarTipoGraficoCategorias('servicios')"><i class="bi bi-gear" aria-hidden="true"></i>Servicios</button>
-                            </div>
                         </div>
-                        <div class="admin-card-body flex-grow-1 d-flex flex-column justify-content-between">
+                        <div class="admin-card-body categoria-card-body flex-grow-1 d-flex flex-column justify-content-between">
+                            <div class="categoria-controls-bar">
+                                <div class="categoria-tipo-switch" role="group" aria-label="Tipo de categorías">
+                                    <button type="button" class="btn-categoria-tipo active" id="btnCategoriasProductos" aria-pressed="true" onclick="cambiarTipoGraficoCategorias('productos')"><i class="bi bi-box-seam" aria-hidden="true"></i>Productos</button>
+                                    <button type="button" class="btn-categoria-tipo" id="btnCategoriasServicios" aria-label="Servicios" aria-pressed="false" onclick="cambiarTipoGraficoCategorias('servicios')"><i class="bi bi-gear" aria-hidden="true"></i>Servicios</button>
+                                </div>
+                            </div>
                             <div class="chart-doughnut-wrapper position-relative" style="height: 185px;">
                                 <canvas id="chartCategorias"></canvas>
+                                <div id="estadoCargaCategoriasChart" class="position-absolute top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center bg-white text-muted small" role="status" aria-live="polite">Cargando...</div>
+                                <div id="tooltipCategorias" class="tooltip-nativo" role="tooltip" aria-hidden="true">
+                                    <span class="tooltip-categoria-color" aria-hidden="true"></span>
+                                    <span class="tooltip-categoria-text"></span>
+                                </div>
                             </div>
                             <div id="legendCategorias"></div>
                         </div>
@@ -199,13 +214,13 @@
                         </div>
                         <!-- Tabla de próximas citas cargada por gerente.js con columnas distribuidas y alineadas -->
                         <div class="table-responsive flex-grow-1 d-flex flex-column">
-                            <table class="table admin-table mb-0 small" style="table-layout: fixed; width: 100%;">
+                            <table class="table admin-table mb-0 small" id="tablaProximasCitas" style="table-layout: fixed; width: 100%;">
                                 <thead>
                                     <tr>
-                                        <th class="text-center" style="width: 22%; padding-left: 1.25rem;">CLIENTE</th>
-                                        <th class="text-center" style="width: 35%;">SERVICIO</th>
+                                        <th class="text-center" style="width: 27%; padding-left: 1.25rem;">CLIENTE</th>
+                                        <th class="text-center" style="width: 32%;">SERVICIO</th>
                                         <th class="text-center" style="width: 23%;">FECHA</th>
-                                        <th class="text-center" style="width: 20%; padding-right: 1.25rem;">ESTADO</th>
+                                        <th class="text-center" style="width: 18%; padding-right: 1.25rem;">ESTADO</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -242,9 +257,9 @@
                     <button type="button" class="btn btn-exportar-pdf fw-semibold" id="btnExportarVentasPdf"><i class="bi bi-file-earmark-pdf-fill me-1"></i>Exportar PDF</button>
                 </div>
             </div>
-            <div class="admin-card mb-3">
+            <div class="admin-card mb-4">
                 <div class="admin-card-body py-3">
-                    <!-- Filtros de ventas para búsqueda y rango de fechas; en el archivo gerente.js se espera manejar la lógica de filtrado y actualización de la tabla sin recargar la página, usando estas entradas para buscar texto y fechas -->
+                    <!-- Los filtros se aplican juntos desde el botón Filtrar para evitar búsquedas mientras se escribe -->
                     <div class="row g-2 align-items-center">
                         <div class="col-12 col-md-4">
                             <input type="text" class="form-control" id="filtroVentasBuscar" placeholder="Buscar cliente, producto o servicio..." title="Buscar cliente, producto o servicio...">
@@ -259,13 +274,13 @@
                             <button type="button" class="btn btn-sm btn-filtrar-ventas w-100" id="btnFiltrarVentas" onclick="this.blur()"><i class="bi bi-search me-1"></i>Filtrar</button>
                         </div>
                         <div class="col-6 col-md-2">
-                            <button type="button" class="btn btn-sm btn-limpiar-filtros w-100" id="btnLimpiarFiltrosVentas" onclick="limpiarFiltrosVentas(); this.blur();"><i class="bi bi-arrow-counterclockwise me-1"></i>Limpiar filtros</button>
+                            <button type="button" class="btn btn-sm btn-limpiar-filtros w-100" id="btnLimpiarFiltrosVentas"><i class="bi bi-arrow-counterclockwise me-1"></i>Limpiar filtros</button>
                         </div>
                     </div>
                 </div>
             </div>
             <!-- Apartados para alternar entre Ventas de Productos y Ventas por Servicio -->
-            <div class="ventas-tabs-nav mb-3">
+            <div class="ventas-tabs-nav mb-4">
                 <button type="button" class="tab-ventas-btn active" id="btnTabVentasProductos" onclick="cambiarTipoVentas('productos')">
                     <i class="bi bi-box-seam me-1"></i>Ventas de Productos
                 </button>
@@ -289,7 +304,7 @@
                         </thead>
                         <tbody id="tbodyVentas">
                             <tr>
-                                <td colspan="7" class="text-center text-muted py-4 align-middle">Cargando ventas...</td>
+                                <td colspan="7" class="text-center text-muted small py-4 align-middle">Cargando...</td>
                             </tr>
                         </tbody>
                     </table>
@@ -418,7 +433,7 @@
                         </thead>
                         <tbody>
                             <tr>
-                                <td colspan="5" class="text-center text-muted py-4 align-middle">Cargando...</td>
+                                <td colspan="5" class="text-center text-muted small py-4 align-middle">Cargando...</td>
                             </tr>
                         </tbody>
                     </table>
@@ -486,8 +501,8 @@
                         </thead>
                         <tbody id="tbodyUsuariosGestion">
                             <tr>
-                                <td colspan="5" class="text-center text-muted py-4 align-middle">
-                                    <span class="spinner-border spinner-border-sm me-2"></span>Cargando usuarios...
+                                <td colspan="5" class="text-center text-muted small py-4 align-middle">
+                                    <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>Cargando...
                                 </td>
                             </tr>
                         </tbody>
@@ -498,7 +513,7 @@
     </main>
     <!-- Modal de edición del gerente usa marcado de modal Bootstrap y JS personalizado que salvaguarda los datos antes de enviar cambios al servidor -->
     <div class="modal fade" id="modalEditarDatos" tabindex="-1" aria-labelledby="modalEditarDatosTitulo" aria-hidden="true">
-        <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
             <div class="modal-content">
                 <div class="modal-header justify-content-center position-relative">
                     <h5 class="modal-title" id="modalEditarDatosTitulo"><i class="bi bi-pencil-square me-2" aria-hidden="true"></i>Editar mis datos</h5>
@@ -508,22 +523,22 @@
                     <div class="row g-3">
                         <div class="col-sm-6">
                             <label class="form-label" for="editNombres">Nombres <span class="text-danger" aria-hidden="true">*</span></label>
-                            <input type="text" id="editNombres" class="form-control" maxlength="50" required aria-required="true" aria-invalid="false" aria-describedby="editNombresError" title="Ingresa tus nombres.">
+                            <input type="text" id="editNombres" class="form-control" maxlength="50" required aria-required="true" aria-invalid="false" aria-describedby="editNombresError" title="Ingresa tus nombres">
                             <div class="invalid-feedback" id="editNombresError" aria-live="polite"></div>
                         </div>
                         <div class="col-sm-6">
                             <label class="form-label" for="editApellidos">Apellidos <span class="text-danger" aria-hidden="true">*</span></label>
-                            <input type="text" id="editApellidos" class="form-control" maxlength="50" required aria-required="true" aria-invalid="false" aria-describedby="editApellidosError" title="Ingresa tus apellidos.">
+                            <input type="text" id="editApellidos" class="form-control" maxlength="50" required aria-required="true" aria-invalid="false" aria-describedby="editApellidosError" title="Ingresa tus apellidos">
                             <div class="invalid-feedback" id="editApellidosError" aria-live="polite"></div>
                         </div>
                         <div class="col-sm-6">
                             <label class="form-label" for="editTelefono">Teléfono <span class="text-danger" aria-hidden="true">*</span></label>
-                            <input type="tel" id="editTelefono" class="form-control" maxlength="9" required aria-required="true" aria-invalid="false" aria-describedby="editTelefonoError" title="Ingresa un teléfono de 9 dígitos.">
+                            <input type="tel" id="editTelefono" class="form-control" maxlength="9" required aria-required="true" aria-invalid="false" aria-describedby="editTelefonoError" title="Ingresa un teléfono de 9 dígitos">
                             <div class="invalid-feedback" id="editTelefonoError" aria-live="polite"></div>
                         </div>
                         <div class="col-sm-6">
                             <label class="form-label" for="editCiudad">Ciudad (opcional)</label>
-                            <input type="text" id="editCiudad" class="form-control" maxlength="50" aria-invalid="false" aria-describedby="editCiudadError" title="Ingresa tu ciudad (opcional).">
+                            <input type="text" id="editCiudad" class="form-control" maxlength="50" aria-invalid="false" aria-describedby="editCiudadError" title="Ingresa tu ciudad (opcional)">
                             <div class="invalid-feedback" id="editCiudadError" aria-live="polite"></div>
                         </div>
                     </div>
@@ -736,9 +751,9 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
     <!-- global.js: Utilidades compartidas entre roles; debe cargarse antes de gerente.js -->
-    <script th:src="@{/js/global.js(v='3.7')}"></script>
+    <script th:src="@{/js/global.js(v='4.1')}"></script>
     <!-- gerente.js: Lógica principal del panel gerente; gestiona la SPA interna, carga y filtra ventas, reportes, clientes y citas, y controla modales y exportaciones -->
-    <script th:src="@{/js/roles/gerente.js(v='3.8')}"></script>
+    <script th:src="@{/js/roles/gerente.js(v='3.26')}"></script>
     <!-- Activa la sección correspondiente según la URL solicitada al servidor o memoria local -->
     <script th:inline="javascript">
         /*<![CDATA[*/

@@ -180,9 +180,11 @@ public class ConfigSecurity {
                 .authorizeHttpRequests(auth -> auth
                         // Recursos estáticos y páginas públicas sin sesión
                         .requestMatchers("/", "/inicio", "/inicio/login", "/inicio/register", "/servicios",
+                                "/servicios/catalogo",
                                 "/servicios/login", "/servicios/register", "/productos", "/productos/login",
-                                "/productos/register", "/nosotros", "/nosotros/login", "/nosotros/register",
-                                "/contacto", "/contacto/login", "/contacto/register", "/css/**", "/js/**", "/img/**",
+                                "/productos/catalogo", "/productos/register", "/nosotros", "/nosotros/trayectoria",
+                                "/nosotros/login", "/nosotros/register", "/contacto", "/contacto/canales",
+                                "/contacto/login", "/contacto/register", "/css/**", "/js/**", "/img/**",
                                 "/api/auth/refresh", "/api/usuarios/refresh", "/api/usuarios/verificar-email")
                         .permitAll()
                         // Selección de rol: pública para que funcione aunque la sesión HTTP haya

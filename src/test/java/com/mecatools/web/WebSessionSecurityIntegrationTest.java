@@ -110,6 +110,34 @@ class WebSessionSecurityIntegrationTest {
     }
 
     @Test
+    void carouselSectionRoutesRenderForPublicAndAuthenticatedRoleViews() throws Exception {
+        List<String> rutasPublicas = List.of(
+                "/servicios/catalogo",
+                "/productos/catalogo",
+                "/nosotros/trayectoria",
+                "/contacto/canales");
+        HttpClient visitante = HttpClient.newHttpClient();
+        for (String ruta : rutasPublicas) {
+            assertEquals(200, get(visitante, ruta).statusCode(), ruta);
+        }
+
+        HttpClient usuarioAutenticado = clienteConCookies();
+        assertEquals(200, iniciarSesion(usuarioAutenticado).statusCode());
+        List<String> roles = List.of("cliente", "administrador", "gerente");
+        List<String> rutasSeccion = List.of(
+                "/servicios/%s/%d/catalogo",
+                "/productos/%s/%d/catalogo",
+                "/nosotros/%s/%d/trayectoria",
+                "/contacto/%s/%d/canales");
+        for (String rol : roles) {
+            for (String ruta : rutasSeccion) {
+                String rutaConContexto = ruta.formatted(rol, gerente.getId());
+                assertEquals(200, get(usuarioAutenticado, rutaConContexto).statusCode(), rutaConContexto);
+            }
+        }
+    }
+
+    @Test
     void clientSessionSurvivesRepeatedProfileNavigationAndManagerRouteReturns403() throws Exception {
         Usuario cliente = crearUsuario("cliente", List.of("cliente"));
         HttpClient client = clienteConCookies();

@@ -92,13 +92,38 @@ body {
     font-weight: 500;
     padding: 0.4rem 0.75rem !important;
     border-radius: 6px;
+    position: relative;
     transition: color .2s, background-color .2s;
 }
 
-/* Texto blanco y fondo semitransparente */
-#navbar-principal .nav-link:hover, #navbar-principal .nav-link.active {
+/* Hover semitransparente solo en enlaces que no representan la vista actual */
+#navbar-principal .nav-link:not(.active):hover {
     color: var(--blanco) !important;
     background-color: rgba(255, 255, 255, .1);
+}
+
+/* La vista activa mantiene texto e icono blancos y no cambia al pasar el cursor */
+#navbar-principal .nav-link.active,
+#navbar-principal .nav-link.active .navbar-link-content,
+#navbar-principal .nav-link.active .navbar-link-content .bi {
+    color: var(--blanco) !important;
+}
+
+#navbar-principal .navbar-link-content {
+    display: inline-flex;
+    align-items: center;
+    position: relative;
+}
+
+#navbar-principal .nav-link.active .navbar-link-content::after {
+    content: "";
+    position: absolute;
+    right: 0;
+    bottom: -0.35rem;
+    left: 0;
+    height: 3px;
+    border-radius: 999px;
+    background-color: var(--celeste);
 }
 
 /* Fondo blanco y texto oscuro */
@@ -262,6 +287,65 @@ body {
 /* Texto con color de marca */
 .texto-celeste {
     color: var(--celeste);
+}
+
+/* Centra horizontal y verticalmente el contenido de los botones del carrusel */
+#carrusel-principal .carrusel-contenido .btn-light,
+#carrusel-principal .carrusel-contenido .btn-outline-light {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+}
+
+/* Botón principal del carrusel: blanco y azul institucional en reposo */
+#carrusel-principal .carrusel-contenido .btn-light {
+    color: var(--azul-oscuro) !important;
+    background-color: var(--blanco) !important;
+    border-color: var(--blanco) !important;
+    transition: color .2s, background-color .2s, border-color .2s;
+}
+
+#carrusel-principal .carrusel-contenido .btn-light .bi {
+    color: inherit !important;
+}
+
+/* Botón principal: celeste institucional con contenido blanco en hover o al presionar */
+#carrusel-principal .carrusel-contenido .btn-light:hover,
+#carrusel-principal .carrusel-contenido .btn-light:active {
+    color: var(--blanco) !important;
+    background-color: var(--celeste) !important;
+    border-color: var(--celeste) !important;
+}
+
+#carrusel-principal .carrusel-contenido .btn-light:hover .bi,
+#carrusel-principal .carrusel-contenido .btn-light:active .bi {
+    color: var(--blanco) !important;
+}
+
+/* Botón secundario del carrusel: contorno y contenido blancos en reposo */
+#carrusel-principal .carrusel-contenido .btn-outline-light {
+    color: var(--blanco) !important;
+    background-color: transparent !important;
+    border-color: var(--blanco) !important;
+    transition: color .2s, background-color .2s, border-color .2s;
+}
+
+#carrusel-principal .carrusel-contenido .btn-outline-light .bi {
+    color: inherit !important;
+}
+
+/* Botón secundario: fondo y contorno celestes, contenido blanco en hover o al presionar */
+#carrusel-principal .carrusel-contenido .btn-outline-light:hover,
+#carrusel-principal .carrusel-contenido .btn-outline-light:active {
+    color: var(--blanco) !important;
+    background-color: var(--celeste) !important;
+    border-color: var(--celeste) !important;
+}
+
+#carrusel-principal .carrusel-contenido .btn-outline-light:hover .bi,
+#carrusel-principal .carrusel-contenido .btn-outline-light:active .bi {
+    color: var(--blanco) !important;
 }
 
 /* Tono blanco semi-transparente y lectura cómoda */
@@ -612,9 +696,9 @@ body {
     color: var(--celeste) !important;
 }
 
-/* Mantiene la barra de scroll institucional inamovible en todo momento para evitar cualquier ensanchamiento o salto de la página */
+/* Muestra la barra de scroll institucional solo cuando el contenido sobrepasa la pantalla y la mantiene persistente al abrir modales */
 html {
-    overflow-y: scroll !important;
+    overflow-y: auto !important;
 }
 
 /* Previene que Bootstrap añada padding-right o altere el ancho del body */
@@ -1282,7 +1366,8 @@ button, .btn, a { touch-action: manipulation; }
     max-width: min(550px, calc(100vw - 2rem));
 }
 
-#modalRegister .modal-dialog {
+#modalRegister .modal-dialog,
+#modalEditarDatos .modal-dialog {
     max-width: min(50rem, calc(100vw - 2rem));
 }
 
@@ -1657,4 +1742,86 @@ button, .btn, a { touch-action: manipulation; }
         padding: .25rem .5rem !important;
     }
 }
+
+/* Opciones visuales del modal de selección de método de pago (compartido entre productos y servicios) */
+#opcionesPago .pago-opcion {
+    --pago-color: #64748b;
+    --pago-fondo: #f1f5f9;
+    justify-content: flex-start;
+    min-height: 44px;
+    padding: 0.45rem 0.65rem;
+    color: #334155;
+    background-color: #fff;
+    border: 1px solid var(--pago-color);
+    text-align: left;
+    transition: color 0.18s ease, background-color 0.18s ease, border-color 0.18s ease;
+}
+
+#opcionesPago .pago-opcion:hover,
+#opcionesPago .pago-opcion:focus-visible {
+    color: #1e293b;
+    background-color: var(--pago-fondo);
+    border-color: var(--pago-color);
+}
+
+#opcionesPago .pago-opcion:focus-visible {
+    outline: 2px solid var(--pago-color);
+    outline-offset: 2px;
+}
+
+#opcionesPago .pago-opcion.active {
+    color: #fff;
+    background-color: var(--pago-color);
+    border-color: var(--pago-color);
+}
+
+#opcionesPago .pago-opcion-efectivo {
+    --pago-color: #16824b;
+    --pago-fondo: #e8f5ed;
+}
+
+#opcionesPago .pago-opcion-bcp {
+    --pago-color: #07529a;
+    --pago-fondo: #eaf2fc;
+}
+
+#opcionesPago .pago-opcion-interbank {
+    --pago-color: #087a43;
+    --pago-fondo: #e8f5ed;
+}
+
+#opcionesPago .pago-opcion-bbva {
+    --pago-color: #007fa8;
+    --pago-fondo: #e5f6fb;
+}
+
+#opcionesPago .pago-opcion-yape {
+    --pago-color: #702082;
+    --pago-fondo: #f4eaf8;
+}
+
+#opcionesPago .pago-opcion-plin {
+    --pago-color: #008b85;
+    --pago-fondo: #e5f7f5;
+}
+
+#opcionesPago .pago-opcion-logo-wrap {
+    display: inline-flex;
+    flex: 0 0 42px;
+    align-items: center;
+    justify-content: center;
+    width: 42px;
+    height: 32px;
+    border-radius: 6px;
+    padding: 2px;
+    background-color: #fff;
+}
+
+#opcionesPago .pago-opcion-logo {
+    display: block;
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+}
+
 

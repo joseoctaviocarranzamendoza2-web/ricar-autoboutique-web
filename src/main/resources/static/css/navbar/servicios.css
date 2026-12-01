@@ -332,9 +332,8 @@
     color: var(--azul-oscuro, #0a3d6b);
 }
 
-/* Botón de agendar: Reposo celeste de marca con texto blanco, Hover/Click azul oscuro del sidebar */
-.btn-serv,
-.btn-agendar-serv {
+/* Botón de agendar de las tarjetas de servicio */
+.btn-serv {
     background-color: var(--celeste) !important;
     border: 1.5px solid var(--celeste) !important;
     color: #ffffff !important;
@@ -353,10 +352,7 @@
 
 .btn-serv:hover,
 .btn-serv:focus,
-.btn-serv:active,
-.btn-agendar-serv:hover,
-.btn-agendar-serv:focus,
-.btn-agendar-serv:active {
+.btn-serv:active {
     background-color: var(--azul-oscuro) !important;
     border-color: var(--azul-oscuro) !important;
     color: #ffffff !important;

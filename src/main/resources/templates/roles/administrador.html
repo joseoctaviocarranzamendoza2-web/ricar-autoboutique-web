@@ -11,9 +11,9 @@
     <!-- Bootstrap Icons 1.11.3 CDN: Librería de iconos SVG usada en sidebar, KPIs, botones de acción y badges de estado a lo largo del panel -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
     <!-- global.css: Estilos compartidos entre todos los roles; incluye variables CSS (--azul-oscuro, --celeste), navbar, y utilidades de sesión visual -->
-    <link rel="stylesheet" th:href="@{/css/global.css(v='4.9')}">
+    <link rel="stylesheet" th:href="@{/css/global.css(v='5.7')}">
     <!-- administrador.css: Estilos exclusivos del panel admin; define sidebar, topbar, admin-card, kpi-card, status-badge, product-admin-card, service-admin-card y admin-table -->
-    <link rel="stylesheet" th:href="@{/css/roles/administrador.css(v='7.6')}">
+    <link rel="stylesheet" th:href="@{/css/roles/administrador.css(v='7.8')}">
     <!-- Favicon del sitio -->
     <link rel="icon" th:href="@{/img/icono/icon.png}" type="image/png">
     <script th:inline="javascript">
@@ -86,7 +86,7 @@
     </nav>
     <!-- Topbar superior fijo: Contiene el botón de colapso del sidebar, el breadcrumb de ubicación, el botón de notificaciones y el dropdown de perfil del administrador con acceso a edición de datos y cierre de sesión -->
     <header id="topbar">
-        <button class="btn-toggle-sidebar" onclick="toggleSidebar()" data-bs-toggle="tooltip" data-bs-placement="right" title="Alternar menú lateral" aria-label="Alternar menú lateral"><i class="bi bi-list" aria-hidden="true"></i></button>
+        <button class="btn-toggle-sidebar" onclick="toggleSidebar()" aria-label="Alternar menú lateral"><i class="bi bi-list" aria-hidden="true"></i></button>
         <div>
             <div class="topbar-breadcrumb" id="topbarBreadcrumb">Administrador</div>
         </div>
@@ -98,7 +98,7 @@
                 <span id="badgeCampanaNotif" class="badge-notif-pill d-none" role="status" aria-live="polite">0</span>
             </button>
             <div class="dropdown">
-                <button class="admin-avatar dropdown-toggle" data-bs-toggle="dropdown" id="adminNombreAvatar" type="button" title="Editar perfil" aria-label="Editar perfil">
+                <button class="admin-avatar" data-bs-toggle="dropdown" id="adminNombreAvatar" type="button" title="Editar perfil" aria-label="Editar perfil">
                     <i class="bi bi-gear" aria-hidden="true"></i>
                 </button>
                 <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0">
@@ -677,7 +677,7 @@
     </div>
     <!-- Modal de creación/edición de categoría: Reutilizado para ambas operaciones; guardarCategoria() maneja el 409 Conflict del servidor cuando el nombre ya existe; al guardar exitosamente refresca el grid y el select de categorías en el modal de productos -->
     <div class="modal fade" id="modalCategoria" tabindex="-1" aria-labelledby="modalCategoriaTitulo" aria-hidden="true">
-        <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
             <div class="modal-content">
                 <div class="modal-header" style="background:var(--azul-oscuro);">
                     <h5 class="modal-title text-white fw-bold" id="modalCategoriaTitulo"><i class="bi bi-tag me-2" aria-hidden="true"></i>Nueva Categoría</h5>
@@ -866,7 +866,7 @@
         </div>
     </div>
     <div class="modal fade" id="modalEditarDatos" tabindex="-1" aria-labelledby="modalEditarDatosTitulo" aria-hidden="true">
-        <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
             <div class="modal-content">
                 <div class="modal-header justify-content-center position-relative">
                     <h5 class="modal-title" id="modalEditarDatosTitulo"><i class="bi bi-pencil-square me-2" aria-hidden="true"></i>Editar mis datos</h5>
@@ -876,22 +876,22 @@
                     <div class="row g-3">
                         <div class="col-sm-6">
                             <label class="form-label" for="editNombres">Nombres <span class="text-danger" aria-hidden="true">*</span></label>
-                            <input type="text" id="editNombres" class="form-control" maxlength="50" required aria-required="true" aria-invalid="false" aria-describedby="editNombresError" title="Ingresa tus nombres.">
+                            <input type="text" id="editNombres" class="form-control" maxlength="50" required aria-required="true" aria-invalid="false" aria-describedby="editNombresError" title="Ingresa tus nombres">
                             <div class="invalid-feedback" id="editNombresError" aria-live="polite"></div>
                         </div>
                         <div class="col-sm-6">
                             <label class="form-label" for="editApellidos">Apellidos <span class="text-danger" aria-hidden="true">*</span></label>
-                            <input type="text" id="editApellidos" class="form-control" maxlength="50" required aria-required="true" aria-invalid="false" aria-describedby="editApellidosError" title="Ingresa tus apellidos.">
+                            <input type="text" id="editApellidos" class="form-control" maxlength="50" required aria-required="true" aria-invalid="false" aria-describedby="editApellidosError" title="Ingresa tus apellidos">
                             <div class="invalid-feedback" id="editApellidosError" aria-live="polite"></div>
                         </div>
                         <div class="col-sm-6">
                             <label class="form-label" for="editTelefono">Teléfono <span class="text-danger" aria-hidden="true">*</span></label>
-                            <input type="tel" id="editTelefono" class="form-control" maxlength="9" required aria-required="true" aria-invalid="false" aria-describedby="editTelefonoError" title="Ingresa un teléfono de 9 dígitos.">
+                            <input type="tel" id="editTelefono" class="form-control" maxlength="9" required aria-required="true" aria-invalid="false" aria-describedby="editTelefonoError" title="Ingresa un teléfono de 9 dígitos">
                             <div class="invalid-feedback" id="editTelefonoError" aria-live="polite"></div>
                         </div>
                         <div class="col-sm-6">
                             <label class="form-label" for="editCiudad">Ciudad (opcional)</label>
-                            <input type="text" id="editCiudad" class="form-control" maxlength="50" aria-invalid="false" aria-describedby="editCiudadError" title="Ingresa tu ciudad (opcional).">
+                            <input type="text" id="editCiudad" class="form-control" maxlength="50" aria-invalid="false" aria-describedby="editCiudadError" title="Ingresa tu ciudad (opcional)">
                             <div class="invalid-feedback" id="editCiudadError" aria-live="polite"></div>
                         </div>
                     </div>
@@ -1099,7 +1099,7 @@
     <!-- Bootstrap 5.3.3 JS Bundle CDN: Incluye Popper.js integrado; requerido para el funcionamiento de modales, dropdowns, toasts y tooltips de Bootstrap usados en todo el panel -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <!-- global.js: Define obtenerSesion(), guardarSesion(), cerrarSesion(), actualizarNavbar(), abrirModal(), limpiarBackdropsSobrantes() y otras utilidades compartidas entre todos los roles; debe cargarse antes de administrador.js -->
-    <script th:src="@{/js/global.js(v='3.7')}"></script>
+    <script th:src="@{/js/global.js(v='4.1')}"></script>
     <!-- administrador.js: Lógica principal del panel; valida el rol "administrador" en sessionStorage al cargar, realiza todas las llamadas a la API REST (/api/categorias, /api/productos, /api/servicios, /api/citas, /api/usuarios, /api/compras) y gestiona el estado de la SPA -->
     <script th:src="@{/js/roles/administrador.js(v='5.1')}"></script>
     <!-- Activa la sección correspondiente según la URL solicitada al servidor o memoria local -->

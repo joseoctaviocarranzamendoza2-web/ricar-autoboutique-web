@@ -28,25 +28,25 @@ public class PaginaGerenteController {
         return "navbar/inicio";
     }
 
-    @GetMapping("/servicios/gerente/{id}")
+    @GetMapping({"/servicios/gerente/{id}", "/servicios/gerente/{id}/catalogo"})
     public String servicios(@PathVariable Long id, Authentication auth) {
         sesionValidator.validarAcceso(auth, ROL, id);
         return "navbar/servicios";
     }
 
-    @GetMapping("/productos/gerente/{id}")
+    @GetMapping({"/productos/gerente/{id}", "/productos/gerente/{id}/catalogo"})
     public String productos(@PathVariable Long id, Authentication auth) {
         sesionValidator.validarAcceso(auth, ROL, id);
         return "navbar/productos";
     }
 
-    @GetMapping("/nosotros/gerente/{id}")
+    @GetMapping({"/nosotros/gerente/{id}", "/nosotros/gerente/{id}/trayectoria"})
     public String nosotros(@PathVariable Long id, Authentication auth) {
         sesionValidator.validarAcceso(auth, ROL, id);
         return "navbar/nosotros";
     }
 
-    @GetMapping("/contacto/gerente/{id}")
+    @GetMapping({"/contacto/gerente/{id}", "/contacto/gerente/{id}/canales"})
     public String contacto(@PathVariable Long id, Authentication auth) {
         sesionValidator.validarAcceso(auth, ROL, id);
         return "navbar/contacto";

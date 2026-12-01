@@ -1,6 +1,6 @@
-/* Mantiene la barra de scroll institucional inamovible para prevenir cualquier ensanchamiento o salto horizontal de la página */
+/* Muestra la barra de scroll institucional solo cuando el contenido sobrepasa la pantalla y la mantiene persistente al abrir modales */
 html {
-    overflow-y: scroll !important;
+    overflow-y: auto !important;
 }
 
 /* Previene que Bootstrap añada padding-right o altere el ancho del body al abrir modales */

@@ -8,9 +8,10 @@ import org.springframework.web.bind.annotation.GetMapping;
 // Clase de controlador para manejar las rutas y vistas de las páginas públicas.
 public class PaginaPublicaController {
 
+    // Redirige la ruta raíz hacia /inicio para unificar la URL y resaltar el enlace activo tanto en local como en despliegue
     @GetMapping("/")
     public String index() {
-        return "navbar/inicio";
+        return "redirect:/inicio";
     }
 
     @GetMapping("/inicio")
@@ -20,6 +21,11 @@ public class PaginaPublicaController {
 
     @GetMapping("/inicio/login")
     public String inicioLogin() {
+        return "navbar/inicio";
+    }
+
+    @GetMapping("/inicio/login/identity")
+    public String inicioLoginIdentity() {
         return "navbar/inicio";
     }
 
@@ -38,6 +44,11 @@ public class PaginaPublicaController {
         return "navbar/servicios";
     }
 
+    @GetMapping("/servicios/login/identity")
+    public String serviciosLoginIdentity() {
+        return "navbar/servicios";
+    }
+
     @GetMapping("/servicios/register")
     public String serviciosRegistro() {
         return "navbar/servicios";
@@ -50,6 +61,11 @@ public class PaginaPublicaController {
 
     @GetMapping("/productos/login")
     public String productosLogin() {
+        return "navbar/productos";
+    }
+
+    @GetMapping("/productos/login/identity")
+    public String productosLoginIdentity() {
         return "navbar/productos";
     }
 
@@ -68,6 +84,11 @@ public class PaginaPublicaController {
         return "navbar/nosotros";
     }
 
+    @GetMapping("/nosotros/login/identity")
+    public String nosotrosLoginIdentity() {
+        return "navbar/nosotros";
+    }
+
     @GetMapping("/nosotros/register")
     public String nosotrosRegistro() {
         return "navbar/nosotros";
@@ -83,9 +104,24 @@ public class PaginaPublicaController {
         return "navbar/contacto";
     }
 
+    @GetMapping("/contacto/login/identity")
+    public String contactoLoginIdentity() {
+        return "navbar/contacto";
+    }
+
     @GetMapping("/contacto/register")
     public String contactoRegistro() {
         return "navbar/contacto";
+    }
+
+    @GetMapping({"/terminos-y-condiciones", "/terminos-y-condiciones/login", "/terminos-y-condiciones/login/identity", "/terminos-y-condiciones/register"})
+    public String terminosYCondiciones() {
+        return "navbar/terminos";
+    }
+
+    @GetMapping({"/politica-de-privacidad", "/politica-de-privacidad/login", "/politica-de-privacidad/login/identity", "/politica-de-privacidad/register"})
+    public String politicaDePrivacidad() {
+        return "navbar/privacidad";
     }
 
 }

@@ -52,6 +52,18 @@ public class PaginaAdministradorController {
         return "navbar/contacto";
     }
 
+    @GetMapping("/terminos-y-condiciones/administrador/{id}")
+    public String terminosYCondiciones(@PathVariable Long id, Authentication auth) {
+        sesionValidator.validarAcceso(auth, ROL, id);
+        return "navbar/terminos";
+    }
+
+    @GetMapping("/politica-de-privacidad/administrador/{id}")
+    public String politicaDePrivacidad(@PathVariable Long id, Authentication auth) {
+        sesionValidator.validarAcceso(auth, ROL, id);
+        return "navbar/privacidad";
+    }
+
     // ---- Sidebar: panel del administrador ----
 
     // Ruta raíz del panel: redirige a la última sección guardada si existe en cookie, o a citas por defecto

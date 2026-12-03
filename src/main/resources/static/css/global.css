@@ -5,6 +5,7 @@
     --celeste: #56aee8;
     --blanco: #ffffff;
     --oscuro: #1a2332;
+    --color-fondo-suave: #f0f4f8;
 }
 
 /* Desplazamiento suave */
@@ -66,13 +67,30 @@ body {
     flex-shrink: 0;
 }
 
+.marca-icono i {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+}
+
+/* Bloque de texto de marca agrupado como una unidad centrada junto al centro visual del icono */
+#navbar-principal .navbar-brand > div {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 2px;
+    padding-bottom: 2px;
+}
+
 /* Texto principal de la marca (tamaño y peso) */
 .marca-nombre {
     display: block;
     font-size: 1.05rem;
     font-weight: 700;
     color: var(--blanco);
-    line-height: 1.1;
+    line-height: 0.95;
 }
 
 /* Etiqueta secundaria (block, tamaño pequeño, tracking, uppercase) */
@@ -83,6 +101,21 @@ body {
     color: var(--celeste);
     letter-spacing: 1.2px;
     text-transform: uppercase;
+    line-height: 1.1;
+}
+
+/* Alineación vertical de los bloques del navbar en escritorio sin alterar su altura */
+@media (min-width: 1200px) {
+    #navbar-principal .navbar-collapse,
+    #navbar-principal .navbar-nav,
+    #navbar-principal #navbar-botones {
+        align-items: center;
+    }
+
+    #navbar-principal .navbar-nav .nav-item {
+        display: flex;
+        align-items: center;
+    }
 }
 
 /* Color, tamaño, padding y transición para enlaces del navbar */
@@ -93,6 +126,9 @@ body {
     padding: 0.4rem 0.75rem !important;
     border-radius: 6px;
     position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     transition: color .2s, background-color .2s;
 }
 
@@ -112,7 +148,15 @@ body {
 #navbar-principal .navbar-link-content {
     display: inline-flex;
     align-items: center;
+    justify-content: center;
     position: relative;
+}
+
+#navbar-principal .navbar-link-content i {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
 }
 
 #navbar-principal .nav-link.active .navbar-link-content::after {
@@ -124,6 +168,23 @@ body {
     height: 3px;
     border-radius: 999px;
     background-color: var(--celeste);
+}
+
+/* Centrado del contenido interno en los botones del navbar sin cambiar su tamaño */
+#navbar-principal #navbar-botones .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    white-space: nowrap;
+}
+
+#navbar-principal #navbar-botones .btn i {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+    transform: translateY(1px);
 }
 
 /* Fondo blanco y texto oscuro */
@@ -400,6 +461,10 @@ body {
     box-shadow: 0 4px 16px rgba(0, 0, 0, .15);
 }
 
+.badge-flotante .bi {
+    color: var(--celeste);
+}
+
 /* Esquina superior (offset negativo) */
 .badge-top {
     top: -15px;
@@ -467,11 +532,15 @@ body {
     }
 }
 
-/* Fondo blanco y banda superior de marca */
+/* Fondo blanco y bandas superior e inferior en celeste institucional */
 .info-banner {
     background: var(--blanco);
     border-top: 3px solid var(--celeste);
-    border-bottom: 1px solid #e2e8f0;
+    border-bottom: 3px solid var(--celeste);
+}
+
+.info-banner .bi {
+    color: var(--celeste);
 }
 
 /* Sección CTA encima del footer (fondo y bordes de marca) */

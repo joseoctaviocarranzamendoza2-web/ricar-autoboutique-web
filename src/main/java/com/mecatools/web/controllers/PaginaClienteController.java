@@ -53,6 +53,18 @@ public class PaginaClienteController {
         return "navbar/contacto";
     }
 
+    @GetMapping("/terminos-y-condiciones/cliente/{id}")
+    public String terminosYCondiciones(@PathVariable Long id, Authentication auth) {
+        sesionValidator.validarAcceso(auth, ROL, id);
+        return "navbar/terminos";
+    }
+
+    @GetMapping("/politica-de-privacidad/cliente/{id}")
+    public String politicaDePrivacidad(@PathVariable Long id, Authentication auth) {
+        sesionValidator.validarAcceso(auth, ROL, id);
+        return "navbar/privacidad";
+    }
+
     // ---- Navbar 2: panel del cliente con pestañas ----
 
     // Ruta raíz del panel: redirige a la pestaña de perfil por defecto

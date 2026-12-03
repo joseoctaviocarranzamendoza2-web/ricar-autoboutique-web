@@ -1,0 +1,359 @@
+<!-- Página pública de Términos y Condiciones: Información legal, fiscal (SUNAT) y condiciones de uso de RICAR AUTOBOUTIQUE S.A.C. -->
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Términos y Condiciones | RICAR AUTOBOUTIQUE S.A.C.</title>
+    <!-- Bootstrap 5.3.3 CDN -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons 1.11.3 CDN -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <!-- global.css: Estilos compartidos del sitio -->
+    <link th:href="@{/css/global.css(v='6.2')}" rel="stylesheet">
+    <!-- terminos.css: Estilos dedicados para el documento legal de Términos y Condiciones -->
+    <link th:href="@{/css/navbar/terminos.css(v='1.0')}" rel="stylesheet">
+    <!-- Favicon institucional -->
+    <link rel="icon" th:href="@{/img/icono/icon.png}" type="image/png">
+</head>
+<body class="d-flex flex-column min-vh-100">
+    <!-- Navbar compartido -->
+    <div th:replace="~{fragments/navbar :: navbar}"></div>
+
+    <!-- Hero institucional -->
+    <section class="hero-terminos">
+        <div class="hero-terminos-overlay"></div>
+        <div class="container hero-terminos-contenido">
+            <nav aria-label="breadcrumb" class="breadcrumb-hero">
+                <ol class="breadcrumb mb-0">
+                    <li class="breadcrumb-item"><a th:href="@{/inicio}" data-ruta-sesion="/inicio" onclick="event.preventDefault(); irAInicio();">Inicio</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">Términos y Condiciones</li>
+                </ol>
+            </nav>
+            <div class="row align-items-end g-4">
+                <div class="col-lg-8">
+                    <span class="badge-slide">
+                        <i class="bi bi-file-earmark-text-fill"></i> Documento Legal y Condiciones de Servicio
+                    </span>
+                    <h1 class="hero-terminos-titulo mt-2">
+                        Términos y <span class="texto-celeste">Condiciones de Uso</span>
+                    </h1>
+                    <p class="hero-terminos-sub mb-0">
+                        Condiciones generales que regulan el acceso, navegación, registro de cuenta, adquisición de productos automotrices y reserva de servicios mecánicos ofrecidos por <strong>RICAR AUTOBOUTIQUE S.A.C.</strong> a través de su plataforma web y sedes de atención.
+                    </p>
+                    <div class="terminos-meta-chips">
+                        <span class="terminos-meta-chip"><i class="bi bi-building-check"></i> RUC: 20479577618</span>
+                        <span class="terminos-meta-chip"><i class="bi bi-calendar-check-fill"></i> Actualizado: 02 de diciembre de 2026</span>
+                        <span class="terminos-meta-chip"><i class="bi bi-geo-alt-fill"></i> Trujillo · Chiclayo · Piura</span>
+                    </div>
+                </div>
+                <div class="col-lg-4 d-flex justify-content-lg-end">
+                    <div class="terminos-hero-acciones">
+                        <button type="button" class="btn btn-light fw-bold text-primary" onclick="window.print()">
+                            <i class="bi bi-printer-fill me-2"></i>Imprimir / PDF
+                        </button>
+                        <a th:href="@{/inicio}" data-ruta-sesion="/inicio" onclick="event.preventDefault(); irAInicio();" class="btn btn-outline-light fw-semibold">
+                            <i class="bi bi-house-door me-2"></i>Ir al Inicio
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contenido principal -->
+    <main class="flex-grow-1 py-5" style="background-color: var(--color-fondo-suave);">
+        <div class="container">
+            <!-- Ficha de identificación fiscal y corporativa según SUNAT -->
+            <div class="sunat-card mb-4">
+                <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+                    <div>
+                        <span class="etiqueta-seccion">Información del Titular (SUNAT)</span>
+                        <h2 class="titulo-seccion mt-2 mb-0">Identificación Legal de <span class="texto-celeste">RICAR AUTOBOUTIQUE S.A.C.</span></h2>
+                    </div>
+                    <span class="sunat-estado-badge">
+                        <i class="bi bi-check-circle-fill"></i> Contribuyente ACTIVO · HABIDO
+                    </span>
+                </div>
+                <div class="row g-3">
+                    <div class="col-sm-6 col-lg-4">
+                        <div class="sunat-dato">
+                            <span class="sunat-dato-label">Razón Social y RUC</span>
+                            <span class="sunat-dato-valor">RICAR AUTOBOUTIQUE S.A.C. — RUC N.° 20479577618</span>
+                        </div>
+                    </div>
+                    <div class="col-sm-6 col-lg-4">
+                        <div class="sunat-dato">
+                            <span class="sunat-dato-label">Tipo de Contribuyente y Marca</span>
+                            <span class="sunat-dato-valor">Sociedad Anónima Cerrada · Nombre Comercial: RICAR</span>
+                        </div>
+                    </div>
+                    <div class="col-sm-6 col-lg-4">
+                        <div class="sunat-dato">
+                            <span class="sunat-dato-label">Inscripción e Inicio de Actividades</span>
+                            <span class="sunat-dato-valor">Inscripción SUNAT: 03/02/2003 · Inicio: 01/01/2003</span>
+                        </div>
+                    </div>
+                    <div class="col-sm-6 col-lg-6">
+                        <div class="sunat-dato">
+                            <span class="sunat-dato-label">Domicilio Fiscal Registrado (SUNAT)</span>
+                            <span class="sunat-dato-valor">Cal. J.C. Mariátegui Mza. A Lote. 6A Int. A Otr. Ex - Fundo Comas, Lima - Lima - Comas</span>
+                        </div>
+                    </div>
+                    <div class="col-sm-6 col-lg-6">
+                        <div class="sunat-dato">
+                            <span class="sunat-dato-label">Sede Operativa / Taller Principal y Horario</span>
+                            <span class="sunat-dato-valor">Av. Húsares de Junín 336, Urb. La Merced, Trujillo · Lun - Sáb: 8:30 a.m. - 6:00 p.m.</span>
+                        </div>
+                    </div>
+                    <div class="col-md-8">
+                        <div class="sunat-dato">
+                            <span class="sunat-dato-label">Actividades Económicas Autorizadas</span>
+                            <span class="sunat-dato-valor">
+                                Principal: 4530 - Venta de partes, piezas y accesorios para vehículos automotores ·
+                                Secundarias: 4520 - Mantenimiento y reparación de vehículos automotores; 7710 - Alquiler y arrendamiento de vehículos automotores.
+                            </span>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="sunat-dato">
+                            <span class="sunat-dato-label">Canales Oficiales de Contacto</span>
+                            <span class="sunat-dato-valor">WhatsApp/Tel: +51 949 833 092 · Correo: publicidad.tru@ricar.pe</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Estructura de índice lateral + cuerpo legal -->
+            <div class="row g-4 align-items-start">
+                <aside class="col-lg-4">
+                    <nav class="terminos-indice" aria-label="Índice de Términos y Condiciones">
+                        <div class="terminos-indice-titulo">
+                            <i class="bi bi-list-check me-2 text-primary"></i>Contenido del documento
+                        </div>
+                        <ul class="terminos-indice-lista">
+                            <li><a href="#clausula-1"><span class="terminos-indice-num">01.</span><span>Datos identificativos del titular</span></a></li>
+                            <li><a href="#clausula-2"><span class="terminos-indice-num">02.</span><span>Objeto y aceptación de los términos</span></a></li>
+                            <li><a href="#clausula-3"><span class="terminos-indice-num">03.</span><span>Registro de cuenta y seguridad</span></a></li>
+                            <li><a href="#clausula-4"><span class="terminos-indice-num">04.</span><span>Condiciones de uso del sitio web</span></a></li>
+                            <li><a href="#clausula-5"><span class="terminos-indice-num">05.</span><span>Catálogo de productos y entregas</span></a></li>
+                            <li><a href="#clausula-6"><span class="terminos-indice-num">06.</span><span>Reserva de citas y servicios de taller</span></a></li>
+                            <li><a href="#clausula-7"><span class="terminos-indice-num">07.</span><span>Métodos de pago y comprobantes SUNAT</span></a></li>
+                            <li><a href="#clausula-8"><span class="terminos-indice-num">08.</span><span>Garantías, cancelaciones y reclamos</span></a></li>
+                            <li><a href="#clausula-9"><span class="terminos-indice-num">09.</span><span>Propiedad intelectual e industrial</span></a></li>
+                            <li><a href="#clausula-10"><span class="terminos-indice-num">10.</span><span>Exclusión de garantías técnicas</span></a></li>
+                            <li><a href="#clausula-11"><span class="terminos-indice-num">11.</span><span>Protección de datos y enlaces externos</span></a></li>
+                            <li><a href="#clausula-12"><span class="terminos-indice-num">12.</span><span>Modificaciones y legislación aplicable</span></a></li>
+                        </ul>
+                    </nav>
+                </aside>
+
+                <div class="col-lg-8">
+                    <!-- Cláusula 1 -->
+                    <article id="clausula-1" class="terminos-clausula">
+                        <div class="terminos-clausula-header">
+                            <span class="terminos-clausula-num">01</span>
+                            <h3 class="terminos-clausula-titulo">Datos Identificativos del Titular</h3>
+                        </div>
+                        <p>
+                            En cumplimiento del deber de información y transparencia comercial vigente en la República del Perú, se deja constancia de que el presente portal web, sus herramientas de gestión de citas y su catálogo digital pertenecen y son operados por <strong>RICAR AUTOBOUTIQUE S.A.C.</strong> (en adelante, <strong>"RICAR"</strong> o <strong>"la Empresa"</strong>), persona jurídica constituida como Sociedad Anónima Cerrada e identificada con <strong>RUC N.° 20479577618</strong>, en estado <strong>ACTIVO</strong> y condición <strong>HABIDO</strong> ante la Superintendencia Nacional de Aduanas y de Administración Tributaria (SUNAT).
+                        </p>
+                        <ul class="terminos-lista">
+                            <li><i class="bi bi-check2-circle"></i><span><strong>Domicilio fiscal (SUNAT):</strong> Cal. J.C. Mariátegui Mza. A Lote. 6A Int. A Otr. Ex - Fundo Comas, distrito de Comas, provincia y departamento de Lima, Perú.</span></li>
+                            <li><i class="bi bi-check2-circle"></i><span><strong>Taller principal y sede de atención al público:</strong> Av. Húsares de Junín 336, Urb. La Merced, Trujillo, La Libertad (con presencia operativa en Trujillo, Chiclayo y Piura).</span></li>
+                            <li><i class="bi bi-check2-circle"></i><span><strong>Contacto directo:</strong> Teléfono y WhatsApp <a href="https://api.whatsapp.com/send/?phone=51949833092&text&type=phone_number&app_absent=0" target="_blank" rel="noopener noreferrer">+51 949 833 092</a> y correo electrónico <a href="mailto:publicidad.tru@ricar.pe">publicidad.tru@ricar.pe</a>, atendidos de lunes a sábado de 8:30 a.m. a 6:00 p.m.</span></li>
+                        </ul>
+                    </article>
+
+                    <!-- Cláusula 2 -->
+                    <article id="clausula-2" class="terminos-clausula">
+                        <div class="terminos-clausula-header">
+                            <span class="terminos-clausula-num">02</span>
+                            <h3 class="terminos-clausula-titulo">Objeto, Ámbito de Aplicación y Aceptación</h3>
+                        </div>
+                        <p>
+                            Los presentes Términos y Condiciones regulan el acceso, navegación y uso del sitio web de RICAR, incluyendo la consulta informativa del catálogo de autopartes, repuestos, lubricantes, herramientas y accesorios automotrices, la realización de pedidos, la reserva de citas de mantenimiento o instalación técnica y la comunicación a través del formulario de contacto.
+                        </p>
+                        <p>
+                            Adquiere la condición de <strong>Usuario</strong> toda persona natural mayor de edad con capacidad legal para contratar o representante autorizado de persona jurídica que acceda a la plataforma. El acceso, la marcación de la casilla <em>"Acepto los términos y condiciones"</em> durante el registro de cuenta, el envío de solicitudes o la contratación de productos y servicios implican la lectura previa, comprensión y aceptación plena e incondicional de este documento.
+                        </p>
+                    </article>
+
+                    <!-- Cláusula 3 -->
+                    <article id="clausula-3" class="terminos-clausula">
+                        <div class="terminos-clausula-header">
+                            <span class="terminos-clausula-num">03</span>
+                            <h3 class="terminos-clausula-titulo">Registro de Cuenta, Seguridad y Verificación</h3>
+                        </div>
+                        <p>
+                            Para agendar citas en línea, efectuar compras desde el carrito, visualizar el historial de transacciones o consultar respuestas de mensajes de contacto, el Usuario deberá crear una cuenta personal proporcionando información veraz, exacta y actualizada (nombres, apellidos, correo electrónico válido, número telefónico de 9 dígitos y contraseña segura de al menos 8 caracteres).
+                        </p>
+                        <ul class="terminos-lista">
+                            <li><i class="bi bi-check2-circle"></i><span><strong>Custodia de credenciales:</strong> La cuenta es personal e intransferible. El Usuario es responsable de mantener la confidencialidad de su contraseña y de toda actividad realizada desde su sesión.</span></li>
+                            <li><i class="bi bi-check2-circle"></i><span><strong>Controles de seguridad adicionales:</strong> Las cuentas con privilegios administrativos o gerenciales están sujetas a verificación de seguridad en 2 pasos (PIN numérico de 8 dígitos) y registro de auditoría interna.</span></li>
+                            <li><i class="bi bi-check2-circle"></i><span><strong>Suspensión o restricción de acceso:</strong> RICAR podrá suspender temporal o definitivamente cuentas cuando detecte suplantación de identidad, información falsa, uso fraudulento de medios de pago o incumplimiento reiterado de estos términos, habilitando el mecanismo de apelación previsto en la plataforma.</span></li>
+                        </ul>
+                    </article>
+
+                    <!-- Cláusula 4 -->
+                    <article id="clausula-4" class="terminos-clausula">
+                        <div class="terminos-clausula-header">
+                            <span class="terminos-clausula-num">04</span>
+                            <h3 class="terminos-clausula-titulo">Condiciones de Uso del Sitio Web</h3>
+                        </div>
+                        <p>
+                            El Usuario se compromete a utilizar la plataforma, sus contenidos y funcionalidades de forma diligente, lícita y conforme a la buena fe y al ordenamiento jurídico peruano. Queda estrictamente prohibido:
+                        </p>
+                        <ul class="terminos-lista">
+                            <li><i class="bi bi-check2-circle"></i><span>Utilizar el sitio web con fines ilícitos, fraudulentos o perjudiciales para los derechos e intereses de RICAR, otros clientes o terceros.</span></li>
+                            <li><i class="bi bi-check2-circle"></i><span>Introducir malware, scripts automatizados de sobrecarga, intentos de acceso no autorizado (fuerza bruta, inyección o manipulación de sesiones/tokens) o interferir con la infraestructura tecnológica del sistema.</span></li>
+                            <li><i class="bi bi-check2-circle"></i><span>Registrar citas ficticias, pedidos sin intención real de cumplimiento o enviar mensajes con contenido ofensivo, difamatorio o ajeno a los servicios de la empresa.</span></li>
+                        </ul>
+                    </article>
+
+                    <!-- Cláusula 5 -->
+                    <article id="clausula-5" class="terminos-clausula">
+                        <div class="terminos-clausula-header">
+                            <span class="terminos-clausula-num">05</span>
+                            <h3 class="terminos-clausula-titulo">Catálogo de Productos, Precios y Entregas</h3>
+                        </div>
+                        <p>
+                            RICAR comercializa repuestos, lubricantes, herramientas, filtros y accesorios automotrices (actividad económica principal CIIU 4530). Toda compra realizada en la plataforma está sujeta a las siguientes condiciones:
+                        </p>
+                        <ul class="terminos-lista">
+                            <li><i class="bi bi-check2-circle"></i><span><strong>Precios y moneda:</strong> Todos los precios mostrados en el catálogo se expresan en Soles peruanos (S/) e incluyen el Impuesto General a las Ventas (IGV) cuando corresponda, pudiendo actualizarse sin afectar pedidos ya confirmados.</span></li>
+                            <li><i class="bi bi-check2-circle"></i><span><strong>Disponibilidad y stock:</strong> Las compras están sujetas a disponibilidad de inventario en tiempo real. Si un producto presentara quiebre de stock sobrevenido tras confirmarse el pedido, RICAR informará al cliente para ofrecer un reemplazo equivalente, reprogramar entrega o anular sin costo.</span></li>
+                            <li><i class="bi bi-check2-circle"></i><span><strong>Recojo en tienda y entregas en Trujillo:</strong> El cliente puede coordinar el recojo directo en nuestra sede de Av. Húsares de Junín 336, Urb. La Merced, o solicitar entrega en Trujillo según cobertura y horario de atención informado por nuestros asesores.</span></li>
+                        </ul>
+                    </article>
+
+                    <!-- Cláusula 6 -->
+                    <article id="clausula-6" class="terminos-clausula">
+                        <div class="terminos-clausula-header">
+                            <span class="terminos-clausula-num">06</span>
+                            <h3 class="terminos-clausula-titulo">Agendamiento de Citas y Servicios de Taller</h3>
+                        </div>
+                        <p>
+                            En el marco de la actividad económica secundaria CIIU 4520 (Mantenimiento y reparación de vehículos automotores), RICAR pone a disposición la reserva en línea de servicios mecánicos, diagnóstico computarizado, frenos, suspensión, electricidad automotriz, cambio de aceite, audio/video, seguridad GPS e instalación de accesorios para autos, motos y camionetas.
+                        </p>
+                        <ul class="terminos-lista">
+                            <li><i class="bi bi-check2-circle"></i><span><strong>Datos del vehículo y horario:</strong> Al agendar una cita, el Usuario debe indicar correctamente marca, modelo, año del vehículo y descripción del requerimiento, seleccionando una fecha y franja horaria disponible.</span></li>
+                            <li><i class="bi bi-check2-circle"></i><span><strong>Revisión previa y cotización transparente:</strong> Los servicios estándar muestran su tarifa referencial y duración estimada. Si durante la inspección física en taller se detectan fallas adicionales o necesidad de repuestos no contemplados en el servicio base, RICAR emitirá una cotización previa para aprobación expresa del cliente antes de ejecutar trabajos adicionales.</span></li>
+                            <li><i class="bi bi-check2-circle"></i><span><strong>Puntualidad y seguimiento de estado:</strong> Se recomienda presentarse con 10 minutos de anticipación en nuestro taller (con estacionamiento gratuito disponible). El cliente puede verificar en su perfil el estado de su cita (<em>Pendiente</em>, <em>Confirmada</em>, <em>Completada</em> o <em>Cancelada</em>).</span></li>
+                        </ul>
+                    </article>
+
+                    <!-- Cláusula 7 -->
+                    <article id="clausula-7" class="terminos-clausula">
+                        <div class="terminos-clausula-header">
+                            <span class="terminos-clausula-num">07</span>
+                            <h3 class="terminos-clausula-titulo">Métodos de Pago y Facturación Electrónica</h3>
+                        </div>
+                        <p>
+                            RICAR habilita en su plataforma modalidades de pago presenciales y digitales para confirmar compras de productos o asociar la modalidad de pago al agendar una cita de servicio:
+                        </p>
+                        <div class="terminos-pagos-grid">
+                            <span class="terminos-pago-pill"><i class="bi bi-cash-coin"></i> Efectivo (al recoger)</span>
+                            <span class="terminos-pago-pill"><i class="bi bi-credit-card-2-front"></i> Tarjeta BCP</span>
+                            <span class="terminos-pago-pill"><i class="bi bi-credit-card-2-front"></i> Tarjeta Interbank</span>
+                            <span class="terminos-pago-pill"><i class="bi bi-credit-card-2-front"></i> Tarjeta BBVA</span>
+                            <span class="terminos-pago-pill"><i class="bi bi-phone"></i> Yape</span>
+                            <span class="terminos-pago-pill"><i class="bi bi-qr-code-scan"></i> Plin</span>
+                        </div>
+                        <p>
+                            Como emisor electrónico autorizado por SUNAT desde el <strong>11/10/2016</strong> (incluyendo Sistema de Emisión Electrónica Portal y SEE-Facturador), RICAR emite comprobantes de pago válidos conforme a ley: <strong>Boleta de Venta Electrónica</strong>, <strong>Factura Electrónica</strong>, <strong>Nota de Crédito</strong>, <strong>Nota de Débito</strong> y <strong>Guía de Remisión - Remitente</strong>, según corresponda a la operación y a los datos tributarios proporcionados por el cliente.
+                        </p>
+                        <div class="terminos-aviso-box">
+                            <i class="bi bi-info-circle-fill me-2 text-primary"></i>
+                            <strong>Regla de liquidación en servicios de taller:</strong> La selección del método de pago al agendar una cita registra la preferencia de cobro del cliente; la ejecución efectiva del servicio queda acreditada únicamente cuando el taller marca la atención como <strong>Completada</strong>. En caso de cancelación previa a la ejecución del servicio, no se genera cobro por prestación no realizada.
+                        </div>
+                    </article>
+
+                    <!-- Cláusula 8 -->
+                    <article id="clausula-8" class="terminos-clausula">
+                        <div class="terminos-clausula-header">
+                            <span class="terminos-clausula-num">08</span>
+                            <h3 class="terminos-clausula-titulo">Garantías, Cambios, Cancelaciones y Reclamos</h3>
+                        </div>
+                        <p>
+                            RICAR respalda la calidad de sus servicios técnicos y repuestos certificados con <strong>garantía escrita de hasta 1 año</strong> (según naturaleza específica del producto o servicio prestado, las especificaciones del fabricante y el informe técnico de entrega).
+                        </p>
+                        <ul class="terminos-lista">
+                            <li><i class="bi bi-check2-circle"></i><span><strong>Condiciones de cobertura:</strong> La garantía cubre defectos de fabricación o fallas atribuibles directamente a la mano de obra de instalación realizada en RICAR, presentando el comprobante de pago correspondiente. No cubre desgaste natural por uso, golpes, accidentes, humedad extrema ni manipulaciones realizadas por terceros ajenos al taller.</span></li>
+                            <li><i class="bi bi-check2-circle"></i><span><strong>Reprogramación y cancelación de citas:</strong> El cliente puede cancelar o solicitar la reprogramación de su cita antes del horario reservado a través de su perfil o comunicándose al +51 949 833 092.</span></li>
+                            <li><i class="bi bi-check2-circle"></i><span><strong>Atención de reclamos (Ley N.° 29571):</strong> Conforme al Código de Protección y Defensa del Consumidor, cualquier queja, reclamo o solicitud de garantía puede canalizarse mediante la sección <a th:href="@{/contacto}" data-ruta-sesion="/contacto" onclick="event.preventDefault(); irAContacto();">Contacto</a> (motivo <em>"Garantía o reclamo"</em>), al correo <a href="mailto:publicidad.tru@ricar.pe">publicidad.tru@ricar.pe</a> o presencialmente en nuestro Libro de Reclamaciones en Av. Húsares de Junín 336, Trujillo.</span></li>
+                        </ul>
+                    </article>
+
+                    <!-- Cláusula 9 -->
+                    <article id="clausula-9" class="terminos-clausula">
+                        <div class="terminos-clausula-header">
+                            <span class="terminos-clausula-num">09</span>
+                            <h3 class="terminos-clausula-titulo">Propiedad Intelectual e Industrial</h3>
+                        </div>
+                        <p>
+                            Todos los contenidos presentes en este portal web —incluyendo logotipos, marcas comerciales (<em>RICAR</em> y <em>RICAR AUTOBOUTIQUE S.A.C.</em>), código fuente, diseño de interfaz, textos descriptivos, fotografías propias del taller, gráficos e iconos— son titularidad exclusiva de RICAR o se encuentran licenciados para su uso legítimo por sus respectivos propietarios y fabricantes.
+                        </p>
+                        <p>
+                            De conformidad con el Decreto Legislativo N.° 822 (Ley sobre el Derecho de Autor) y la Decisión 486 de la Comunidad Andina, queda prohibida la reproducción, distribución, modificación, extracción masiva o explotación comercial total o parcial de dichos elementos sin autorización previa y por escrito de RICAR.
+                        </p>
+                    </article>
+
+                    <!-- Cláusula 10 -->
+                    <article id="clausula-10" class="terminos-clausula">
+                        <div class="terminos-clausula-header">
+                            <span class="terminos-clausula-num">10</span>
+                            <h3 class="terminos-clausula-titulo">Exclusión de Garantías Técnicas y Responsabilidad</h3>
+                        </div>
+                        <p>
+                            RICAR adopta medidas razonables de seguridad y disponibilidad para mantener la plataforma operativa las 24 horas del día; no obstante, no garantiza la ausencia absoluta de interrupciones derivadas de mantenimientos programados, fallas en proveedores de telecomunicaciones o eventos de fuerza mayor.
+                        </p>
+                        <p>
+                            Asimismo, las imágenes del catálogo son referenciales y las recomendaciones técnicas publicadas en el sitio no sustituyen la evaluación presencial realizada por un técnico especializado sobre la unidad vehicular. RICAR no asume responsabilidad por daños derivados del uso indebido del portal, accesos no autorizados originados por negligencia del Usuario en la custodia de sus claves o incompatibilidad por datos erróneos ingresados en formularios.
+                        </p>
+                    </article>
+
+                    <!-- Cláusula 11 -->
+                    <article id="clausula-11" class="terminos-clausula">
+                        <div class="terminos-clausula-header">
+                            <span class="terminos-clausula-num">11</span>
+                            <h3 class="terminos-clausula-titulo">Protección de Datos Personales y Enlaces Externos</h3>
+                        </div>
+                        <p>
+                            En cumplimiento de la <strong>Ley N.° 29733 — Ley de Protección de Datos Personales</strong> y su Reglamento (D.S. N.° 003-2013-JUS), los datos personales facilitados por el Usuario serán tratados confidencialmente por <strong>RICAR AUTOBOUTIQUE S.A.C.</strong> conforme a nuestra <a th:href="@{/politica-de-privacidad}" data-ruta-sesion="/politica-de-privacidad" onclick="event.preventDefault(); irAPoliticaPrivacidad();">Política de Privacidad</a> para gestionar su registro, procesar compras, coordinar citas de servicio, emitir comprobantes electrónicos y atender consultas o garantías.
+                        </p>
+                        <p>
+                            El Usuario podrá ejercer en cualquier momento sus <strong>derechos ARCO</strong> (Acceso, Rectificación, Cancelación y Oposición) enviando una solicitud al correo <a href="mailto:publicidad.tru@ricar.pe">publicidad.tru@ricar.pe</a> indicando su nombre completo y el requerimiento específico. El sistema utiliza cookies y almacenamiento de sesión estrictamente necesarios para mantener la autenticación segura del Usuario.
+                        </p>
+                        <p>
+                            Este sitio web puede contener enlaces hacia servicios externos de terceros (como mapas de Google Maps o canales oficiales en WhatsApp, Facebook, Instagram y TikTok), cuyas políticas de uso y privacidad son ajenas al control de RICAR.
+                        </p>
+                    </article>
+
+                    <!-- Cláusula 12 -->
+                    <article id="clausula-12" class="terminos-clausula">
+                        <div class="terminos-clausula-header">
+                            <span class="terminos-clausula-num">12</span>
+                            <h3 class="terminos-clausula-titulo">Modificaciones, Legislación Aplicable y Jurisdicción</h3>
+                        </div>
+                        <p>
+                            RICAR se reserva el derecho de actualizar o modificar en cualquier momento el contenido de estos Términos y Condiciones para adecuarlos a novedades legislativas, mejoras operativas del sistema o nuevas líneas de servicio. La versión vigente será siempre la publicada en esta página con indicación de su última fecha de actualización, rigiendo para las operaciones realizadas a partir de dicha publicación.
+                        </p>
+                        <p>
+                            Los presentes Términos y Condiciones se rigen e interpretan íntegramente por las leyes de la <strong>República del Perú</strong>. Ante cualquier controversia derivada de la interpretación o ejecución del presente documento que no pueda resolverse de manera directa y amistosa a través de nuestros canales de atención, las partes se someten a la competencia de los jueces y tribunales peruanos correspondientes conforme a la normativa de protección al consumidor vigente.
+                        </p>
+                    </article>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer compartido -->
+    <div th:replace="~{fragments/footer :: footer}"></div>
+
+    <!-- Bootstrap 5.3.3 JS Bundle CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- global.js -->
+    <script th:src="@{/js/global.js(v='5.0')}"></script>
+</body>
+</html>

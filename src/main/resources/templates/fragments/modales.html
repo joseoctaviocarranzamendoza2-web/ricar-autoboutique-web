@@ -120,7 +120,15 @@
                                 <!-- Aceptación de términos: Centrado simétrico de checkbox y texto -->
                                 <div class="form-check d-inline-flex align-items-center justify-content-center p-0 m-0">
                                     <input class="form-check-input m-0 me-2 float-none" type="checkbox" id="aceptaTerminos" aria-required="true">
-                                    <label class="form-check-label small mb-0" for="aceptaTerminos">Acepto los&nbsp;<a href="#" class="text-decoration-none">términos y condiciones</a> <span class="text-danger fw-bold" aria-hidden="true">*</span></label>
+                                    <label class="form-check-label small mb-0" for="aceptaTerminos">Acepto los&nbsp;<a th:href="@{/terminos-y-condiciones}" class="text-decoration-none" onclick="event.stopPropagation();">términos y condiciones</a> <span class="text-danger fw-bold" aria-hidden="true">*</span></label>
+                                </div>
+                                <div class="invalid-feedback text-center w-100 mt-1"></div>
+                            </div>
+                            <div class="col-12 text-center">
+                                <!-- Aceptación de política de privacidad: Mismo estilo, espaciado (1rem por .g-3) y validación obligatoria -->
+                                <div class="form-check d-inline-flex align-items-center justify-content-center p-0 m-0">
+                                    <input class="form-check-input m-0 me-2 float-none" type="checkbox" id="aceptaPrivacidad" aria-required="true">
+                                    <label class="form-check-label small mb-0" for="aceptaPrivacidad">Acepto la&nbsp;<a th:href="@{/politica-de-privacidad}" class="text-decoration-none" onclick="event.stopPropagation();">política de privacidad</a> <span class="text-danger fw-bold" aria-hidden="true">*</span></label>
                                 </div>
                                 <div class="invalid-feedback text-center w-100 mt-1"></div>
                             </div>

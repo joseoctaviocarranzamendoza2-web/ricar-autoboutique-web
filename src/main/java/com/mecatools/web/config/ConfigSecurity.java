@@ -41,7 +41,11 @@ import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import com.mecatools.web.repositories.UsuarioRepository;
 import com.mecatools.web.security.JwtCookieAuthenticationFilter;
+import com.mecatools.web.services.Seguridad2FAService;
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
 import org.springframework.core.annotation.Order;
+import org.springframework.security.core.context.SecurityContextHolder;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
@@ -59,13 +63,16 @@ public class ConfigSecurity {
     private final JwtTokenService jwtTokenService;
     private final ObjectMapper objectMapper;
     private final UsuarioRepository usuarioRepository;
+    private final Seguridad2FAService seguridad2FAService;
 
     public ConfigSecurity(UsuarioDetailsService usuarioDetailsService, JwtTokenService jwtTokenService,
-            ObjectMapper objectMapper, UsuarioRepository usuarioRepository) {
+            ObjectMapper objectMapper, UsuarioRepository usuarioRepository,
+            Seguridad2FAService seguridad2FAService) {
         this.usuarioDetailsService = usuarioDetailsService;
         this.jwtTokenService = jwtTokenService;
         this.objectMapper = objectMapper;
         this.usuarioRepository = usuarioRepository;
+        this.seguridad2FAService = seguridad2FAService;
     }
 
     // Bean para encriptar contraseñas usando BCrypt
@@ -179,12 +186,17 @@ public class ConfigSecurity {
                 .addFilterBefore(jwtCookieAuthenticationFilter(jwtDecoder), UsernamePasswordAuthenticationFilter.class)
                 .authorizeHttpRequests(auth -> auth
                         // Recursos estáticos y páginas públicas sin sesión
-                        .requestMatchers("/", "/inicio", "/inicio/login", "/inicio/register", "/servicios",
-                                "/servicios/catalogo",
-                                "/servicios/login", "/servicios/register", "/productos", "/productos/login",
+                        .requestMatchers("/", "/inicio", "/inicio/login", "/inicio/login/identity", "/inicio/register",
+                                "/servicios", "/servicios/catalogo", "/servicios/login", "/servicios/login/identity",
+                                "/servicios/register", "/productos", "/productos/login", "/productos/login/identity",
                                 "/productos/catalogo", "/productos/register", "/nosotros", "/nosotros/trayectoria",
-                                "/nosotros/login", "/nosotros/register", "/contacto", "/contacto/canales",
-                                "/contacto/login", "/contacto/register", "/css/**", "/js/**", "/img/**",
+                                "/nosotros/login", "/nosotros/login/identity", "/nosotros/register", "/contacto",
+                                "/contacto/canales", "/contacto/login", "/contacto/login/identity",
+                                "/contacto/register", "/terminos-y-condiciones", "/terminos-y-condiciones/login",
+                                "/terminos-y-condiciones/login/identity", "/terminos-y-condiciones/register",
+                                "/politica-de-privacidad", "/politica-de-privacidad/login",
+                                "/politica-de-privacidad/login/identity", "/politica-de-privacidad/register",
+                                "/css/**", "/js/**", "/img/**",
                                 "/api/auth/refresh", "/api/usuarios/refresh", "/api/usuarios/verificar-email")
                         .permitAll()
                         // Selección de rol: pública para que funcione aunque la sesión HTTP haya
@@ -242,29 +254,51 @@ public class ConfigSecurity {
 
                 // Verificación de dos pasos (2FA con PIN de 8 dígitos) para el Gerente Supremo
                 if (u.esGerenteSupremo()) {
+                    Seguridad2FAService.Estado2FA estadoBloqueo = seguridad2FAService.verificarEstadoBloqueo(u.getId());
+                    if (estadoBloqueo.bloqueado()) {
+                        limpiarContextoPendiente2FA(request, response);
+                        escribirRespuestaBloqueo2FA(response, estadoBloqueo, false);
+                        return;
+                    }
+
                     String pin = request.getParameter("pin");
                     if (pin == null || pin.isBlank()) {
-                        // Credenciales iniciales válidas (correo y contraseña), se solicita el segundo paso
-                        response.setStatus(HttpStatus.OK.value());
-                        response.setContentType("application/json");
-                        response.setCharacterEncoding("UTF-8");
+                        // Evita otorgar sesión HTTP antes de completar el segundo factor
+                        limpiarContextoPendiente2FA(request, response);
                         Map<String, Object> body2FA = new LinkedHashMap<>();
                         body2FA.put("requiere2FA", true);
                         body2FA.put("email", u.getEmail());
                         body2FA.put("mensaje", "Se requiere verificación en 2 pasos");
-                        objectMapper.writeValue(response.getWriter(), body2FA);
+                        body2FA.put("intentosFallidos", estadoBloqueo.intentosFallidos());
+                        body2FA.put("intentosMaximos", estadoBloqueo.intentosMaximos());
+                        body2FA.put("intentosRestantes", estadoBloqueo.intentosRestantes());
+                        escribirJson(response, HttpStatus.OK, body2FA);
                         return;
                     }
-                    if (!"21112005".equals(pin.trim())) {
-                        response.setStatus(HttpStatus.UNAUTHORIZED.value());
-                        response.setContentType("application/json");
-                        response.setCharacterEncoding("UTF-8");
+
+                    boolean pinValido = MessageDigest.isEqual(
+                            pin.trim().getBytes(StandardCharsets.UTF_8),
+                            "21112005".getBytes(StandardCharsets.UTF_8));
+                    if (!pinValido) {
+                        limpiarContextoPendiente2FA(request, response);
+                        Seguridad2FAService.Estado2FA estadoTrasFallo = seguridad2FAService.registrarIntentoFallido(u.getId());
+                        if (estadoTrasFallo.bloqueado()) {
+                            escribirRespuestaBloqueo2FA(response, estadoTrasFallo, true);
+                            return;
+                        }
                         Map<String, Object> errBody = new LinkedHashMap<>();
                         errBody.put("status", HttpStatus.UNAUTHORIZED.value());
                         errBody.put("error", "PIN de verificación incorrecto. Acceso denegado.");
-                        objectMapper.writeValue(response.getWriter(), errBody);
+                        errBody.put("bloqueadoTemporalmente", false);
+                        errBody.put("intentosFallidos", estadoTrasFallo.intentosFallidos());
+                        errBody.put("intentosMaximos", estadoTrasFallo.intentosMaximos());
+                        errBody.put("intentosRestantes", estadoTrasFallo.intentosRestantes());
+                        errBody.put("message", construirMensajeIntentoFallido2FA(estadoTrasFallo));
+                        escribirJson(response, HttpStatus.UNAUTHORIZED, errBody);
                         return;
                     }
+
+                    seguridad2FAService.limpiarIntentos(u.getId());
                 }
 
                 String token = jwtTokenService.generarToken(u);
@@ -397,16 +431,59 @@ public class ConfigSecurity {
         };
     }
 
-    private void escribirErrorJson(HttpServletResponse response, HttpStatus status, String message)
+    private void limpiarContextoPendiente2FA(HttpServletRequest request, HttpServletResponse response) {
+        SecurityContextHolder.clearContext();
+        webSecurityContextRepository().saveContext(SecurityContextHolder.createEmptyContext(), request, response);
+        jakarta.servlet.http.HttpSession session = request.getSession(false);
+        if (session != null) {
+            session.invalidate();
+        }
+    }
+
+    private String construirMensajeIntentoFallido2FA(Seguridad2FAService.Estado2FA estado) {
+        int restantes = estado.intentosRestantes();
+        String textoRestantes = restantes == 1 ? "Te queda 1 intento" : "Te quedan " + restantes + " intentos";
+        return String.format("Intento fallido (%d/%d). %s antes del bloqueo temporal de 2 horas.",
+                estado.intentosFallidos(), estado.intentosMaximos(), textoRestantes);
+    }
+
+    private void escribirRespuestaBloqueo2FA(HttpServletResponse response, Seguridad2FAService.Estado2FA estado,
+            boolean recienBloqueado) throws java.io.IOException {
+        String tiempoRestante = Seguridad2FAService.formatearTiempoRestante(estado.segundosRestantes());
+        String mensaje = recienBloqueado
+                ? String.format("Límite de %d intentos fallidos alcanzado. Inicio de sesión bloqueado temporalmente por 2 horas (disponible en %s).",
+                        estado.intentosMaximos(), tiempoRestante)
+                : String.format("Has superado el límite de %d intentos fallidos de PIN. Tu inicio de sesión está bloqueado temporalmente por 2 horas (disponible en %s).",
+                        estado.intentosMaximos(), tiempoRestante);
+
+        Map<String, Object> body = new LinkedHashMap<>();
+        body.put("status", HttpStatus.LOCKED.value());
+        body.put("error", "PIN de verificación incorrecto. Acceso denegado.");
+        body.put("message", mensaje);
+        body.put("bloqueadoTemporalmente", true);
+        body.put("intentosFallidos", estado.intentosFallidos());
+        body.put("intentosMaximos", estado.intentosMaximos());
+        body.put("intentosRestantes", 0);
+        body.put("segundosRestantes", estado.segundosRestantes());
+        body.put("bloqueoHasta", estado.bloqueoHasta() != null ? estado.bloqueoHasta().toString() : null);
+        escribirJson(response, HttpStatus.LOCKED, body);
+    }
+
+    private void escribirJson(HttpServletResponse response, HttpStatus status, Map<String, Object> body)
             throws java.io.IOException {
         response.setStatus(status.value());
         response.setContentType("application/json");
         response.setCharacterEncoding("UTF-8");
+        objectMapper.writeValue(response.getWriter(), body);
+    }
+
+    private void escribirErrorJson(HttpServletResponse response, HttpStatus status, String message)
+            throws java.io.IOException {
         Map<String, Object> body = new LinkedHashMap<>();
         body.put("status", status.value());
         body.put("error", status.getReasonPhrase());
         body.put("message", message);
-        objectMapper.writeValue(response.getWriter(), body);
+        escribirJson(response, status, body);
     }
 
 }

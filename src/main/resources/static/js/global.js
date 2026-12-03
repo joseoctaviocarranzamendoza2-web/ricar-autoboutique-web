@@ -209,7 +209,8 @@ function getNombreParam() {
 
 // Actualiza visualmente los botones de la barra de navegación según la sesión y la ruta
 function actualizarNavbar() {
-    const rutaActual = window.location.pathname.replace(/\/+$/, '') || '/';
+    const rutaBruta = window.location.pathname.replace(/\/+$/, '') || '/';
+    const rutaActual = rutaBruta === '/' ? '/inicio' : rutaBruta;
     document.querySelectorAll('#navbar-principal .nav-link[data-nav-route]').forEach(enlace => {
         const ruta = enlace.dataset.navRoute;
         const activo = rutaActual === ruta || rutaActual.startsWith(`${ruta}/`);
@@ -222,6 +223,7 @@ function actualizarNavbar() {
     });
 
     const sesion = obtenerSesion();
+    actualizarEnlacesContextoSesion(sesion);
     const btns = { registrarse: document.getElementById('btn-registrarse'), login: document.getElementById('btn-login'), perfil: document.getElementById('btn-perfil'), administracion: document.getElementById('btn-administracion'), gestion: document.getElementById('btn-gestion'), regresar: document.getElementById('btn-regresar'), cerrarSesion: document.getElementById('btn-cerrar-sesion') };
     const ruta = window.location.pathname;
     const esPanel = ruta.includes('/cliente') || ruta.includes('/administrador') || ruta.includes('/gerente');
@@ -292,6 +294,15 @@ function irAGestion() {
     }
 }
 
+// Actualiza el href de enlaces legales/navegación según haya sesión activa (ej. Términos y Condiciones o Política de Privacidad)
+function actualizarEnlacesContextoSesion(sesion) {
+    document.querySelectorAll('a[data-ruta-sesion]').forEach(enlace => {
+        const rutaBase = enlace.dataset.rutaSesion;
+        if (!rutaBase) return;
+        enlace.setAttribute('href', (sesion && sesion.rol && sesion.id) ? `${rutaBase}/${sesion.rol}/${sesion.id}` : rutaBase);
+    });
+}
+
 function navegarConParametro(url) {
     const sesion = obtenerSesion();
     if (sesion) {
@@ -317,6 +328,12 @@ function irANosotros() {
 function irAContacto() {
     navegarConParametro('/contacto');
 }
+function irATerminosYCondiciones() {
+    navegarConParametro('/terminos-y-condiciones');
+}
+function irAPoliticaPrivacidad() {
+    navegarConParametro('/politica-de-privacidad');
+}
 
 const SECCIONES_CARRUSEL = {
     '/servicios': { catalogo: 'catalogo-servicios' },
@@ -325,13 +342,29 @@ const SECCIONES_CARRUSEL = {
     '/contacto': { canales: 'canales' }
 };
 
+function navbarEsFijoEnViewport(navbar) {
+    if (!navbar) return false;
+    const pos = window.getComputedStyle(navbar).position;
+    if (pos === 'fixed') return true;
+    if (pos !== 'sticky') return false;
+    // Un ancestro con overflow hidden/scroll/auto (como overflow-x: hidden en html/body) anula position: sticky
+    for (let el = navbar.parentElement; el; el = el.parentElement) {
+        const st = window.getComputedStyle(el);
+        if ([st.overflow, st.overflowX, st.overflowY].some(v => v === 'hidden' || v === 'scroll' || v === 'auto')) {
+            return false;
+        }
+    }
+    return true;
+}
+
 function desplazarASeccionCarrusel(ruta, seccion, intentosRestantes = 0) {
     const idSeccion = SECCIONES_CARRUSEL[ruta]?.[seccion];
     const elemento = idSeccion ? document.getElementById(idSeccion) : null;
     if (!elemento) return;
 
-    const altoNavbar = document.getElementById('navbar-principal')?.getBoundingClientRect().height || 0;
-    const posicion = elemento.getBoundingClientRect().top + window.scrollY - altoNavbar;
+    const navbar = document.getElementById('navbar-principal');
+    const altoNavbar = navbarEsFijoEnViewport(navbar) ? navbar.getBoundingClientRect().height : 0;
+    const posicion = Math.max(0, Math.ceil(elemento.getBoundingClientRect().top + window.scrollY - altoNavbar));
     const scrollMaximo = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
     if (posicion > scrollMaximo && intentosRestantes > 0) {
         window.setTimeout(() => desplazarASeccionCarrusel(ruta, seccion, intentosRestantes - 1), 150);
@@ -474,9 +507,13 @@ function abrirModal(id) {
     instancia.show();
 }
 
-// Sufijo de URL asociado a cada modal de autenticación (ej: /inicio/login, /servicios/register)
-const SUFIJOS_MODAL_AUTH = { modalLogin: 'login', modalRegister: 'register' };
-const REGEX_SUFIJO_AUTH = /\/(login|register)\/?$/;
+// Sufijo de URL asociado a cada modal de autenticación (ej: /inicio/login, /inicio/login/identity, /servicios/register)
+const SUFIJOS_MODAL_AUTH = {
+    modalLogin: 'login',
+    modalRegister: 'register',
+    modalPinSupremo: 'login/identity'
+};
+const REGEX_SUFIJO_AUTH = /\/(login\/identity|login|register)\/?$/;
 
 // Modal de autenticación que actualmente "posee" la URL (evita que el modal que se cierra pise la URL del que se abre)
 let modalAuthActivo = null;
@@ -514,9 +551,9 @@ function actualizarUrlModalAuth(idModal) {
     } catch (e) { }
 }
 
-// Restaura la URL base al cerrar un modal, solo si sigue siendo el modal activo
+// Restaura la URL base al cerrar un modal, solo si sigue siendo el modal activo y no está en transición a otro modal
 function restaurarUrlModalAuth(idModal) {
-    if (modalAuthActivo !== idModal) return;
+    if (_cambiandoModalesAuth || modalAuthActivo !== idModal) return;
     modalAuthActivo = null;
     if (!esUrlDeModalAuth()) return;
     try {
@@ -621,30 +658,111 @@ window.addEventListener('scroll', () => {
 
 // Manejo del 2FA (PIN de 8 dígitos) para la cuenta del Gerente Supremo
 let _credencialesPendientesSupremo = null;
+let _bloqueo2FAActivo = false;
+let _timerBloqueo2FA = null;
+
+function formatearTiempoBloqueo2FA(segundosTotales) {
+    const seg = Math.max(1, Math.floor(segundosTotales));
+    const horas = Math.floor(seg / 3600);
+    const minutos = Math.floor((seg % 3600) / 60);
+    const segundos = seg % 60;
+    const pad = n => String(n).padStart(2, '0');
+    if (horas > 0) return `${horas} h ${pad(minutos)} min ${pad(segundos)} s`;
+    if (minutos > 0) return `${minutos} min ${pad(segundos)} s`;
+    return `${segundos} s`;
+}
+
+function detenerBloqueoTemporizadorPinSupremo() {
+    if (_timerBloqueo2FA) {
+        clearInterval(_timerBloqueo2FA);
+        _timerBloqueo2FA = null;
+    }
+    _bloqueo2FAActivo = false;
+    const inputPin = document.getElementById('pinSupremo');
+    const btn = document.getElementById('btnConfirmarPinSupremo');
+    if (inputPin) inputPin.disabled = false;
+    if (btn) {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="bi bi-check-lg me-2"></i>Verificar e ingresar';
+    }
+}
+
+function renderizarMensajeBloqueoPinSupremo(segundosRestantes, intentosMaximos = 5) {
+    const err = document.getElementById('pinSupremoError');
+    if (!err) return;
+    err.className = 'alert alert-danger text-center py-2 mb-3';
+    err.innerHTML = `<i class="bi bi-shield-lock-fill me-2"></i><span>Límite de ${intentosMaximos} intentos fallidos alcanzado. Inicio de sesión bloqueado temporalmente por 2 horas (disponible en <strong>${formatearTiempoBloqueo2FA(segundosRestantes)}</strong>).</span>`;
+    err.classList.remove('d-none');
+}
+
+function activarBloqueoTemporalPinSupremo(segundosRestantes, intentosMaximos = 5) {
+    detenerBloqueoTemporizadorPinSupremo();
+    _bloqueo2FAActivo = true;
+    const inputPin = document.getElementById('pinSupremo');
+    const btn = document.getElementById('btnConfirmarPinSupremo');
+    if (inputPin) inputPin.disabled = true;
+    if (btn) {
+        btn.disabled = true;
+        btn.innerHTML = '<i class="bi bi-lock-fill me-2"></i>Inicio de sesión bloqueado';
+    }
+
+    let restantes = Math.max(1, Number(segundosRestantes) || 7200);
+    renderizarMensajeBloqueoPinSupremo(restantes, intentosMaximos);
+
+    _timerBloqueo2FA = setInterval(() => {
+        restantes -= 1;
+        if (restantes <= 0) {
+            detenerBloqueoTemporizadorPinSupremo();
+            const err = document.getElementById('pinSupremoError');
+            err?.classList.add('d-none');
+            const fb = document.getElementById('pinSupremoFeedback');
+            if (fb) {
+                fb.textContent = '';
+                fb.style.display = '';
+            }
+            if (inputPin) {
+                inputPin.classList.remove('is-invalid', 'is-valid');
+                inputPin.focus();
+            }
+            return;
+        }
+        renderizarMensajeBloqueoPinSupremo(restantes, intentosMaximos);
+    }, 1000);
+}
 
 // Prepara y abre el modal de verificación en 2 pasos cuando se detectan las credenciales del Gerente Supremo
-function abrirModalPinSupremo(email, password) {
+function abrirModalPinSupremo(email, password, info2FA = null) {
+    detenerBloqueoTemporizadorPinSupremo();
     _credencialesPendientesSupremo = { email, password };
     const inputPin = document.getElementById('pinSupremo');
     const err = document.getElementById('pinSupremoError');
     const fb = document.getElementById('pinSupremoFeedback');
     if (inputPin) {
         inputPin.value = '';
-        inputPin.classList.remove('is-invalid');
+        inputPin.type = 'password';
+        inputPin.classList.remove('is-invalid', 'is-valid');
+        const icon = inputPin.parentElement?.querySelector('.btn-toggle-password i');
+        if (icon) icon.className = 'bi bi-eye-slash';
     }
-    if (err) err.classList.add('d-none');
+    if (err) {
+        const fallosPrevios = Number(info2FA?.intentosFallidos || 0);
+        const maxIntentos = Number(info2FA?.intentosMaximos || 5);
+        if (fallosPrevios > 0) {
+            const restantes = Math.max(0, maxIntentos - fallosPrevios);
+            const textoRestantes = restantes === 1 ? 'Te queda 1 intento' : `Te quedan ${restantes} intentos`;
+            err.className = 'alert alert-danger text-center py-2 mb-3';
+            err.innerHTML = `<i class="bi bi-exclamation-triangle-fill me-2"></i><span id="pinSupremoErrorMsg">Intentos fallidos acumulados (${fallosPrevios}/${maxIntentos}). ${textoRestantes} antes del bloqueo temporal de 2 horas.</span>`;
+        } else {
+            err.className = 'alert alert-danger text-center py-2 mb-3 d-none';
+            err.innerHTML = '<i class="bi bi-x-circle me-2"></i><span id="pinSupremoErrorMsg">PIN incorrecto.</span>';
+        }
+    }
     if (fb) {
         fb.textContent = '';
         fb.style.display = '';
     }
 
-    const modalLogin = document.getElementById('modalLogin');
-    modalLogin?.addEventListener('hidden.bs.modal', function handler() {
-        abrirModal('modalPinSupremo');
-        modalLogin.removeEventListener('hidden.bs.modal', handler);
-        setTimeout(() => document.getElementById('pinSupremo')?.focus(), 250);
-    }, { once: true });
-    bootstrap.Modal.getInstance(modalLogin)?.hide();
+    cambiarEntreModalesAuth('modalLogin', 'modalPinSupremo');
 }
 
 // Envía el PIN de verificación adicional del Gerente Supremo para completar el login
@@ -652,12 +770,10 @@ async function confirmarPinSupremo() {
     const inputPin = document.getElementById('pinSupremo');
     const btn = document.getElementById('btnConfirmarPinSupremo');
     const err = document.getElementById('pinSupremoError');
-    const msgErr = document.getElementById('pinSupremoErrorMsg');
 
-    if (btn?.disabled) return;
+    if (_bloqueo2FAActivo || btn?.disabled) return;
     btn?.blur();
     err?.classList.add('d-none');
-    inputPin?.classList.remove('is-invalid', 'is-valid');
     const feedback = document.getElementById('pinSupremoFeedback');
     if (feedback) {
         feedback.textContent = '';
@@ -666,6 +782,10 @@ async function confirmarPinSupremo() {
     const pin = (inputPin?.value || '').trim();
     if (!pin || !/^\d{8}$/.test(pin)) {
         if (inputPin) marcarInvalido(inputPin, 'El PIN debe contener exactamente 8 dígitos numéricos');
+        return;
+    }
+    if (!_credencialesPendientesSupremo) {
+        cambiarEntreModalesAuth('modalPinSupremo', 'modalLogin');
         return;
     }
 
@@ -687,18 +807,29 @@ async function confirmarPinSupremo() {
 
         if (!resp.ok) {
             const dataErr = await resp.json().catch(() => ({}));
-            const mensaje = dataErr.error || 'PIN de verificación incorrecto. Intenta de nuevo.';
-            if (inputPin) marcarInvalido(inputPin, mensaje);
-            if (msgErr) msgErr.textContent = mensaje;
-            err?.classList.remove('d-none');
+            const msgCampo = dataErr.error || 'PIN de verificación incorrecto. Acceso denegado.';
+            if (inputPin) marcarInvalido(inputPin, msgCampo);
+
+            if (dataErr.bloqueadoTemporalmente === true) {
+                activarBloqueoTemporalPinSupremo(dataErr.segundosRestantes, dataErr.intentosMaximos || 5);
+                return;
+            }
+
+            if (err) {
+                const msgAlerta = dataErr.message || msgCampo;
+                err.className = 'alert alert-danger text-center py-2 mb-3';
+                err.innerHTML = `<i class="bi bi-exclamation-triangle-fill me-2"></i><span id="pinSupremoErrorMsg">${escapeHtml(msgAlerta)}</span>`;
+                err.classList.remove('d-none');
+            }
             return;
         }
 
         const usuario = await resp.json();
+        if (inputPin) marcarValido(inputPin);
         guardarSesion(usuario);
         if (err) {
             err.innerHTML = '<i class="bi bi-check-circle me-2"></i>¡Verificación exitosa!';
-            err.className = 'alert alert-success text-center py-2';
+            err.className = 'alert alert-success text-center py-2 mb-3';
             err.classList.remove('d-none');
         }
 
@@ -709,10 +840,13 @@ async function confirmarPinSupremo() {
         }, 800);
     } catch (e) {
         console.error('Error al verificar PIN supremo:', e);
-        if (msgErr) msgErr.textContent = 'Error de conexión al verificar PIN.';
-        err?.classList.remove('d-none');
+        if (err) {
+            err.className = 'alert alert-danger text-center py-2 mb-3';
+            err.innerHTML = '<i class="bi bi-wifi-off me-2"></i><span id="pinSupremoErrorMsg">Error de conexión al verificar PIN.</span>';
+            err.classList.remove('d-none');
+        }
     } finally {
-        if (btn) {
+        if (btn && !_bloqueo2FAActivo) {
             btn.disabled = false;
             btn.innerHTML = '<i class="bi bi-check-lg me-2"></i>Verificar e ingresar';
             btn.blur();
@@ -801,14 +935,29 @@ document.addEventListener('DOMContentLoaded', () => {
     });
     const modalLogin = document.getElementById('modalLogin');
     const modalRegister = document.getElementById('modalRegister');
+    const modalPinSupremo = document.getElementById('modalPinSupremo');
     modalLogin?.addEventListener('show.bs.modal', () => actualizarUrlModalAuth('modalLogin'));
     modalLogin?.addEventListener('hidden.bs.modal', () => restaurarUrlModalAuth('modalLogin'));
     modalRegister?.addEventListener('show.bs.modal', () => actualizarUrlModalAuth('modalRegister'));
     modalRegister?.addEventListener('hidden.bs.modal', () => restaurarUrlModalAuth('modalRegister'));
+    modalPinSupremo?.addEventListener('show.bs.modal', () => actualizarUrlModalAuth('modalPinSupremo'));
+    modalPinSupremo?.addEventListener('shown.bs.modal', () => document.getElementById('pinSupremo')?.focus());
+    modalPinSupremo?.addEventListener('hidden.bs.modal', () => {
+        detenerBloqueoTemporizadorPinSupremo();
+        _credencialesPendientesSupremo = null;
+        restaurarUrlModalAuth('modalPinSupremo');
+    });
     // Sincroniza el modal visible con la URL (carga directa y botones atrás/adelante del navegador)
     const sincronizarModalesConUrl = () => {
-        const ruta = window.location.pathname.replace(/\/+$/, '');
-        [[modalLogin, '/login'], [modalRegister, '/register']].forEach(([modal, sufijo]) => {
+        let ruta = window.location.pathname.replace(/\/+$/, '');
+        if (ruta.endsWith('/login/identity') && !_credencialesPendientesSupremo) {
+            const rutaLogin = `${obtenerRutaBaseAuth()}/login`;
+            try {
+                window.history.replaceState({ ...(window.history.state || {}), modalAuth: 'modalLogin' }, '', `${rutaLogin}${window.location.search}${window.location.hash}`);
+            } catch (e) { }
+            ruta = rutaLogin;
+        }
+        [[modalLogin, '/login'], [modalRegister, '/register'], [modalPinSupremo, '/login/identity']].forEach(([modal, sufijo]) => {
             if (!modal) return;
             const instancia = bootstrap.Modal.getOrCreateInstance(modal);
             const debeEstarAbierto = ruta.endsWith(sufijo);
@@ -873,11 +1022,13 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         });
     });
-    document.getElementById('aceptaTerminos')?.addEventListener('change', e => {
-        if (e.target.checked) {
-            marcarValido(e.target);
-        }
-        e.target.blur();
+    ['aceptaTerminos', 'aceptaPrivacidad'].forEach(id => {
+        document.getElementById(id)?.addEventListener('change', e => {
+            if (e.target.checked) {
+                marcarValido(e.target);
+            }
+            e.target.blur();
+        });
     });
     document.getElementById('btnLogin')?.addEventListener('click', manejarLogin);
     document.getElementById('btnRegister')?.addEventListener('click', manejarRegister);
@@ -891,8 +1042,8 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('pinSupremo')?.addEventListener('input', e => {
         const input = e.target;
         input.value = input.value.replace(/\D/g, '').slice(0, 8);
-        if (input.classList.contains('is-invalid')) {
-            input.classList.remove('is-invalid');
+        if (input.classList.contains('is-invalid') || input.classList.contains('is-valid')) {
+            input.classList.remove('is-invalid', 'is-valid');
             const feedback = document.getElementById('pinSupremoFeedback');
             if (feedback) {
                 feedback.textContent = '';
@@ -955,6 +1106,22 @@ async function manejarLogin() {
         if (!resp.ok) {
             const errData = await resp.json().catch(() => ({}));
 
+            // Si la cuenta se encuentra bloqueada temporalmente por intentos fallidos de PIN 2FA
+            if (errData.bloqueadoTemporalmente === true) {
+                emailInput.classList.remove('is-invalid');
+                passwordInput.classList.remove('is-invalid');
+                const fbEmail = emailInput.parentElement?.querySelector('.invalid-feedback') || emailInput.closest('.mb-3')?.querySelector('.invalid-feedback');
+                if (fbEmail) fbEmail.textContent = '';
+                const fbPass = passwordInput.parentElement?.querySelector('.invalid-feedback') || passwordInput.closest('.mb-3')?.querySelector('.invalid-feedback');
+                if (fbPass) fbPass.textContent = '';
+                if (divError) {
+                    divError.className = 'alert alert-danger text-center py-2 mb-3';
+                    divError.innerHTML = `<i class="bi bi-shield-lock-fill me-2"></i>${escapeHtml(errData.message || 'Inicio de sesión bloqueado temporalmente por 2 horas.')}`;
+                    divError.classList.remove('d-none');
+                }
+                return;
+            }
+
             // Si la cuenta se encuentra inhabilitada y las credenciales fueron correctas
             if (errData.inhabilitado === true) {
                 emailInput.classList.remove('is-invalid');
@@ -982,7 +1149,7 @@ async function manejarLogin() {
         const usuario = await resp.json();
         // Si la cuenta requiere verificación de dos pasos (Gerente Supremo)
         if (usuario && usuario.requiere2FA === true) {
-            abrirModalPinSupremo(emailInput.value.trim(), passwordInput.value);
+            abrirModalPinSupremo(emailInput.value.trim(), passwordInput.value, usuario);
             return;
         }
         guardarSesion(usuario);
@@ -1357,7 +1524,8 @@ async function manejarRegister() {
         tel: document.getElementById('regTel'),
         password: document.getElementById('regPassword'),
         confirm: document.getElementById('regConfirm'),
-        checkbox: document.getElementById('aceptaTerminos')
+        checkbox: document.getElementById('aceptaTerminos'),
+        privacidad: document.getElementById('aceptaPrivacidad')
     };
     const divExito = document.getElementById('registerExito');
     const divError = document.getElementById('registerError');
@@ -1371,7 +1539,8 @@ async function manejarRegister() {
         validarTel(campos.tel) &
         validarPassword(campos.password) &
         validarConfirm(campos.password, campos.confirm) &
-        validarCheckbox(campos.checkbox);
+        validarCheckbox(campos.checkbox, 'Debes aceptar nuestros términos y condiciones') &
+        validarCheckbox(campos.privacidad, 'Debes aceptar nuestra política de privacidad');
     if (!valido) return;
 
     // Enviar registro como cuenta cliente estándar exclusivamente
@@ -1573,10 +1742,10 @@ function validarConfirm(passCampo, confirmCampo) {
     return true;
 }
 
-// Validación para la casilla de aceptación de términos y condiciones
-function validarCheckbox(checkbox) {
-    if (!checkbox.checked) {
-        marcarInvalido(checkbox, 'Debes aceptar nuestros términos y condiciones');
+// Validación para casillas de aceptación obligatorias (términos y política de privacidad)
+function validarCheckbox(checkbox, mensaje = 'Debes aceptar nuestros términos y condiciones') {
+    if (!checkbox || !checkbox.checked) {
+        if (checkbox) marcarInvalido(checkbox, mensaje);
         return false;
     }
     marcarValido(checkbox);
@@ -1650,6 +1819,19 @@ function mostrarErroresCamposPerfil(errores) {
     }
 }
 
+// Restablece las casillas de aceptación y mensajes de error dentro de un modal
+function limpiarCheckboxesModal(modalId) {
+    document.querySelectorAll(`#${modalId} .form-check-input`).forEach(checkbox => {
+        checkbox.checked = false;
+        checkbox.classList.remove('is-invalid', 'is-valid');
+        const fb = checkbox.parentNode.querySelector('.invalid-feedback') || checkbox.closest('.col-12')?.querySelector('.invalid-feedback');
+        if (fb) {
+            fb.textContent = '';
+            fb.style.display = '';
+        }
+    });
+}
+
 // Limpia los campos y estados de un modal específico (inputs, feedback, checkboxes, ojitos)
 function limpiarModal(modalId) {
     document.querySelectorAll(`#${modalId} .form-control`).forEach(campo => {
@@ -1665,13 +1847,7 @@ function limpiarModal(modalId) {
     document.querySelectorAll(`#${modalId} .btn-toggle-password i`).forEach(icon => {
         icon.className = 'bi bi-eye-slash';
     });
-    const checkbox = document.getElementById('aceptaTerminos');
-    if (checkbox) {
-        checkbox.checked = false;
-        checkbox.classList.remove('is-invalid', 'is-valid');
-        const fb = checkbox.parentNode.querySelector('.invalid-feedback') || checkbox.closest('.col-12')?.querySelector('.invalid-feedback');
-        if (fb) fb.textContent = '';
-    }
+    limpiarCheckboxesModal(modalId);
     document.getElementById('registerExito')?.classList.add('d-none');
     document.getElementById('registerError')?.classList.add('d-none');
     document.getElementById('loginExito')?.classList.add('d-none');
@@ -1696,11 +1872,7 @@ function limpiarCamposRegister() {
     document.querySelectorAll('#modalRegister .btn-toggle-password i').forEach(icon => {
         icon.className = 'bi bi-eye-slash';
     });
-    const checkbox = document.getElementById('aceptaTerminos');
-    if (checkbox) {
-        checkbox.checked = false;
-        checkbox.classList.remove('is-valid', 'is-invalid');
-    }
+    limpiarCheckboxesModal('modalRegister');
 }
 
 // ========================================================

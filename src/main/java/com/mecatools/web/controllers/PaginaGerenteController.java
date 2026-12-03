@@ -52,6 +52,18 @@ public class PaginaGerenteController {
         return "navbar/contacto";
     }
 
+    @GetMapping("/terminos-y-condiciones/gerente/{id}")
+    public String terminosYCondiciones(@PathVariable Long id, Authentication auth) {
+        sesionValidator.validarAcceso(auth, ROL, id);
+        return "navbar/terminos";
+    }
+
+    @GetMapping("/politica-de-privacidad/gerente/{id}")
+    public String politicaDePrivacidad(@PathVariable Long id, Authentication auth) {
+        sesionValidator.validarAcceso(auth, ROL, id);
+        return "navbar/privacidad";
+    }
+
     // ---- Sidebar: panel del gerente ----
 
     // Ruta raíz del panel: redirige a la última sección guardada si existe en cookie, o al resumen por defecto

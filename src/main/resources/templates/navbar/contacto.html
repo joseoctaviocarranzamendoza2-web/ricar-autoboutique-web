@@ -11,7 +11,7 @@
     <!-- Bootstrap Icons 1.11.3 CDN: Iconos usados en tarjetas y botones de contacto -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
     <!-- global.css: Estilos compartidos entre páginas públicas -->
-    <link th:href="@{/css/global.css(v='5.7')}" rel="stylesheet">
+    <link th:href="@{/css/global.css(v='6.2')}" rel="stylesheet">
     <!-- contacto.css: Estilos específicos del formulario y secciones de canales -->
     <link th:href="@{/css/navbar/contacto.css(v='1.2')}" rel="stylesheet">
     <!-- Favicon del sitio -->
@@ -68,7 +68,13 @@
                     <!-- Columna de Bootstrap que muestra la imagen solo en pantallas grandes y la centra horizontalmente -->
                     <div class="col-lg-6 d-none d-lg-flex justify-content-center">
                         <div class="img-carrusel-box">
-                            <img src="/img/carrusel/ricarr7.webp" alt="Contacto RICAR AUTOBOUTIQUE" class="img-carrusel">
+                            <img src="/img/carrusel/Ricarr4.webp" alt="Fachada principal y atención al cliente RICAR AUTOBOUTIQUE" class="img-carrusel">
+                            <div class="badge-flotante badge-top">
+                                <i class="bi bi-headset texto-celeste me-1"></i><span>Asesoría directa</span>
+                            </div>
+                            <div class="badge-flotante badge-bottom">
+                                <i class="bi bi-chat-left-text-fill texto-celeste me-1"></i><span>Respuesta rápida</span>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -89,28 +95,28 @@
                 <div class="col-6 col-md-3">
                     <!-- Utilidad de Bootstrap que alinea icono y texto en una fila centrada con espacio entre ambos -->
                     <div class="d-flex align-items-center justify-content-center gap-2">
-                        <i class="bi bi-truck text-primary fs-5"></i>
+                        <i class="bi bi-truck texto-celeste fs-5"></i>
                         <span class="small fw-semibold">Entregas en Trujillo</span>
                     </div>
                 </div>
                 <div class="col-6 col-md-3">
                     <!-- Utilidad de Bootstrap que alinea icono y texto en una fila centrada con espacio entre ambos -->
                     <div class="d-flex align-items-center justify-content-center gap-2">
-                        <i class="bi bi-headset text-primary fs-5"></i>
+                        <i class="bi bi-headset texto-celeste fs-5"></i>
                         <span class="small fw-semibold">Soporte 24/7</span>
                     </div>
                 </div>
                 <div class="col-6 col-md-3">
                     <!-- Utilidad de Bootstrap que alinea icono y texto en una fila centrada con espacio entre ambos -->
                     <div class="d-flex align-items-center justify-content-center gap-2">
-                        <i class="bi bi-patch-check text-primary fs-5"></i>
+                        <i class="bi bi-patch-check texto-celeste fs-5"></i>
                         <span class="small fw-semibold">Garantía 1 año</span>
                     </div>
                 </div>
                 <div class="col-6 col-md-3">
                     <!-- Utilidad de Bootstrap que alinea icono y texto en una fila centrada con espacio entre ambos -->
                     <div class="d-flex align-items-center justify-content-center gap-2">
-                        <i class="bi bi-credit-card text-primary fs-5"></i>
+                        <i class="bi bi-credit-card texto-celeste fs-5"></i>
                         <span class="small fw-semibold">Pago seguro</span>
                     </div>
                 </div>
@@ -311,7 +317,7 @@
     <!-- Bootstrap 5.3.3 JS Bundle CDN: Habilita modales, dropdowns y tooltips usados en la navegación pública -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <!-- global.js: Scripts compartidos de interacción general, validación de formularios y comportamientos de navbar -->
-    <script th:src="@{/js/global.js(v='4.1')}"></script>
+    <script th:src="@{/js/global.js(v='5.0')}"></script>
     <!-- contacto.js: Lógica de comportamiento específica de la página de contacto -->
     <script th:src="@{/js/navbar/contacto.js}"></script>
 </body>

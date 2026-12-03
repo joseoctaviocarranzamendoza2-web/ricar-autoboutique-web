@@ -11,7 +11,7 @@
     <!-- Bootstrap Icons 1.11.3 CDN: Iconos SVG usados en tarjetas y secciones del equipo -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
     <!-- global.css: Estilos compartidos entre páginas públicas -->
-    <link th:href="@{/css/global.css(v='5.7')}" rel="stylesheet">
+    <link th:href="@{/css/global.css(v='6.2')}" rel="stylesheet">
     <!-- nosotros.css: Estilos específicos de la página 'nosotros' (misión, visión, equipo) -->
     <link th:href="@{/css/navbar/nosotros.css(v='1.1')}" rel="stylesheet">
     <!-- Favicon del sitio -->
@@ -57,12 +57,6 @@
                     <div class="col-lg-6 d-none d-lg-flex justify-content-center">
                         <div class="img-carrusel-box">
                             <img src="/img/carrusel/ricarr7.webp" alt="Equipo RICAR AUTOBOUTIQUE" class="img-carrusel">
-                            <div class="badge-flotante badge-top">
-                                <i class="bi bi-shield-check text-primary me-1"></i><span>Garantía incluida</span>
-                            </div>
-                            <div class="badge-flotante badge-bottom">
-                                <i class="bi bi-clock text-primary me-1"></i><span>Atención rápida</span>
-                            </div>
                         </div>
                     </div>
                 </div>
@@ -82,22 +76,22 @@
             <div class="row g-3 text-center">
                 <div class="col-6 col-md-3">
                     <div class="d-flex align-items-center justify-content-center gap-2">
-                        <i class="bi bi-truck text-primary fs-5"></i><span class="small fw-semibold">Entregas en Trujillo</span>
+                        <i class="bi bi-truck texto-celeste fs-5"></i><span class="small fw-semibold">Entregas en Trujillo</span>
                     </div>
                 </div>
                 <div class="col-6 col-md-3">
                     <div class="d-flex align-items-center justify-content-center gap-2">
-                        <i class="bi bi-headset text-primary fs-5"></i><span class="small fw-semibold">Soporte 24/7</span>
+                        <i class="bi bi-headset texto-celeste fs-5"></i><span class="small fw-semibold">Soporte 24/7</span>
                     </div>
                 </div>
                 <div class="col-6 col-md-3">
                     <div class="d-flex align-items-center justify-content-center gap-2">
-                        <i class="bi bi-patch-check text-primary fs-5"></i><span class="small fw-semibold">Garantía 1 año</span>
+                        <i class="bi bi-patch-check texto-celeste fs-5"></i><span class="small fw-semibold">Garantía 1 año</span>
                     </div>
                 </div>
                 <div class="col-6 col-md-3">
                     <div class="d-flex align-items-center justify-content-center gap-2">
-                        <i class="bi bi-credit-card text-primary fs-5"></i><span class="small fw-semibold">Pago seguro</span>
+                        <i class="bi bi-credit-card texto-celeste fs-5"></i><span class="small fw-semibold">Pago seguro</span>
                     </div>
                 </div>
             </div>
@@ -133,7 +127,7 @@
                     <!-- Imagen institucional: Apoya visualmente la sección de historia y confianza corporativa -->
                     <div class="col-lg-6">
                         <div class="nos-img-wrap">
-                            <img src="https://github.com/DAlvarezF7/multimedia/blob/main/Ricarr1.webp?raw=true" alt="Taller RICAR AUTOBOUTIQUE" class="nos-img-principal">
+                            <img src="/img/carrusel/Ricarr1.webp" alt="Taller RICAR AUTOBOUTIQUE" class="nos-img-principal">
                             <div class="nos-img-badge">
                                 <i class="bi bi-patch-check-fill text-primary me-2"></i><span>Taller certificado en Trujillo</span>
                             </div>
@@ -324,6 +318,6 @@
     <!-- Bootstrap 5.3.3 JS Bundle CDN: Habilita modales, dropdowns y tooltips usados en la navegación pública -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <!-- global.js: Scripts compartidos de interacción general, validación de formularios y comportamientos de navbar -->
-    <script th:src="@{/js/global.js(v='4.1')}"></script>
+    <script th:src="@{/js/global.js(v='5.0')}"></script>
 </body>
 </html>

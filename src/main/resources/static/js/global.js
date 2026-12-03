@@ -660,6 +660,7 @@ window.addEventListener('scroll', () => {
 let _credencialesPendientesSupremo = null;
 let _bloqueo2FAActivo = false;
 let _timerBloqueo2FA = null;
+let _timerBloqueoLogin = null;
 
 function formatearTiempoBloqueo2FA(segundosTotales) {
     const seg = Math.max(1, Math.floor(segundosTotales));
@@ -670,6 +671,44 @@ function formatearTiempoBloqueo2FA(segundosTotales) {
     if (horas > 0) return `${horas} h ${pad(minutos)} min ${pad(segundos)} s`;
     if (minutos > 0) return `${minutos} min ${pad(segundos)} s`;
     return `${segundos} s`;
+}
+
+function construirHtmlIntentoFallidoPin(intentosFallidos, intentosMaximos = 5) {
+    const fallos = Math.max(1, Number(intentosFallidos) || 1);
+    const max = Math.max(1, Number(intentosMaximos) || 5);
+    const restantes = Math.max(0, max - fallos);
+    const textoRestantes = restantes === 1 ? 'Te queda 1 intento' : `Te quedan ${restantes} intentos`;
+    return `<i class="bi bi-exclamation-triangle-fill me-2"></i><span id="pinSupremoErrorMsg">Intento fallido (${fallos}/${max}).<br>${textoRestantes} antes del bloqueo temporal de 2 horas.</span>`;
+}
+
+function detenerTemporizadorBloqueoLogin() {
+    if (_timerBloqueoLogin) {
+        clearInterval(_timerBloqueoLogin);
+        _timerBloqueoLogin = null;
+    }
+}
+
+function renderizarMensajeBloqueoLogin(segundosRestantes, intentosMaximos = 5) {
+    const divError = document.getElementById('loginError');
+    if (!divError) return;
+    divError.className = 'alert alert-danger small text-center py-2 mb-3';
+    divError.innerHTML = `<i class="bi bi-shield-lock-fill me-2"></i>Has superado el límite de ${intentosMaximos} intentos fallidos de PIN.<br>Tu inicio de sesión está bloqueado temporalmente por 2 horas<br>(disponible en <strong>${formatearTiempoBloqueo2FA(segundosRestantes)}</strong>).`;
+    divError.classList.remove('d-none');
+}
+
+function activarBloqueoTemporalLogin(segundosRestantes, intentosMaximos = 5) {
+    detenerTemporizadorBloqueoLogin();
+    let restantes = Math.max(1, Number(segundosRestantes) || 7200);
+    renderizarMensajeBloqueoLogin(restantes, intentosMaximos);
+    _timerBloqueoLogin = setInterval(() => {
+        restantes -= 1;
+        if (restantes <= 0) {
+            detenerTemporizadorBloqueoLogin();
+            document.getElementById('loginError')?.classList.add('d-none');
+            return;
+        }
+        renderizarMensajeBloqueoLogin(restantes, intentosMaximos);
+    }, 1000);
 }
 
 function detenerBloqueoTemporizadorPinSupremo() {
@@ -690,8 +729,8 @@ function detenerBloqueoTemporizadorPinSupremo() {
 function renderizarMensajeBloqueoPinSupremo(segundosRestantes, intentosMaximos = 5) {
     const err = document.getElementById('pinSupremoError');
     if (!err) return;
-    err.className = 'alert alert-danger text-center py-2 mb-3';
-    err.innerHTML = `<i class="bi bi-shield-lock-fill me-2"></i><span>Límite de ${intentosMaximos} intentos fallidos alcanzado. Inicio de sesión bloqueado temporalmente por 2 horas (disponible en <strong>${formatearTiempoBloqueo2FA(segundosRestantes)}</strong>).</span>`;
+    err.className = 'alert alert-danger small text-center py-2 mb-3';
+    err.innerHTML = `<i class="bi bi-shield-lock-fill me-2"></i><span>Límite de ${intentosMaximos} intentos fallidos alcanzado.<br>Inicio de sesión bloqueado temporalmente por 2 horas<br>(disponible en <strong>${formatearTiempoBloqueo2FA(segundosRestantes)}</strong>).</span>`;
     err.classList.remove('d-none');
 }
 
@@ -748,10 +787,8 @@ function abrirModalPinSupremo(email, password, info2FA = null) {
         const fallosPrevios = Number(info2FA?.intentosFallidos || 0);
         const maxIntentos = Number(info2FA?.intentosMaximos || 5);
         if (fallosPrevios > 0) {
-            const restantes = Math.max(0, maxIntentos - fallosPrevios);
-            const textoRestantes = restantes === 1 ? 'Te queda 1 intento' : `Te quedan ${restantes} intentos`;
-            err.className = 'alert alert-danger text-center py-2 mb-3';
-            err.innerHTML = `<i class="bi bi-exclamation-triangle-fill me-2"></i><span id="pinSupremoErrorMsg">Intentos fallidos acumulados (${fallosPrevios}/${maxIntentos}). ${textoRestantes} antes del bloqueo temporal de 2 horas.</span>`;
+            err.className = 'alert alert-danger small text-center py-2 mb-3';
+            err.innerHTML = construirHtmlIntentoFallidoPin(fallosPrevios, maxIntentos);
         } else {
             err.className = 'alert alert-danger text-center py-2 mb-3 d-none';
             err.innerHTML = '<i class="bi bi-x-circle me-2"></i><span id="pinSupremoErrorMsg">PIN incorrecto.</span>';
@@ -816,9 +853,14 @@ async function confirmarPinSupremo() {
             }
 
             if (err) {
-                const msgAlerta = dataErr.message || msgCampo;
-                err.className = 'alert alert-danger text-center py-2 mb-3';
-                err.innerHTML = `<i class="bi bi-exclamation-triangle-fill me-2"></i><span id="pinSupremoErrorMsg">${escapeHtml(msgAlerta)}</span>`;
+                if (dataErr.intentosFallidos != null) {
+                    err.className = 'alert alert-danger small text-center py-2 mb-3';
+                    err.innerHTML = construirHtmlIntentoFallidoPin(dataErr.intentosFallidos, dataErr.intentosMaximos || 5);
+                } else {
+                    const msgAlerta = escapeHtml(dataErr.message || msgCampo).replace(/\n/g, '<br>');
+                    err.className = 'alert alert-danger small text-center py-2 mb-3';
+                    err.innerHTML = `<i class="bi bi-exclamation-triangle-fill me-2"></i><span id="pinSupremoErrorMsg">${msgAlerta}</span>`;
+                }
                 err.classList.remove('d-none');
             }
             return;
@@ -937,7 +979,10 @@ document.addEventListener('DOMContentLoaded', () => {
     const modalRegister = document.getElementById('modalRegister');
     const modalPinSupremo = document.getElementById('modalPinSupremo');
     modalLogin?.addEventListener('show.bs.modal', () => actualizarUrlModalAuth('modalLogin'));
-    modalLogin?.addEventListener('hidden.bs.modal', () => restaurarUrlModalAuth('modalLogin'));
+    modalLogin?.addEventListener('hidden.bs.modal', () => {
+        detenerTemporizadorBloqueoLogin();
+        restaurarUrlModalAuth('modalLogin');
+    });
     modalRegister?.addEventListener('show.bs.modal', () => actualizarUrlModalAuth('modalRegister'));
     modalRegister?.addEventListener('hidden.bs.modal', () => restaurarUrlModalAuth('modalRegister'));
     modalPinSupremo?.addEventListener('show.bs.modal', () => actualizarUrlModalAuth('modalPinSupremo'));
@@ -1086,6 +1131,7 @@ async function manejarLogin() {
     const divError = document.getElementById('loginError');
     const btnLogin = document.getElementById('btnLogin');
     btnLogin?.blur();
+    detenerTemporizadorBloqueoLogin();
     divExito?.classList.add('d-none');
     divError?.classList.add('d-none');
     const emailValido = validarEmail(emailInput);
@@ -1114,9 +1160,11 @@ async function manejarLogin() {
                 if (fbEmail) fbEmail.textContent = '';
                 const fbPass = passwordInput.parentElement?.querySelector('.invalid-feedback') || passwordInput.closest('.mb-3')?.querySelector('.invalid-feedback');
                 if (fbPass) fbPass.textContent = '';
-                if (divError) {
-                    divError.className = 'alert alert-danger text-center py-2 mb-3';
-                    divError.innerHTML = `<i class="bi bi-shield-lock-fill me-2"></i>${escapeHtml(errData.message || 'Inicio de sesión bloqueado temporalmente por 2 horas.')}`;
+                if (errData.segundosRestantes != null) {
+                    activarBloqueoTemporalLogin(errData.segundosRestantes, errData.intentosMaximos || 5);
+                } else if (divError) {
+                    divError.className = 'alert alert-danger small text-center py-2 mb-3';
+                    divError.innerHTML = `<i class="bi bi-shield-lock-fill me-2"></i>${escapeHtml(errData.message || 'Inicio de sesión bloqueado temporalmente por 2 horas.').replace(/\n/g, '<br>')}`;
                     divError.classList.remove('d-none');
                 }
                 return;

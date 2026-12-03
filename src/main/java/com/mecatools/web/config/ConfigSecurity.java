@@ -443,7 +443,7 @@ public class ConfigSecurity {
     private String construirMensajeIntentoFallido2FA(Seguridad2FAService.Estado2FA estado) {
         int restantes = estado.intentosRestantes();
         String textoRestantes = restantes == 1 ? "Te queda 1 intento" : "Te quedan " + restantes + " intentos";
-        return String.format("Intento fallido (%d/%d). %s antes del bloqueo temporal de 2 horas.",
+        return String.format("Intento fallido (%d/%d).\n%s antes del bloqueo temporal de 2 horas.",
                 estado.intentosFallidos(), estado.intentosMaximos(), textoRestantes);
     }
 
@@ -451,9 +451,9 @@ public class ConfigSecurity {
             boolean recienBloqueado) throws java.io.IOException {
         String tiempoRestante = Seguridad2FAService.formatearTiempoRestante(estado.segundosRestantes());
         String mensaje = recienBloqueado
-                ? String.format("Límite de %d intentos fallidos alcanzado. Inicio de sesión bloqueado temporalmente por 2 horas (disponible en %s).",
+                ? String.format("Límite de %d intentos fallidos alcanzado.\nInicio de sesión bloqueado temporalmente por 2 horas\n(disponible en %s).",
                         estado.intentosMaximos(), tiempoRestante)
-                : String.format("Has superado el límite de %d intentos fallidos de PIN. Tu inicio de sesión está bloqueado temporalmente por 2 horas (disponible en %s).",
+                : String.format("Has superado el límite de %d intentos fallidos de PIN.\nTu inicio de sesión está bloqueado temporalmente por 2 horas\n(disponible en %s).",
                         estado.intentosMaximos(), tiempoRestante);
 
         Map<String, Object> body = new LinkedHashMap<>();

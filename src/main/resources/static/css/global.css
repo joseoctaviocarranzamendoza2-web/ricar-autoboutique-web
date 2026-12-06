@@ -1,6 +1,7 @@
 /* Variables CSS - Colores reutilizables */
 :root {
     --azul-oscuro: #0a3d6b;
+    --azul-oscuro-institucional: #061e36;
     --azul-medio: #1565c0;
     --celeste: #56aee8;
     --blanco: #ffffff;
@@ -545,10 +546,17 @@ body {
 
 /* Sección CTA encima del footer (fondo y bordes de marca) */
 .footer-cta {
-    background-color: var(--azul-medio);
+    background-color: var(--azul-oscuro);
     border-top: 3px solid var(--celeste);
-    border-bottom: 1px solid rgba(86, 174, 232, 0.15);
-    padding: 1.4rem 0;
+    border-bottom: none;
+    padding: 2rem 0 1.4rem;
+}
+
+.footer-cta .container::after {
+    content: "";
+    display: block;
+    margin-top: 0.5rem;
+    border-bottom: 1px solid rgba(86, 174, 232, 0.2);
 }
 
 /* Color blanco y peso destacado */
@@ -560,19 +568,22 @@ body {
 
 /* Tono blanco semi-transparente */
 .footer-cta-sub {
-    color: rgba(255, 255, 255, 0.70);
+    color: rgba(255, 255, 255, 0.55);
     font-size: 0.85rem;
 }
 
 /* Botón CTA blanco que en hover pasa a color de marca */
 .btn-celeste-outline {
     border: 1.5px solid var(--blanco);
-    color: var(--oscuro);
+    color: var(--azul-oscuro);
     background: var(--blanco);
     font-size: 0.85rem;
     font-weight: 600;
     padding: 0.45rem 1.1rem;
     border-radius: 8px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     transition: background .2s, color .2s, border-color .2s;
     white-space: nowrap;
 }
@@ -609,7 +620,7 @@ body {
 /* Fondo oscuro y padding vertical */
 .footer-body {
     background-color: var(--azul-oscuro);
-    padding: 3rem 0 2rem;
+    padding: 1.5rem 0 2rem;
 }
 
 /* Texto secundario con menor contraste */
@@ -682,7 +693,8 @@ body {
 }
 
 /* Texto a blanco y gap aumenta levemente */
-.footer-links a:hover {
+.footer-links a:hover,
+.footer-links a:active {
     color: var(--blanco);
     gap: 10px;
 }
@@ -697,10 +709,10 @@ body {
     gap: 0.75rem;
 }
 
-/* Icono + texto, alineado al inicio */
+/* Icono y texto alineados verticalmente al centro */
 .footer-contacto li {
     display: flex;
-    align-items: flex-start;
+    align-items: center;
     gap: 10px;
     font-size: 0.85rem;
     color: rgba(255, 255, 255, 0.6);
@@ -724,18 +736,28 @@ body {
 .footer-contacto a {
     color: rgba(255, 255, 255, 0.6);
     text-decoration: none;
-    transition: color .2s;
+    display: inline-block;
+    transition: color .2s, margin-left .2s;
 }
 
-/* Hover de enlaces de contacto: color marca */
-.footer-contacto a:hover {
-    color: var(--celeste);
+/* El texto de contacto replica el realce de los enlaces de servicios y productos */
+.footer-contacto li > span:not(.footer-contacto-icono) {
+    display: inline-block;
+    transition: color .2s, margin-left .2s;
 }
 
-/* Fondo muy oscuro y borde superior */
+.footer-contacto li > span:not(.footer-contacto-icono):hover,
+.footer-contacto li > span:not(.footer-contacto-icono):active,
+.footer-contacto a:hover,
+.footer-contacto a:active {
+    color: var(--blanco);
+    margin-left: 4px;
+}
+
+/* Fondo azul oscuro institucional sin borde superior */
 .footer-bottom {
-    background-color: #061e36 !important;
-    border-top: 1px solid rgba(86, 174, 232, 0.15) !important;
+    background-color: var(--azul-oscuro-institucional) !important;
+    border-top: none !important;
     padding: 0.9rem 0;
 }
 
@@ -744,12 +766,19 @@ body {
     margin: 0;
     font-size: 0.8rem;
     color: rgba(255, 255, 255, 0.45) !important;
+    transition: color .2s;
 }
 
 /* Énfasis en texto dentro del footer-bottom */
 .footer-bottom strong {
     color: rgba(255, 255, 255, 0.8) !important;
     font-weight: 600;
+    transition: color .2s;
+}
+
+.footer-bottom .footer-copyright:hover,
+.footer-bottom .footer-copyright:hover strong {
+    color: var(--blanco) !important;
 }
 
 /* Enlaces pequeños en footer-bottom */
@@ -760,8 +789,10 @@ body {
     transition: color .2s;
 }
 
-/* Convierte el enlace al color de marca */
-.footer-bottom a:hover {
+/* Resalta los enlaces legales al pasar el cursor, presionarlos o enfocarlos */
+.footer-bottom a:hover,
+.footer-bottom a:active,
+.footer-bottom a:focus-visible {
     color: var(--celeste) !important;
 }
 
@@ -1469,7 +1500,7 @@ button, .btn, a { touch-action: manipulation; }
     .img-carrusel { height: clamp(220px, 58vw, 320px); }
     .badge-top { right: 0; }
     .badge-bottom { left: 0; }
-    .footer-body { padding-top: 2rem; }
+    .footer-body { padding-top: 1.5rem; }
     .footer-desc { text-align: left; }
     .footer-bottom .row { text-align: center; }
     .footer-bottom .row > * { justify-content: center !important; }
@@ -1753,7 +1784,7 @@ button, .btn, a { touch-action: manipulation; }
     }
 
     .footer-body {
-        padding-top: 2rem;
+        padding-top: 1.5rem;
     }
 
     .footer-desc {

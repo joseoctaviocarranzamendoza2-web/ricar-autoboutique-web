@@ -3,6 +3,7 @@ package com.mecatools.web.repositories;
 
 // Importa la entidad Producto usada por este repositorio y la interfaz base de Spring Data JPA para operaciones CRUD
 import com.mecatools.web.models.Producto;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -32,5 +33,18 @@ public interface ProductoRepository extends JpaRepository<Producto, Long> {
             """)
     List<Producto> buscarCatalogo(@Param("nombre") String nombre,
             @Param("idCategoria") Long idCategoria);
+
+    @Query(value = """
+            SELECT p.*
+            FROM producto p
+            JOIN (
+                SELECT dc.id_producto, SUM(dc.cantidad) AS unidades_vendidas
+                FROM detalle_compra dc
+                GROUP BY dc.id_producto
+            ) ventas ON ventas.id_producto = p.id
+            WHERE p.estado IS NULL OR p.estado = 'Activo'
+            ORDER BY ventas.unidades_vendidas DESC, LOWER(p.nombre) ASC
+            """, nativeQuery = true)
+    List<Producto> findTopSellingActive(Pageable pageable);
 
 }

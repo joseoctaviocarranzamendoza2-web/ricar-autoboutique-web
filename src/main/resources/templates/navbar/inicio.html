@@ -13,7 +13,7 @@
     <!-- global.css: Estilos compartidos entre todas las páginas públicas; incluye variables de color y utilidades -->
     <link th:href="@{/css/global.css(v='6.15')}" rel="stylesheet">
     <!-- inicio.css: Estilos específicos de la página inicio (hero, carrusel, badges) -->
-    <link th:href="@{/css/navbar/inicio.css(v='1.1')}" rel="stylesheet">
+    <link th:href="@{/css/navbar/inicio.css(v='1.61')}" rel="stylesheet">
     <!-- Favicon del sitio -->
     <link rel="icon" th:href="@{/img/icono/icon.png}" type="image/png">
 </head>
@@ -122,8 +122,8 @@
         <section class="seccion-servicios py-5 bg-white">
             <div class="container">
                 <div class="text-center mb-5">
-                    <span class="etiqueta-seccion">¿Qué ofrecemos?</span>
-                    <h2 class="titulo-seccion mt-2">Nuestros <span class="texto-celeste">Servicios</span></h2>
+                    <span class="etiqueta-seccion etiqueta-seccion-destacada">¿Qué ofrecemos?</span>
+                    <h2 class="titulo-seccion titulo-seccion-animado mt-2">Nuestros Servicios</h2>
                     <p class="subtitulo-seccion">Soluciones completas para el mantenimiento y reparación de tu vehículo</p>
                 </div>
                 <!-- Sección de servicios destacados: Descripción rápida de ofertas para guiar al usuario hacia servicios clave -->
@@ -184,62 +184,79 @@
         <section class="seccion-productos py-5" style="background-color: var(--color-fondo-suave);">
             <div class="container">
                 <div class="text-center mb-5">
-                    <span class="etiqueta-seccion">Ferretería especializada</span>
-                    <h2 class="titulo-seccion mt-2">Productos <span class="texto-celeste">Destacados</span></h2>
+                    <span class="etiqueta-seccion etiqueta-seccion-destacada">Ferretería especializada</span>
+                    <h2 class="titulo-seccion titulo-seccion-animado mt-2">Productos Destacados</h2>
                     <p class="subtitulo-seccion">Repuestos, herramientas y lubricantes de las mejores marcas</p>
                 </div>
-                <!-- Productos destacados: Renderizados dinámicamente desde la BD vía inicio.js -->
+                <!-- Productos más vendidos: Renderizados dinámicamente desde la BD vía inicio.js -->
                 <div class="row g-4" id="gridProductosDestacados">
                     <div class="col-12 text-center py-4 text-muted">
                         <div class="spinner-border spinner-border-sm text-primary me-2"></div>Cargando productos destacados...
                     </div>
                 </div>
                 <div class="text-center mt-5">
-                    <a th:href="@{/productos}" class="btn btn-primary px-5 py-2 fw-semibold"><i class="bi bi-grid me-2"></i>Ver todos los productos</a>
+                    <a th:href="@{/productos}" class="btn btn-primary btn-ver-todos-productos btn-gooey-celeste px-5 py-2 fw-semibold">
+                        <span class="btn-gooey-celeste-contenido"><i class="bi bi-grid" aria-hidden="true"></i>Ver todos los productos</span>
+                        <span class="btn-gooey-celeste-blobs" aria-hidden="true"><span></span><span></span><span></span></span>
+                    </a>
                 </div>
             </div>
+            <svg class="filtro-goo-ver-productos" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                    <filter id="goo-ver-productos">
+                        <feGaussianBlur in="SourceGraphic" stdDeviation="10" result="blur"></feGaussianBlur>
+                        <feColorMatrix in="blur" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 18 -7" result="goo"></feColorMatrix>
+                        <feBlend in="SourceGraphic" in2="goo"></feBlend>
+                    </filter>
+                </defs>
+            </svg>
         </section>
         <!-- Sección de diferenciadores de RICAR AUTOBOUTIQUE -->
         <section class="seccion-porque py-5 bg-white">
             <div class="container">
-                <div class="row align-items-center g-5">
-                    <div class="col-lg-5">
-                        <span class="etiqueta-seccion">Nuestra diferencia</span>
-                        <h2 class="titulo-seccion mt-2">¿POR QUÉ ELEGIR <span class="texto-celeste">RICAR AUTOBOUTIQUE?</span>
+                <div class="row align-items-stretch g-5">
+                    <div class="col-lg-5 d-flex flex-column">
+                        <span class="etiqueta-seccion etiqueta-seccion-destacada">Nuestra diferencia</span>
+                        <h2 class="titulo-seccion titulo-seccion-animado mt-2">¿POR QUÉ ELEGIR RICAR AUTOBOUTIQUE?
                         </h2>
-                        <p class="text-muted mt-3" style="line-height:1.8; text-align: justify;">
+                        <p class="text-muted descripcion-porque">
                             Somos un taller certificado con más de 23 años de experiencia en Trujillo.
                             Desde nuestros inicios, nos hemos dedicado a brindar soluciones para vehículos a través de la comercialización de repuestos, autopartes, accesorios y equipamiento automotriz.
                             Nuestra propuesta integra productos y soluciones orientadas a mejorar la seguridad, comodidad, tecnología y estilo de los vehículos.
                         </p>
-                        <a th:href="@{/nosotros}" class="btn btn-primary mt-3 px-4 fw-semibold"><i class="bi bi-people me-2"></i>Conoce nuestro equipo</a>
+                        <div class="d-flex justify-content-center mt-auto">
+                            <a th:href="@{/nosotros}" class="btn btn-primary btn-gooey-celeste px-4 fw-semibold">
+                                <span class="btn-gooey-celeste-contenido"><i class="bi bi-people" aria-hidden="true"></i>Conoce nuestro equipo</span>
+                                <span class="btn-gooey-celeste-blobs" aria-hidden="true"><span></span><span></span><span></span></span>
+                            </a>
+                        </div>
                     </div>
                     <div class="col-lg-7">
                         <div class="row g-3">
                             <div class="col-sm-6">
                                 <div class="card-porque">
-                                    <div class="card-porque-num">01</div>
+                                    <div class="card-porque-corner" aria-hidden="true"><span class="card-porque-num">01</span></div>
                                     <h6>Personal Capacitado</h6>
                                     <p style="text-align: justify;">Contamos con personal capacitado para brindar atención técnica y profesional en soluciones automotrices.</p>
                                 </div>
                             </div>
                             <div class="col-sm-6">
                                 <div class="card-porque">
-                                    <div class="card-porque-num">02</div>
+                                    <div class="card-porque-corner" aria-hidden="true"><span class="card-porque-num">02</span></div>
                                     <h6>Equipamiento Especializado</h6>
                                     <p style="text-align: justify;">Disponemos de maquinaria y herramientas para realizar trabajos de equipamiento y servicios automotrices.</p>
                                 </div>
                             </div>
                             <div class="col-sm-6">
                                 <div class="card-porque">
-                                    <div class="card-porque-num">03</div>
+                                    <div class="card-porque-corner" aria-hidden="true"><span class="card-porque-num">03</span></div>
                                     <h6>Asesoría Personalizada</h6>
                                     <p style="text-align: justify;">Te orientamos para elegir los productos y servicios más adecuados para tu vehículo y tus necesidades.</p>
                                 </div>
                             </div>
                             <div class="col-sm-6">
                                 <div class="card-porque">
-                                    <div class="card-porque-num">04</div>
+                                    <div class="card-porque-corner" aria-hidden="true"><span class="card-porque-num">04</span></div>
                                     <h6>Soluciones para tu Vehículo</h6>
                                     <p style="text-align: justify;">Encuentra autopartes, accesorios, equipamiento, car audio, iluminación y soluciones de personalización automotriz.</p>
                                 </div>
@@ -253,8 +270,8 @@
         <section class="seccion-testimonios py-5" style="background-color: var(--color-fondo-suave);">
             <div class="container">
                 <div class="text-center mb-5">
-                    <span class="etiqueta-seccion">Lo que dicen nuestros clientes</span>
-                    <h2 class="titulo-seccion mt-2">Testimonios <span class="texto-celeste">reales</span></h2>
+                    <span class="etiqueta-seccion etiqueta-seccion-destacada">Lo que dicen nuestros clientes</span>
+                    <h2 class="titulo-seccion titulo-seccion-animado mt-2">Testimonios reales</h2>
                 </div>
                 <div class="row g-4" id="gridTestimonios">
                     <div class="col-md-4">
@@ -310,8 +327,9 @@
                     </div>
                 </div>
                 <div class="text-center mt-5">
-                    <button class="btn btn-primary px-5 py-2 fw-semibold" id="btnAbrirComentario">
-                        <i class="bi bi-chat-left-text me-2"></i>Dejar mi comentario
+                    <button type="button" class="btn btn-primary btn-gooey-celeste px-5 py-2 fw-semibold" id="btnAbrirComentario">
+                        <span class="btn-gooey-celeste-contenido"><i class="bi bi-chat-left-text" aria-hidden="true"></i>Dejar mi comentario</span>
+                        <span class="btn-gooey-celeste-blobs" aria-hidden="true"><span></span><span></span><span></span></span>
                     </button>
                 </div>
             </div>
@@ -376,8 +394,8 @@
     <!-- Bootstrap 5.3.3 JS Bundle CDN: Habilita modales, dropdowns y tooltips usados en la navegación pública -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <!-- global.js: Scripts compartidos de interacción general, validación de formularios y comportamientos de navbar -->
-    <script th:src="@{/js/global.js(v='5.1')}"></script>
+    <script th:src="@{/js/global.js(v='5.3')}"></script>
     <!-- inicio.js: Lógica de comportamiento específica de la página de inicio -->
-    <script th:src="@{/js/navbar/inicio.js}"></script>
+    <script th:src="@{/js/navbar/inicio.js(v='1.8')}"></script>
 </body>
 </html>

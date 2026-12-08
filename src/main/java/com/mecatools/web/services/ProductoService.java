@@ -1,9 +1,11 @@
 package com.mecatools.web.services;
 
+import com.mecatools.web.dto.ProductoMasVendidoDTO;
 import com.mecatools.web.models.Categoria;
 import com.mecatools.web.models.Producto;
 import com.mecatools.web.repositories.CategoriaRepository;
 import com.mecatools.web.repositories.ProductoRepository;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
@@ -32,6 +34,19 @@ public class ProductoService {
     // Método para listar todos los productos activos en la base de datos.
     public List<Producto> listarActivos() {
         return productoRepository.findActivos();
+    }
+
+    @Transactional(readOnly = true)
+    public List<ProductoMasVendidoDTO> listarMasVendidosActivos() {
+        return productoRepository.findTopSellingActive(PageRequest.of(0, 8)).stream()
+                .map(producto -> new ProductoMasVendidoDTO(
+                        producto.getId(),
+                        producto.getNombre(),
+                        producto.getPrecio(),
+                        producto.getImagen(),
+                        producto.getEtiqueta(),
+                        producto.getCategoria().getNombre()))
+                .toList();
     }
 
     // Método para listar todos los productos asociados a una categoría específica. Devuelve una lista de productos filtrados por el ID de la categoría proporcionada.

@@ -138,6 +138,14 @@ class WebSessionSecurityIntegrationTest {
     }
 
     @Test
+    void bestSellingProductsEndpointIsPublic() throws Exception {
+        HttpResponse<String> response = get(HttpClient.newHttpClient(), "/api/productos/mas-vendidos");
+
+        assertEquals(200, response.statusCode());
+        assertTrue(response.body().startsWith("["));
+    }
+
+    @Test
     void clientSessionSurvivesRepeatedProfileNavigationAndManagerRouteReturns403() throws Exception {
         Usuario cliente = crearUsuario("cliente", List.of("cliente"));
         HttpClient client = clienteConCookies();

@@ -4,6 +4,7 @@ const JWT_KEY = 'mecatools_access_token';
 const REFRESH_KEY = 'mecatools_refresh_token';
 const ACTIVIDAD_KEY = 'mecatools_ultima_actividad';
 const TOKEN_TIMESTAMP_KEY = 'mecatools_token_timestamp';
+const CARRITO_KEY_PREFIX = 'mecatools_carrito_';
 
 // Helper para leer el valor de una cookie por nombre
 function obtenerCookie(nombre) {
@@ -179,8 +180,21 @@ function guardarSesion(usuario) {
     sessionStorage.setItem(SESION_KEY, JSON.stringify(datosSesion));
 }
 
+function obtenerClaveCarritoUsuario(sesionParam = null) {
+    const sesion = sesionParam || obtenerSesion();
+    return (sesion && sesion.id != null) ? `${CARRITO_KEY_PREFIX}${sesion.id}` : null;
+}
+
+function limpiarCarritoEnCache(sesionParam = null) {
+    const clave = obtenerClaveCarritoUsuario(sesionParam);
+    if (!clave) return;
+    try { localStorage.removeItem(clave); } catch (e) { }
+    try { sessionStorage.removeItem(clave); } catch (e) { }
+}
+
 // Elimina la sesión del cliente, limpia cookies y redirige al inicio
 async function cerrarSesion() {
+    limpiarCarritoEnCache(obtenerSesion());
     sessionStorage.removeItem(SESION_KEY);
     sessionStorage.removeItem(JWT_KEY);
     sessionStorage.removeItem(REFRESH_KEY);
@@ -303,12 +317,13 @@ function actualizarEnlacesContextoSesion(sesion) {
     });
 }
 
-function navegarConParametro(url) {
+function navegarConParametro(url, query = '') {
     const sesion = obtenerSesion();
-    if (sesion) {
-        window.location.href = `${url}/${sesion.rol}/${sesion.id}`;
+    const sufijo = query ? (query.startsWith('?') ? query : `?${query}`) : '';
+    if (sesion && sesion.rol && sesion.id != null) {
+        window.location.href = `${url}/${sesion.rol}/${sesion.id}${sufijo}`;
     } else {
-        window.location.href = url;
+        window.location.href = `${url}${sufijo}`;
     }
 }
 

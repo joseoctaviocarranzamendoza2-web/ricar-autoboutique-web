@@ -320,43 +320,30 @@ document.addEventListener('DOMContentLoaded', async () => {
         await eliminarComentario();
     });
 
-    // Carga dinámica de los 4 productos destacados desde la BD
+    // Carga dinámica de los 8 productos más vendidos desde la BD
     await cargarProductosDestacados();
 });
 
-// Carga productos destacados desde la API priorizando populares/más vendidos y mostrando datos reales
+// Carga los productos activos más vendidos desde el ranking calculado por el servidor
 async function cargarProductosDestacados() {
     const grid = document.getElementById('gridProductosDestacados');
     if (!grid) return;
     try {
-        const resp = await fetch('/api/productos/activos');
-        if (!resp.ok) throw new Error('Error al consultar productos activos');
+        const resp = await fetch('/api/productos/mas-vendidos');
+        if (!resp.ok) throw new Error('Error al consultar los productos más vendidos');
         const productos = await resp.json();
         if (!productos || productos.length === 0) {
-            grid.innerHTML = '<div class="col-12 text-center text-muted py-4"><i class="bi bi-box-seam me-2"></i>No hay productos disponibles por el momento.</div>';
+            grid.innerHTML = '<div class="col-12 text-center text-muted py-4"><i class="bi bi-box-seam me-2"></i>Aún no hay productos vendidos para destacar.</div>';
             return;
         }
-
-        // Prioriza productos con etiqueta 'Popular', 'Oferta', 'Nuevo' o los primeros registrados
-        const ordenados = [...productos].sort((a, b) => {
-            const peso = (p) => {
-                if (p.etiqueta === 'Popular') return 3;
-                if (p.etiqueta === 'Oferta') return 2;
-                if (p.etiqueta === 'Nuevo') return 1;
-                return 0;
-            };
-            return peso(b) - peso(a);
-        });
-
-        const destacados = ordenados.slice(0, 4);
-        renderizarProductosDestacados(destacados, grid);
+        renderizarProductosDestacados(productos, grid);
     } catch (err) {
         console.error('Error al cargar productos destacados:', err);
         grid.innerHTML = '<div class="col-12 text-center text-muted py-4"><i class="bi bi-exclamation-circle me-2"></i>No se pudieron cargar los productos destacados.</div>';
     }
 }
 
-// Renderiza las 4 cards dinámicas con imagen (o icono por defecto), categoría, nombre, precio, etiqueta y botón Ver
+// Renderiza hasta 8 cards dinámicas de los productos más vendidos
 function renderizarProductosDestacados(productos, grid) {
     const iconos = { 'herramienta': 'bi-wrench-adjustable', 'repuesto': 'bi-disc', 'aceite': 'bi-droplet-half', 'perno': 'bi-nut', 'filtro': 'bi-funnel' };
     const badgeMap = {
@@ -365,43 +352,68 @@ function renderizarProductosDestacados(productos, grid) {
         'Oferta': 'badge-producto badge-oferta'
     };
 
+    const sesionActual = typeof obtenerSesion === 'function' ? obtenerSesion() : null;
+    const rutaBaseProductos = (sesionActual && sesionActual.rol && sesionActual.id != null)
+        ? `/productos/${encodeURIComponent(sesionActual.rol)}/${encodeURIComponent(sesionActual.id)}`
+        : '/productos';
+
     grid.innerHTML = productos.map(p => {
-        const catNombre = p.categoria?.nombre || 'General';
-        const key = (catNombre + ' ' + p.nombre).toLowerCase();
+        const catNombre = p.categoriaNombre || 'General';
+        const nombre = p.nombre || 'Producto';
+        const key = (catNombre + ' ' + nombre).toLowerCase();
         const iconKey = Object.keys(iconos).find(k => key.includes(k));
         const icono = iconKey ? iconos[iconKey] : 'bi-box-seam';
+        const categoriaHtml = escapeHtml(catNombre);
+        const nombreHtml = escapeHtml(nombre);
+        const idProd = p.id != null ? String(p.id) : '';
+        const hrefProducto = idProd ? `${rutaBaseProductos}?producto=${encodeURIComponent(idProd)}` : rutaBaseProductos;
 
         const badgeHtml = p.etiqueta && badgeMap[p.etiqueta]
-            ? `<span class="${badgeMap[p.etiqueta]}">${p.etiqueta}</span>`
+            ? `<span class="${badgeMap[p.etiqueta]}">${escapeHtml(p.etiqueta)}</span>`
             : '';
 
-        const imgHtml = p.imagen
-            ? `<img src="${p.imagen}" alt="${p.nombre}">`
+        const imagen = typeof p.imagen === 'string' && /^(https?:\/\/|\/|data:image\/)/i.test(p.imagen.trim())
+            ? escapeHtml(p.imagen.trim())
+            : '';
+        const imgHtml = imagen
+            ? `<img src="${imagen}" alt="${nombreHtml}" loading="lazy" decoding="async">`
             : `<i class="bi ${icono}"></i>`;
+        const precio = Number(p.precio);
+        const precioHtml = Number.isFinite(precio) ? precio.toFixed(2) : '0.00';
 
         return `
-        <div class="col-6 col-md-4 col-lg-3">
+        <div class="col-12 col-sm-6 col-lg-3">
             <div class="card-producto h-100 d-flex flex-column">
                 <div class="card-producto-img">
                     ${imgHtml}
                     ${badgeHtml}
                 </div>
                 <div class="card-producto-body d-flex flex-column flex-grow-1">
-                    <span class="card-producto-cat">${catNombre}</span>
-                    <h6 class="card-producto-titulo" title="${p.nombre}">${p.nombre}</h6>
-                    <div class="d-flex align-items-center justify-content-between mt-auto pt-2">
-                        <span class="card-producto-precio">S/ ${p.precio.toFixed(2)}</span>
-                        <a href="/productos" class="btn btn-sm btn-outline-primary btn-ver-destacado"><i class="bi bi-eye me-1"></i>Ver</a>
+                    <span class="card-producto-cat"><i class="bi bi-tag-fill" aria-hidden="true"></i><span>${categoriaHtml}</span></span>
+                    <div class="card-producto-detalles">
+                        <h6 class="card-producto-titulo">${nombreHtml}</h6>
+                        <span class="card-producto-precio">S/ ${precioHtml}</span>
+                    </div>
+                    <div class="card-producto-acciones">
+                        <a href="${hrefProducto}" data-producto-id="${escapeHtml(idProd)}" class="btn btn-sm btn-ver-destacado" aria-label="Ver ${nombreHtml}"><span class="btn-ver-destacado-fondo" aria-hidden="true"><svg class="btn-ver-destacado-icono" viewBox="0 0 24 24" fill="none"><path d="M4 12h15m-6-6 6 6-6 6"></path></svg></span><span class="btn-ver-destacado-texto">Ver</span></a>
                     </div>
                 </div>
             </div>
         </div>`;
     }).join('');
 
-    // Asocia navegación fluida hacia la vista de productos
+    // Asocia navegación hacia el catálogo ubicando y abriendo el modal del producto seleccionado
     grid.querySelectorAll('.btn-ver-destacado').forEach(btn => {
         btn.addEventListener('click', function (e) {
             e.preventDefault();
+            const idProd = (this.dataset.productoId || '').trim();
+            if (idProd) {
+                try {
+                    sessionStorage.setItem('productoDetallePendiente', idProd);
+                } catch (err) { /* ignore */ }
+                navegarConParametro('/productos', `?producto=${encodeURIComponent(idProd)}`);
+                return;
+            }
             navegarConParametro('/productos');
         });
     });

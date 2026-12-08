@@ -17,11 +17,68 @@
     border: 1px solid rgba(86, 174, 232, 0.3);
 }
 
+.etiqueta-seccion-destacada {
+    font-size: 0.825rem;
+    letter-spacing: 1.65px;
+    border-color: rgba(86, 174, 232, 0.3);
+}
+
 /* Encabezado grande y responsive, usado en hero y secciones principales */
 .titulo-seccion {
     font-size: clamp(1.5rem, 3vw, 2rem);
     font-weight: 800;
     color: var(--oscuro);
+}
+
+.titulo-seccion-animado {
+    color: var(--celeste);
+    background-image: linear-gradient(
+        90deg,
+        var(--oscuro) 0%,
+        var(--oscuro) 38%,
+        var(--celeste) 44%,
+        var(--celeste) 56%,
+        var(--oscuro) 62%,
+        var(--oscuro) 100%
+    );
+    background-size: 200% 100%;
+    background-position: 100% 0;
+    background-clip: text;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: titulo-seccion-color-sweep 4s linear infinite;
+}
+
+.seccion-porque .etiqueta-seccion {
+    align-self: flex-start;
+}
+
+.seccion-porque .descripcion-porque {
+    margin: 0.75rem 0 1.25rem;
+    line-height: 1.8;
+    text-align: justify;
+    transition: color 0.2s ease;
+}
+
+.seccion-porque .descripcion-porque:hover {
+    color: var(--oscuro) !important;
+}
+
+@keyframes titulo-seccion-color-sweep {
+    from {
+        background-position: 100% 0;
+    }
+
+    to {
+        background-position: 0 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .titulo-seccion-animado {
+        animation: none;
+        background-position: 50% 0;
+    }
 }
 
 /* Texto descriptivo centrado */
@@ -104,24 +161,32 @@
     cursor: default;
 }
 
-/* Tarjeta de producto con overflow oculto */
+/*
+ * From Uiverse.io by Tiagoadag - https://uiverse.io/Tiagoadag/cuddly-catfish-6
+ * MIT License, Copyright (c) Tiagoadag
+ */
+/*
+ * From Uiverse.io by vinodjangid07 - https://uiverse.io/vinodjangid07/tender-fireant-6
+ * MIT License, Copyright (c) vinodjangid07 (Vinod Jangid)
+ */
 .card-producto {
     background: #fff;
     border: 1px solid #e2e8f0;
     border-radius: 14px;
     overflow: hidden;
-    transition: transform 0.22s, box-shadow 0.22s;
+    transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
 }
 
-/* Leve elevación en hover */
-.card-producto:hover {
-    transform: translateY(-4px);
-    box-shadow: 0 8px 24px rgba(21, 101, 192, 0.1);
+.card-producto:hover,
+.card-producto:focus-within {
+    transform: scale(0.98);
+    border-color: var(--celeste);
+    box-shadow: 0 0 0 0.5px var(--celeste), 0 0 30px 1px rgba(86, 174, 232, 0.3);
 }
 
 /* Zona visual del producto (alto y proporciones equilibradas) */
 .card-producto-img {
-    background: #f8fafc;
+    background: var(--blanco);
     height: 300px;
     display: flex;
     align-items: center;
@@ -130,31 +195,34 @@
     font-size: 3rem;
     color: var(--celeste);
     overflow: hidden;
+    flex-shrink: 0;
+    transition: height 0.3s ease;
 }
 
-/* Imagen de producto con ajuste de portada y transición suave */
+/* Imagen de producto contenida sin deformarse */
 .card-producto-img img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    transition: transform 0.3s ease;
+    width: 85%;
+    height: 85%;
+    object-fit: contain;
+    transition: width 0.3s ease, height 0.3s ease;
 }
 
-.card-producto:hover .card-producto-img img {
-    transform: scale(1.06);
+.card-producto:hover .card-producto-img,
+.card-producto:focus-within .card-producto-img {
+    height: 250px;
 }
 
-/* Etiqueta absoluta con estilo de cápsula */
+/* Etiqueta de producto alineada con el radio y margen de la tarjeta */
 .badge-producto {
     position: absolute;
-    top: 8px;
-    right: 8px;
+    top: 0.5rem;
+    right: 0.5rem;
     background: var(--celeste);
     color: #fff;
     font-size: 0.65rem;
     font-weight: 700;
     padding: 4px 10px;
-    border-radius: 50px;
+    border-radius: 14px;
     z-index: 2;
 }
 
@@ -170,26 +238,39 @@
 
 /* Padding interno de la tarjeta */
 .card-producto-body {
-    padding: 16px 14px;
+    padding: 12px 14px;
 }
 
-/* Categoría en mayúsculas y color marca */
+/* Categoría destacada con icono y fondo celeste suave */
 .card-producto-cat {
-    font-size: 0.68rem;
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    width: 100%;
+    padding: 0.45rem 0.585rem;
+    border-radius: 0.45rem;
+    border: 0;
+    background: rgba(86, 174, 232, 0.16);
+    font-size: 0.612rem;
     text-transform: uppercase;
-    letter-spacing: 0.6px;
-    font-weight: 700;
-    color: var(--celeste);
-    margin-bottom: 4px;
+    letter-spacing: 0.54px;
+    font-weight: 800;
+    color: var(--azul-oscuro);
+    margin-bottom: 0;
+}
+
+.card-producto-cat .bi {
+    flex: 0 0 auto;
 }
 
 /* Título producto con soporte responsivo multilínea para evitar que se corte prematuramente */
 .card-producto-body h6,
 .card-producto-titulo {
-    font-size: 0.88rem;
+    font-size: 0.75rem;
     font-weight: 700;
     color: var(--oscuro);
-    margin: 4px 0 8px 0;
+    text-wrap: pretty;
+    margin: 1rem 0 8px 0;
     line-height: 1.35;
     display: -webkit-box;
     -webkit-line-clamp: 2;
@@ -199,48 +280,360 @@
     word-break: break-word;
 }
 
-/* Precio destacado con color */
-.card-producto-precio {
-    font-size: 1.05rem;
-    font-weight: 800;
-    color: var(--azul-medio);
+.card-producto-detalles {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 0.65rem;
 }
 
-/* Responsive móvil para altura de cards */
-@media (max-width: 575px) {
-    .card-producto-img {
-        height: 140px;
+.card-producto-detalles .card-producto-titulo {
+    flex: 1 1 auto;
+    min-width: 0;
+    margin-bottom: 0;
+}
+
+/* Precio destacado con color */
+.card-producto-precio {
+    font-size: 0.945rem;
+    font-weight: 800;
+    color: var(--celeste);
+    white-space: nowrap;
+    flex: 0 0 auto;
+}
+
+.card-producto-acciones {
+    max-height: 0;
+    margin-top: 0;
+    overflow: hidden;
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(12px);
+    transition: max-height 0.3s ease, margin-top 0.3s ease, opacity 0.2s ease, transform 0.3s ease;
+}
+
+.card-producto:hover .card-producto-acciones,
+.card-producto:focus-within .card-producto-acciones {
+    max-height: 34px;
+    margin-top: 1rem;
+    opacity: 1;
+    pointer-events: auto;
+    transform: translateY(0);
+}
+
+/*
+ * From Uiverse.io by AKAspidey01 - https://uiverse.io/AKAspidey01/orange-donkey-78
+ * MIT License, Copyright (c) AKAspidey01 (Sai Ganesh)
+ */
+.btn-ver-destacado {
+    position: relative;
+    width: 100%;
+    height: 34px;
+    min-height: 34px;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    isolation: isolate;
+    border: 0;
+    border-radius: 40px;
+    color: var(--blanco);
+    background-color: var(--azul-oscuro-institucional);
+    font-weight: 600;
+    font-size: 0.75rem;
+    line-height: 1;
+    box-shadow: none;
+    transition: background-color 0.2s ease;
+}
+
+.btn-ver-destacado-fondo {
+    position: absolute;
+    z-index: 1;
+    top: 0;
+    left: 0;
+    width: 34px;
+    height: 34px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 17px;
+    color: var(--blanco);
+    background: var(--azul-medio);
+    transition: width 0.5s ease;
+}
+
+.btn-ver-destacado-icono {
+    width: 20px;
+    height: 20px;
+    flex: 0 0 auto;
+    stroke: currentColor;
+    stroke-width: 3;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.btn-ver-destacado-texto {
+    position: relative;
+    z-index: 0;
+    color: var(--blanco);
+    transition: opacity 0.2s ease;
+}
+
+.btn-ver-destacado:hover,
+.btn-ver-destacado:focus-visible,
+.btn-ver-destacado:active {
+    color: var(--blanco);
+    background-color: var(--azul-oscuro-institucional);
+    box-shadow: none;
+}
+
+.btn-ver-destacado:hover .btn-ver-destacado-fondo,
+.btn-ver-destacado:focus-visible .btn-ver-destacado-fondo,
+.btn-ver-destacado:active .btn-ver-destacado-fondo {
+    width: 100%;
+}
+
+.btn-ver-destacado:hover .btn-ver-destacado-texto,
+.btn-ver-destacado:focus-visible .btn-ver-destacado-texto,
+.btn-ver-destacado:active .btn-ver-destacado-texto {
+    opacity: 0;
+}
+
+.btn-ver-destacado:focus-visible {
+    box-shadow: inset 0 0 0 2px var(--celeste);
+}
+
+@media (hover: none) {
+    .card-producto-acciones {
+        max-height: 34px;
+        margin-top: 1rem;
+        opacity: 1;
+        pointer-events: auto;
+        transform: none;
     }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .card-producto,
+    .card-producto-img,
+    .card-producto-img img,
+    .card-producto-acciones,
+    .btn-ver-destacado,
+    .btn-ver-destacado-fondo,
+    .btn-ver-destacado-texto {
+        transition: none;
+    }
+}
+
+/*
+ * From Uiverse.io by cssbuttons-io - https://uiverse.io/cssbuttons-io/nice-walrus-6
+ * MIT License, Copyright (c) cssbuttons-io (cssbuttons.io)
+ */
+.btn-gooey-celeste {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    color: var(--blanco) !important;
+    background-color: var(--azul-oscuro) !important;
+    border: 0 !important;
+    box-shadow: none !important;
+}
+
+.btn-gooey-celeste-blobs {
+    position: absolute;
+    z-index: 0;
+    inset: 0;
+    height: 100%;
+    overflow: hidden;
+    border-radius: inherit;
+    filter: url("#goo-ver-productos");
+    pointer-events: none;
+}
+
+.btn-gooey-celeste-blobs span {
+    position: absolute;
+    width: 34%;
+    height: 100%;
+    border-radius: 100%;
+    background-color: var(--celeste);
+    transform: scale(1.4) translateY(125%) translateZ(0);
+    transition: transform 0.7s ease;
+}
+
+.btn-gooey-celeste-blobs span:nth-child(1) {
+    left: -5%;
+}
+
+.btn-gooey-celeste-blobs span:nth-child(2) {
+    left: 30%;
+    transition-delay: 60ms;
+}
+
+.btn-gooey-celeste-blobs span:nth-child(3) {
+    left: 66%;
+    transition-delay: 25ms;
+}
+
+.btn-gooey-celeste-contenido {
+    position: relative;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    color: var(--blanco);
+}
+
+.btn-gooey-celeste:hover,
+.btn-gooey-celeste:active,
+.btn-gooey-celeste:focus,
+.btn-gooey-celeste:focus-visible {
+    color: var(--blanco) !important;
+    border: 0 !important;
+    box-shadow: none !important;
+}
+
+.btn-gooey-celeste:hover .btn-gooey-celeste-blobs span,
+.btn-gooey-celeste:active .btn-gooey-celeste-blobs span,
+.btn-gooey-celeste:focus-visible .btn-gooey-celeste-blobs span {
+    transform: scale(1.4) translateY(0) translateZ(0);
+}
+
+.filtro-goo-ver-productos {
+    position: absolute;
+    display: block;
+    width: 0;
+    height: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .btn-gooey-celeste-blobs span {
+        transition: none;
+    }
+}
+
+/* Ajusta la tipografía en pantallas estrechas */
+@media (max-width: 575px) {
     .card-producto-body h6,
     .card-producto-titulo {
-        font-size: 0.8rem;
         min-height: 2.5em;
     }
 }
 
-/* Contenedor informativo con padding */
+/*
+ * From Uiverse.io by SouravBandyopadhyay - https://uiverse.io/SouravBandyopadhyay/giant-squid-24
+ * MIT License, Copyright (c) SouravBandyopadhyay (Sourav Bandyopadhyay)
+ */
 .card-porque {
     background: #fff;
     border: 1px solid #e2e8f0;
     border-radius: 14px;
-    padding: 1.4rem;
+    padding: 1.4rem 1.4rem 2.3rem;
     height: 100%;
+    isolation: isolate;
+    overflow: hidden;
+    position: relative;
     transition: border-color 0.2s, box-shadow 0.2s;
 }
 
-/* Resalta borde y sombra al pasar cursor */
+.card-porque::before {
+    content: "";
+    position: absolute;
+    z-index: 0;
+    top: -16px;
+    right: -16px;
+    width: 32px;
+    height: 32px;
+    border-radius: 32px;
+    background: linear-gradient(135deg, var(--azul-medio), var(--azul-oscuro));
+    transform: scale(1);
+    transform-origin: 50% 50%;
+    transition: transform 0.35s ease-out;
+}
+
+.card-porque:hover::before {
+    transform: scale(28);
+}
+
+/*
+ * From Uiverse.io by bhaveshxrawat - https://uiverse.io/bhaveshxrawat/dangerous-quail-58
+ * MIT License, Copyright (c) bhaveshxrawat (Bhavesh Rawat)
+ */
+@property --card-porque-angulo-borde {
+    syntax: "<angle>";
+    inherits: false;
+    initial-value: 0deg;
+}
+
+.card-porque::after {
+    content: "";
+    position: absolute;
+    z-index: 1;
+    inset: 0;
+    padding: 2px;
+    border-radius: inherit;
+    background: conic-gradient(
+        from var(--card-porque-angulo-borde),
+        transparent 0deg 145deg,
+        var(--celeste) 145deg 180deg,
+        transparent 180deg 325deg,
+        var(--celeste) 325deg 360deg
+    );
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    pointer-events: none;
+    animation: girar-borde-card-porque 3s linear infinite;
+    transition: opacity 0.2s ease;
+}
+
+@keyframes girar-borde-card-porque {
+    from {
+        --card-porque-angulo-borde: 0deg;
+    }
+
+    to {
+        --card-porque-angulo-borde: 360deg;
+    }
+}
+
+.card-porque:hover::after {
+    opacity: 0;
+}
+
 .card-porque:hover {
     border-color: var(--celeste);
     box-shadow: 0 6px 20px rgba(86, 174, 232, 0.12);
 }
 
-/* Número grande y tenue como fondo */
+.card-porque > * {
+    position: relative;
+    z-index: 1;
+}
+
+.card-porque-corner {
+    position: absolute;
+    top: 0;
+    right: 0;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 3.75rem;
+    height: 3.75rem;
+    overflow: hidden;
+    border-radius: 0 4px 0 32px;
+    background: var(--azul-medio);
+}
+
+/* Número de la tarjeta */
 .card-porque-num {
+    color: var(--blanco);
     font-size: 2rem;
     font-weight: 900;
-    color: rgba(86, 174, 232, 0.25);
     line-height: 1;
-    margin-bottom: 0.5rem;
+    transition: color 0.5s ease-out;
 }
 
 /* Subtítulo dentro del contenedor */
@@ -248,7 +641,9 @@
     font-weight: 700;
     font-size: 0.92rem;
     color: var(--oscuro);
-    margin-bottom: 0.4rem;
+    margin-top: 0.5rem;
+    margin-bottom: 1.5rem;
+    transition: color 0.5s ease-out;
 }
 
 /* Texto explicativo con interlineado */
@@ -258,6 +653,34 @@
     margin: 0;
     line-height: 1.6;
     text-align: justify;
+    transition: color 0.5s ease-out;
+}
+
+.card-porque:hover .card-porque-num {
+    color: var(--blanco);
+}
+
+.card-porque:hover h6 {
+    color: var(--blanco);
+}
+
+.card-porque:hover p {
+    color: rgba(255, 255, 255, 0.8);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .card-porque,
+    .card-porque::before,
+    .card-porque::after,
+    .card-porque-num,
+    .card-porque h6,
+    .card-porque p {
+        transition: none;
+    }
+
+    .card-porque::after {
+        animation: none;
+    }
 }
 
 /* Tarjeta de testimonio con padding */

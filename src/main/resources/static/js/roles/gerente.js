@@ -117,7 +117,8 @@ const MAPA_SECCION_URL = {
     dashboard: 'general/resumen',
     ventas: 'analisis/ventas',
     reportes: 'analisis/reportes',
-    usuarios: 'gestion/usuarios'
+    usuarios: 'gestion/usuarios',
+    'asistente-ia': 'analisis/asistente-ia'
 };
 
 // Cambia la sección activa del sidebar, sincroniza la URL sin recargar y persiste en localStorage y cookie

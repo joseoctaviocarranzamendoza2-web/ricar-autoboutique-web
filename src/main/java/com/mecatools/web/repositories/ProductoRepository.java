@@ -11,6 +11,9 @@ import java.util.List;
 
 // Repositorio Spring Data para la entidad Producto
 public interface ProductoRepository extends JpaRepository<Producto, Long> {
+
+    @Query(value = "SELECT nombre, stock, precio FROM producto WHERE stock IS NOT NULL AND stock <= 5 ORDER BY stock ASC, nombre ASC", nativeQuery = true)
+    List<Object[]> findProductosConStockBajo();
     
     // Obtiene todos los productos que pertenecen a una categoría específica
     List<Producto> findByCategoria_Id(Long idCategoria);

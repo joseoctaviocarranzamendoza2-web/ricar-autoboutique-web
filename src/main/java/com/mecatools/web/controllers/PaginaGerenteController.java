@@ -12,7 +12,8 @@ import org.springframework.web.bind.annotation.PathVariable;
 // Clase de controlador para manejar las rutas y vistas del panel del gerente.
 public class PaginaGerenteController {
 
-    // Inyección de dependencia del validador de sesión para verificar la autenticidad y el rol del usuario.
+    // Inyección de dependencia del validador de sesión para verificar la
+    // autenticidad y el rol del usuario.
     private final SesionValidator sesionValidator;
     private static final String ROL = "gerente";
 
@@ -50,6 +51,15 @@ public class PaginaGerenteController {
     public String contacto(@PathVariable Long id, Authentication auth) {
         sesionValidator.validarAcceso(auth, ROL, id);
         return "navbar/contacto";
+
+    }
+
+    @GetMapping("/panel/gerente/{id}/analisis/asistente-ia")
+    public String panelAsistenteIA(@PathVariable Long id, Authentication auth, Model model) {
+        sesionValidator.validarAcceso(auth, ROL, id);
+        model.addAttribute("seccionActiva", "asistente-ia");
+        model.addAttribute("esGerenteSupremo", esGerenteSupremo(auth));
+        return "roles/gerente";
     }
 
     @GetMapping("/terminos-y-condiciones/gerente/{id}")
@@ -66,14 +76,20 @@ public class PaginaGerenteController {
 
     // ---- Sidebar: panel del gerente ----
 
-    // Ruta raíz del panel: redirige a la última sección guardada si existe en cookie, o al resumen por defecto
+    // Ruta raíz del panel: redirige a la última sección guardada si existe en
+    // cookie, o al resumen por defecto
     @GetMapping("/gerente/{id}")
-    public String panel(@PathVariable Long id, @CookieValue(value = "ultimaSeccionGerente", required = false) String ultimaSeccion, Authentication auth) {
+    public String panel(@PathVariable Long id,
+            @CookieValue(value = "ultimaSeccionGerente", required = false) String ultimaSeccion, Authentication auth) {
         sesionValidator.validarAcceso(auth, ROL, id);
         if ("reportes".equals(ultimaSeccion)) {
             return "redirect:/panel/gerente/" + id + "/analisis/reportes";
         } else if ("ventas".equals(ultimaSeccion)) {
             return "redirect:/panel/gerente/" + id + "/analisis/ventas";
+
+        } else if ("asistente-ia".equals(ultimaSeccion)) {
+            return "redirect:/panel/gerente/" + id + "/analisis/asistente-ia";
+            
         } else if ("usuarios".equals(ultimaSeccion) && esGerenteSupremo(auth)) {
             return "redirect:/panel/gerente/" + id + "/gestion/usuarios";
         }
@@ -104,7 +120,8 @@ public class PaginaGerenteController {
         return "roles/gerente";
     }
 
-    // Ruta exclusiva para el Gerente Supremo: Gestión de usuarios y asignación de privilegios por tiempo
+    // Ruta exclusiva para el Gerente Supremo: Gestión de usuarios y asignación de
+    // privilegios por tiempo
     @GetMapping("/panel/gerente/{id}/gestion/usuarios")
     public String panelUsuarios(@PathVariable Long id, Authentication auth, Model model) {
         sesionValidator.validarAcceso(auth, ROL, id);
@@ -117,7 +134,8 @@ public class PaginaGerenteController {
     }
 
     private boolean esGerenteSupremo(Authentication auth) {
-        return auth != null && auth.getPrincipal() instanceof com.mecatools.web.security.UsuarioDetails ud && ud.getUsuario().esGerenteSupremo();
+        return auth != null && auth.getPrincipal() instanceof com.mecatools.web.security.UsuarioDetails ud
+                && ud.getUsuario().esGerenteSupremo();
     }
 
 }

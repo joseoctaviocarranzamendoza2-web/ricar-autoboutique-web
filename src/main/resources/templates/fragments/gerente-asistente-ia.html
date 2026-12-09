@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<!-- Fragmento del módulo "Asistente IA" del panel de gerente. Solo diseño visual: no hace peticiones al servidor ni usa IA real. -->
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<body>
+    <!-- Sección SPA interna: se activa con mostrarSeccion('asistente-ia') igual que el resto de secciones del panel -->
+    <section id="sec-asistente-ia" class="admin-section" th:fragment="seccionAsistenteIA">
+        <!-- Escenario de dos áreas: conversación (izquierda) y resultados (derecha). En pantallas angostas se alterna con pestañas -->
+        <div class="ia-stage" id="iaStage" data-vista="chat">
+            <div class="ia-tabs ventas-tabs-nav" role="tablist" aria-label="Vista del asistente">
+                <button type="button" class="tab-ventas-btn active" role="tab" aria-selected="true" data-ia-tab="chat">
+                    <i class="bi bi-chat-dots" aria-hidden="true"></i>Conversación
+                </button>
+                <button type="button" class="tab-ventas-btn" role="tab" aria-selected="false" data-ia-tab="resultados">
+                    <i class="bi bi-bar-chart-line" aria-hidden="true"></i>Resultados<span class="ia-tab-punto" id="iaTabPunto" aria-hidden="true"></span>
+                </button>
+            </div>
+
+            <div class="ia-layout">
+                <!-- ============ A. PANEL DE CONVERSACIÓN ============ -->
+                <section class="ia-panel ia-chat" id="iaChat" data-estado="listo" aria-label="Conversación con el asistente">
+                    <header class="ia-chat-head">
+                        <div class="ia-ident">
+                            <span class="ia-avatar" aria-hidden="true"><i class="bi bi-stars"></i></span>
+                            <div class="ia-ident-texto">
+                                <strong>Asistente RICAR IA</strong>
+                                <span class="ia-estado-chat"><span class="ia-estado-punto" aria-hidden="true"></span><span id="iaEstadoChat">En línea</span></span>
+                            </div>
+                        </div>
+                        <div class="ia-head-acciones">
+                            <button type="button" class="ia-icono-btn" id="iaBtnHistorial" aria-expanded="false" aria-controls="iaHistorial" title="Historial de conversaciones" aria-label="Historial de conversaciones">
+                                <i class="bi bi-clock-history" aria-hidden="true"></i>
+                            </button>
+                            <button type="button" class="ia-btn-nuevo" id="iaBtnNuevo" title="Iniciar un chat nuevo">
+                                <i class="bi bi-plus-lg" aria-hidden="true"></i><span>Nuevo chat</span>
+                            </button>
+                        </div>
+                    </header>
+                    <section class="ia-llamada" id="iaLlamada" hidden aria-label="Llamada de voz con RICAR IA">
+                        <div class="ia-llamada-contenido">
+                            <span class="ia-llamada-orbita"></span><div class="ia-llamada-avatar"><i class="bi bi-stars"></i></div>
+                            <h2>RICAR IA</h2><p id="iaLlamadaEstado">Listo para escucharte</p>
+                            <div class="ia-voz-ondas" id="iaVozOndas"><i></i><i></i><i></i><i></i><i></i></div>
+                            <div class="ia-llamada-controles"><button type="button" id="iaBtnSilenciar" class="ia-llamada-control" aria-pressed="false"><i class="bi bi-mic-fill"></i></button><button type="button" id="iaBtnColgar" class="ia-llamada-control ia-llamada-colgar"><i class="bi bi-telephone-x-fill"></i></button></div>
+                        </div>
+                    </section>
+                    <div class="ia-voz-estado" id="iaVozEstado" hidden role="status"><span class="ia-voz-pulso"></span><span id="iaVozTexto">Micrófono listo</span></div>
+
+                    <div class="ia-chat-cuerpo">
+                        <!-- Historial: panel que se desliza sobre la conversación -->
+                        <aside class="ia-historial" id="iaHistorial" aria-label="Conversaciones recientes" aria-hidden="true">
+                            <div class="ia-historial-cab">
+                                <strong>Conversaciones recientes</strong>
+                                <button type="button" class="ia-icono-btn ia-icono-btn--sm" id="iaCerrarHistorial" aria-label="Cerrar historial"><i class="bi bi-x-lg" aria-hidden="true"></i></button>
+                            </div>
+                            <div class="ia-historial-lista" id="iaListaHistorial"></div>
+                        </aside>
+
+                        <div class="ia-hilo" id="iaHilo">
+                            <div class="ia-hilo-in" id="iaHiloIn">
+                                <!-- Estado inicial: bienvenida con sugerencias -->
+                                <div class="ia-bienvenida" id="iaBienvenida">
+                                    <div>
+                                        <h2 class="ia-bienvenida-titulo">¿Qué quieres saber hoy?</h2>
+                                        <p class="ia-bienvenida-texto">Pregunta por ventas, productos, servicios o proyecciones. Te respondo aquí y armo el análisis en el panel de resultados.</p>
+                                    </div>
+                                    <div class="ia-sugs" role="list">
+                                        <button type="button" class="ia-sug" role="listitem" data-pregunta="¿Cómo van las ventas de noviembre frente a octubre?">
+                                            <span class="ia-sug-icono"><i class="bi bi-graph-up-arrow" aria-hidden="true"></i></span>
+                                            <span><b>Ventas del mes</b><span class="ia-sug-desc">Compáralas con el mes anterior</span></span>
+                                        </button>
+                                        <button type="button" class="ia-sug" role="listitem" data-pregunta="¿Cuáles son los productos más vendidos este mes?">
+                                            <span class="ia-sug-icono"><i class="bi bi-trophy" aria-hidden="true"></i></span>
+                                            <span><b>Productos estrella</b><span class="ia-sug-desc">Ranking por unidades</span></span>
+                                        </button>
+                                        <button type="button" class="ia-sug" role="listitem" data-pregunta="¿Qué servicios son los más rentables?">
+                                            <span class="ia-sug-icono"><i class="bi bi-piggy-bank" aria-hidden="true"></i></span>
+                                            <span><b>Rentabilidad</b><span class="ia-sug-desc">Margen por servicio</span></span>
+                                        </button>
+                                        <button type="button" class="ia-sug" role="listitem" data-pregunta="Proyecta las ventas de los próximos 3 meses">
+                                            <span class="ia-sug-icono"><i class="bi bi-calendar-range" aria-hidden="true"></i></span>
+                                            <span><b>Proyección</b><span class="ia-sug-desc">Próximos 3 meses</span></span>
+                                        </button>
+                                        <button type="button" class="ia-sug ia-sug--ancho" role="listitem" data-pregunta="¿Qué alertas y oportunidades tiene el negocio esta semana?">
+                                            <span class="ia-sug-icono"><i class="bi bi-bell" aria-hidden="true"></i></span>
+                                            <span><b>Alertas y oportunidades</b><span class="ia-sug-desc">Lo que conviene revisar esta semana</span></span>
+                                        </button>
+                                    </div>
+                                </div>
+                                <!-- Los mensajes se agregan aquí con gerente-ia.js -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <footer class="ia-compositor">
+                        <div class="ia-compositor-in">
+                            <div class="ia-seguimiento" id="iaSeguimiento" aria-label="Preguntas sugeridas"></div>
+                            <div class="ia-entrada">
+                                <div class="ia-adjuntar">
+                                    <button type="button" class="ia-icono-btn ia-icono-btn--sm" id="iaBtnAdjuntar" aria-haspopup="true" aria-expanded="false" aria-controls="iaMenuAdjuntar" title="Más opciones" aria-label="Más opciones">
+                                        <i class="bi bi-paperclip" aria-hidden="true"></i>
+                                    </button>
+                                    <div class="ia-menu" id="iaMenuAdjuntar" role="menu" aria-label="Más opciones">
+                                        <button type="button" role="menuitem"><i class="bi bi-file-earmark-arrow-up" aria-hidden="true"></i>Adjuntar archivo</button>
+                                        <button type="button" role="menuitem"><i class="bi bi-calendar-range" aria-hidden="true"></i>Elegir periodo</button>
+                                        <button type="button" role="menuitem"><i class="bi bi-layers" aria-hidden="true"></i>Incluir comparación</button>
+                                    </div>
+                                </div>
+                                <label class="visually-hidden" for="iaTexto">Escribe tu consulta</label>
+                                <textarea id="iaTexto" rows="1" maxlength="400" placeholder="Escribe tu consulta" autocomplete="off"></textarea>
+                                <button type="button" class="ia-btn-llamada" id="iaBtnVoz" aria-pressed="false" title="Iniciar llamada de voz" aria-label="Iniciar llamada de voz"><i class="bi bi-telephone-fill" aria-hidden="true"></i></button>
+                                <button type="button" class="ia-enviar" id="iaBtnEnviar" disabled aria-label="Enviar consulta" title="Enviar">
+                                    <i class="bi bi-arrow-up" aria-hidden="true"></i>
+                                </button>
+                            </div>
+                            <p class="ia-aviso">La IA interpreta indicadores calculados por el sistema; no modifica tus registros.</p>
+                        </div>
+                    </footer>
+                    <div class="visually-hidden" id="iaAnuncio" role="status" aria-live="polite"></div>
+                </section>
+
+                <!-- ============ B. PANEL DE RESULTADOS Y ANÁLISIS ============ -->
+                <section class="ia-panel ia-results" id="iaResultados" aria-label="Resultados y análisis">
+                    <header class="ia-results-head" id="iaResCab">
+                        <div class="ia-results-titulo">
+                            <h6 class="admin-card-title mb-0"><i class="bi bi-bar-chart-line me-2" aria-hidden="true"></i><span id="iaResTituloTexto">Panel de análisis</span></h6>
+                            <p id="iaResSub">Aquí verás los resultados de tus consultas</p>
+                        </div>
+                        <span class="status-badge status-inactive ia-estado" id="iaResEstado"><i class="bi bi-circle" aria-hidden="true"></i><span class="ia-estado-txt">Esperando consulta</span></span>
+                    </header>
+
+                    <div class="ia-results-cuerpo" id="iaResCuerpo">
+                        <!-- Estado inicial del panel -->
+                        <div class="ia-vacio" id="iaVacio">
+                            <div class="ia-fantasma" aria-hidden="true">
+                                <div class="ia-f-kpi"><span class="ia-f-linea" style="width:45%"></span><span class="ia-f-linea ia-f-linea--fuerte" style="width:70%"></span></div>
+                                <div class="ia-f-kpi"><span class="ia-f-linea" style="width:55%"></span><span class="ia-f-linea ia-f-linea--fuerte" style="width:60%"></span></div>
+                                <div class="ia-f-kpi"><span class="ia-f-linea" style="width:40%"></span><span class="ia-f-linea ia-f-linea--fuerte" style="width:75%"></span></div>
+                                <div class="ia-f-grafico">
+                                    <span style="--h:38%;--i:0"></span><span style="--h:62%;--i:1"></span><span style="--h:48%;--i:2"></span><span style="--h:80%;--i:3"></span>
+                                    <span style="--h:56%;--i:4"></span><span style="--h:92%;--i:5" class="is-fuerte"></span><span style="--h:70%;--i:6"></span><span style="--h:100%;--i:7"></span>
+                                </div>
+                            </div>
+                            <div class="ia-vacio-texto">
+                                <h3>Tus análisis aparecerán aquí</h3>
+                                <p>Cuando hagas una consulta en el chat, este panel mostrará indicadores, gráficos y comparativas listos para revisar.</p>
+                            </div>
+                            <ul class="ia-vacio-tipos">
+                                <li><i class="bi bi-speedometer2" aria-hidden="true"></i>Indicadores</li>
+                                <li><i class="bi bi-bar-chart-line" aria-hidden="true"></i>Gráficos</li>
+                                <li><i class="bi bi-table" aria-hidden="true"></i>Tablas</li>
+                                <li><i class="bi bi-bell" aria-hidden="true"></i>Alertas</li>
+                            </ul>
+                            <p class="ia-vacio-guia"><i class="bi bi-arrow-left" aria-hidden="true"></i>Empieza con una sugerencia del chat</p>
+                            <button type="button" class="ia-vacio-ir" id="iaIrAlChat"><i class="bi bi-chat-dots" aria-hidden="true"></i>Ir a la conversación</button>
+                        </div>
+
+                        <!-- Estado de carga: esqueletos con la misma estructura que un análisis -->
+                        <div class="ia-board ia-skeleton" id="iaSkeleton" hidden aria-hidden="true">
+                            <div class="ia-kpis" data-n="4">
+                                <div class="ia-kpi"><span class="ia-sk" style="width:36px;height:36px"></span><span class="ia-sk" style="width:60%;height:22px"></span><span class="ia-sk" style="width:45%;height:10px"></span></div>
+                                <div class="ia-kpi"><span class="ia-sk" style="width:36px;height:36px"></span><span class="ia-sk" style="width:55%;height:22px"></span><span class="ia-sk" style="width:50%;height:10px"></span></div>
+                                <div class="ia-kpi"><span class="ia-sk" style="width:36px;height:36px"></span><span class="ia-sk" style="width:65%;height:22px"></span><span class="ia-sk" style="width:40%;height:10px"></span></div>
+                                <div class="ia-kpi"><span class="ia-sk" style="width:36px;height:36px"></span><span class="ia-sk" style="width:50%;height:22px"></span><span class="ia-sk" style="width:55%;height:10px"></span></div>
+                            </div>
+                            <div class="admin-card ia-card ia-span-7"><div class="admin-card-body"><span class="ia-sk" style="width:38%;height:14px;margin-bottom:16px"></span><span class="ia-sk" style="width:100%;height:190px"></span></div></div>
+                            <div class="admin-card ia-card ia-span-5"><div class="admin-card-body"><span class="ia-sk" style="width:46%;height:14px;margin-bottom:16px"></span><span class="ia-sk" style="width:100%;height:190px"></span></div></div>
+                            <div class="admin-card ia-card"><div class="admin-card-body"><span class="ia-sk" style="width:30%;height:14px;margin-bottom:16px"></span><span class="ia-sk" style="width:100%;height:12px;margin-bottom:10px"></span><span class="ia-sk" style="width:100%;height:12px;margin-bottom:10px"></span><span class="ia-sk" style="width:100%;height:12px"></span></div></div>
+                        </div>
+
+                        <!-- Análisis generado: lo construye gerente-ia.js con datos ficticios -->
+                        <div class="ia-board" id="iaBoard" hidden></div>
+                    </div>
+                </section>
+            </div>
+        </div>
+    </section>
+</body>
+</html>

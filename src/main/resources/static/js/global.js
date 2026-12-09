@@ -358,7 +358,7 @@ const SECCIONES_CARRUSEL = {
 };
 
 function navbarEsFijoEnViewport(navbar) {
-    if (!navbar) return false;
+    if (!navbar || navbar.classList.contains('navbar-sticky-oculta')) return false;
     const pos = window.getComputedStyle(navbar).position;
     if (pos === 'fixed') return true;
     if (pos !== 'sticky') return false;
@@ -666,10 +666,80 @@ function limpiarBackdropsSobrantes() {
     iniciarAuto();
 })();
 
-// Cambia la clase del navbar cuando la página se desplaza para ajustar estilos
-window.addEventListener('scroll', () => {
-    document.getElementById('navbar-principal')?.classList.toggle('navbar-scrolled', window.scrollY > 50);
-});
+// Controla el navbar inteligente: al bajar sale normalmente de su sitio y al subir reaparece arriba
+(function inicializarNavbarInteligente() {
+    let ultimoScrollY = Math.max(0, window.scrollY || 0);
+    let ticking = false;
+
+    function actualizarEstadoNavbar() {
+        ticking = false;
+        const navbar = document.getElementById('navbar-principal');
+        if (!navbar) return;
+
+        const scrollActual = Math.max(0, window.scrollY || 0);
+        const alturaNavbar = navbar.offsetHeight || 64;
+        const menuNav = document.getElementById('menuNav');
+        const menuAbierto = menuNav?.classList.contains('show') || menuNav?.classList.contains('collapsing');
+
+        navbar.classList.toggle('navbar-scrolled', scrollActual > 50);
+
+        if (menuAbierto) {
+            if (scrollActual > alturaNavbar) {
+                navbar.classList.remove('navbar-sticky-oculta');
+                navbar.classList.add('navbar-sticky-animar', 'navbar-sticky-visible');
+            }
+            ultimoScrollY = scrollActual;
+            return;
+        }
+
+        // En la parte superior vuelve limpiamente a su flujo normal
+        if (scrollActual <= 2) {
+            navbar.classList.remove('navbar-sticky-oculta', 'navbar-sticky-visible', 'navbar-sticky-animar', 'navbar-scrolled');
+            ultimoScrollY = scrollActual;
+            return;
+        }
+
+        const delta = scrollActual - ultimoScrollY;
+        const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+        const enReboteInferior = maxScroll > alturaNavbar && scrollActual >= maxScroll - 8;
+
+        // Al bajar desde arriba sin haber activado sticky, sale de pantalla de forma natural con la página
+        if (scrollActual <= alturaNavbar && !navbar.classList.contains('navbar-sticky-visible')) {
+            navbar.classList.remove('navbar-sticky-oculta', 'navbar-sticky-visible', 'navbar-sticky-animar');
+            ultimoScrollY = scrollActual;
+            return;
+        }
+
+        if (Math.abs(delta) < 6) return;
+
+        if (delta > 0) {
+            if (navbar.classList.contains('navbar-sticky-visible')) {
+                navbar.classList.add('navbar-sticky-animar');
+            } else {
+                navbar.classList.remove('navbar-sticky-animar');
+            }
+            navbar.classList.remove('navbar-sticky-visible');
+            navbar.classList.add('navbar-sticky-oculta');
+        } else if (!enReboteInferior) {
+            if (!navbar.classList.contains('navbar-sticky-oculta') && !navbar.classList.contains('navbar-sticky-visible')) {
+                navbar.classList.remove('navbar-sticky-animar');
+                navbar.classList.add('navbar-sticky-oculta');
+                void navbar.offsetHeight;
+            }
+            navbar.classList.add('navbar-sticky-animar', 'navbar-sticky-visible');
+            navbar.classList.remove('navbar-sticky-oculta');
+        }
+
+        ultimoScrollY = scrollActual;
+    }
+
+    window.addEventListener('scroll', () => {
+        if (!ticking) {
+            ticking = true;
+            window.requestAnimationFrame(actualizarEstadoNavbar);
+        }
+    }, { passive: true });
+})();
 
 // Manejo del 2FA (PIN de 8 dígitos) para la cuenta del Gerente Supremo
 let _credencialesPendientesSupremo = null;

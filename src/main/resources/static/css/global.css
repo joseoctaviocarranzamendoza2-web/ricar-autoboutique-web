@@ -41,11 +41,34 @@ body {
     background: var(--celeste);
 }
 
-/* Fondo, padding y transiciones del navbar */
+/* Fondo, padding y transiciones del navbar (normal en su sitio al bajar; fijo al hacer scroll hacia arriba) */
 #navbar-principal {
+    position: relative;
+    top: auto;
+    z-index: 1030;
     background-color: var(--azul-oscuro);
     padding: 0.55rem 0;
     transition: background-color .3s, box-shadow .3s;
+}
+
+#navbar-principal.navbar-sticky-animar {
+    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), background-color .3s, box-shadow .3s;
+}
+
+#navbar-principal.navbar-sticky-oculta {
+    position: sticky;
+    top: 0;
+    z-index: 1030;
+    transform: translateY(-100%);
+    pointer-events: none;
+}
+
+#navbar-principal.navbar-sticky-visible {
+    position: sticky;
+    top: 0;
+    z-index: 1030;
+    transform: translateY(0);
+    pointer-events: auto;
 }
 
 /* Fondo translúcido y sombra cuando se hace scroll */
@@ -75,14 +98,15 @@ body {
     line-height: 1;
 }
 
-/* Bloque de texto de marca agrupado como una unidad centrada junto al centro visual del icono */
-#navbar-principal .navbar-brand > div {
+/* Bloque de texto de marca agrupado como una unidad centrada junto al centro visual del icono (navbar y footer) */
+#navbar-principal .navbar-brand > div,
+.footer-marca > .footer-marca-texto {
     min-width: 0;
+    height: 38px;
     display: flex;
     flex-direction: column;
     justify-content: center;
     gap: 2px;
-    padding-bottom: 2px;
 }
 
 /* Texto principal de la marca (tamaño y peso) */
@@ -544,12 +568,18 @@ body {
     color: var(--celeste);
 }
 
-/* Sección CTA encima del footer (fondo y bordes de marca) */
-.footer-cta {
+/* Fondo continuo en el footer para evitar costuras subpíxel entre .footer-cta y .footer-body al hacer zoom */
+.footer-principal {
     background-color: var(--azul-oscuro);
     border-top: 3px solid var(--celeste);
+}
+
+/* Sección CTA encima del footer (bordes y espaciado internos sobre el fondo continuo del footer) */
+.footer-cta {
+    background-color: transparent;
+    border-top: none;
     border-bottom: none;
-    padding: 2rem 0 1.4rem;
+    padding: 2rem 0 0;
 }
 
 .footer-cta .container::after {
@@ -579,7 +609,8 @@ body {
     background: var(--blanco);
     font-size: 0.85rem;
     font-weight: 600;
-    padding: 0.45rem 1.1rem;
+    height: 34px;
+    padding: 0 1.1rem;
     border-radius: 8px;
     display: inline-flex;
     align-items: center;
@@ -617,10 +648,10 @@ body {
     }
 }
 
-/* Fondo oscuro y padding vertical */
+/* Fondo heredado sin cortes y padding vertical */
 .footer-body {
-    background-color: var(--azul-oscuro);
-    padding: 1.5rem 0 2rem;
+    background-color: transparent;
+    padding: 2rem 0;
 }
 
 /* Texto secundario con menor contraste */
@@ -629,6 +660,80 @@ body {
     font-size: 0.85rem;
     line-height: 1.7;
     text-align: justify;
+}
+
+/*
+ * From Uiverse.io by JaydipPrajapati1910 - https://uiverse.io/JaydipPrajapati1910/orange-cobra-47
+ * MIT License, Copyright (c) gagan-gv, gagan-gv (Gagan Chordia), JaydipPrajapati1910 (Jaydip Prajapati)
+ */
+/* Botón contenedor de redes sociales en el footer (celeste institucional en reposo y apertura blanca al pasar el cursor) */
+.footer-redes-btn {
+    position: relative;
+    width: 100%;
+    height: 34px;
+    border: none;
+    border-radius: 8px;
+    background-color: var(--blanco);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    cursor: pointer;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
+}
+
+.footer-redes-label {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    border-radius: 8px;
+    border: none;
+    background-color: var(--celeste);
+    color: var(--blanco);
+    font-size: 0.85rem;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    white-space: nowrap;
+    overflow: hidden;
+    transition: width 0.5s ease, opacity 0.35s ease;
+}
+
+.footer-redes-label i {
+    color: inherit;
+}
+
+.footer-redes-lista {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    width: 0;
+    margin: 0 auto;
+    opacity: 0;
+    display: flex;
+    align-items: center;
+    justify-content: stretch;
+    background: var(--blanco);
+    overflow: hidden;
+    pointer-events: none;
+    transition: width 0.4s ease, opacity 0.35s ease;
+}
+
+.footer-redes-btn:hover .footer-redes-label,
+.footer-redes-btn:focus-within .footer-redes-label {
+    width: 0;
+    opacity: 0;
+}
+
+.footer-redes-btn:hover .footer-redes-lista,
+.footer-redes-btn:focus-within .footer-redes-lista {
+    z-index: 3;
+    width: 100%;
+    opacity: 1;
+    pointer-events: auto;
 }
 
 /* Caja cuadrada centrada con borde sutil */
@@ -651,6 +756,74 @@ body {
     background: var(--celeste);
     color: var(--blanco);
     border-color: var(--celeste);
+}
+
+/*
+ * From Uiverse.io by javierBarroso - https://uiverse.io/javierBarroso/ancient-badger-33
+ * MIT License, Copyright (c) Medisetti-Venkata-Saikiran (Sai Kiran), javierBarroso (Javier Barroso)
+ */
+.footer-redes-lista .footer-social {
+    position: relative;
+    overflow: hidden;
+    flex: 0 0 25%;
+    width: 25%;
+    height: 100%;
+    border: none;
+    border-radius: 0;
+    background: transparent;
+    color: var(--azul-oscuro);
+    font-size: 1.15rem;
+    transition: color 0.3s ease;
+}
+
+.footer-redes-lista .footer-social::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    transform: translateY(100%);
+    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.footer-redes-lista .footer-social > i,
+.footer-redes-lista .footer-social > svg {
+    position: relative;
+    z-index: 1;
+}
+
+.footer-redes-lista .footer-social-svg-fb {
+    height: 1.1rem;
+    width: auto;
+    display: block;
+}
+
+.footer-redes-lista .footer-social-fb::before {
+    background: #316ff6;
+}
+
+.footer-redes-lista .footer-social-ig::before {
+    background: linear-gradient(72.44deg, #ff7a00 11.92%, #ff0169 51.56%, #d300c5 85.69%);
+}
+
+.footer-redes-lista .footer-social-tt::before {
+    background: linear-gradient(135deg, #00f2ea 0%, #010101 28%, #010101 72%, #ff0050 100%);
+}
+
+.footer-redes-lista .footer-social-wsp::before {
+    background: #25d366;
+}
+
+.footer-redes-lista .footer-social:hover,
+.footer-redes-lista .footer-social:focus-visible {
+    background: transparent;
+    color: var(--blanco);
+    border: none;
+    transform: none;
+}
+
+.footer-redes-lista .footer-social:hover::before,
+.footer-redes-lista .footer-social:focus-visible::before {
+    transform: translateY(0);
 }
 
 /* Título de columna en footer (uppercase y linea inferior) */
@@ -717,6 +890,29 @@ body {
     font-size: 0.85rem;
     color: rgba(255, 255, 255, 0.6);
 }
+
+@media (min-width: 992px) {
+    .footer-links,
+    .footer-contacto {
+        justify-content: space-between;
+        gap: 0;
+    }
+
+    .footer-links {
+        height: 144px;
+    }
+
+    .footer-contacto {
+        height: 148px;
+    }
+
+    .footer-contacto li:last-child {
+        height: 28px;
+        line-height: 28px;
+    }
+}
+
+
 
 /* Caja para iconos de contacto (fondo tenue y centrado) */
 .footer-contacto-icono {
@@ -1439,7 +1635,7 @@ body.modal-open {
    ======================================================== */
 *, *::before, *::after { box-sizing: border-box; }
 
-html, body { max-width: 100%; overflow-x: hidden; }
+html, body { max-width: 100%; overflow-x: clip; }
 img, svg, video, canvas { max-width: 100%; height: auto; }
 button, input, select, textarea { max-width: 100%; }
 button, .btn, a { touch-action: manipulation; }
@@ -1500,7 +1696,7 @@ button, .btn, a { touch-action: manipulation; }
     .img-carrusel { height: clamp(220px, 58vw, 320px); }
     .badge-top { right: 0; }
     .badge-bottom { left: 0; }
-    .footer-body { padding-top: 1.5rem; }
+    .footer-body { padding-top: 2rem; }
     .footer-desc { text-align: left; }
     .footer-bottom .row { text-align: center; }
     .footer-bottom .row > * { justify-content: center !important; }
@@ -1560,7 +1756,7 @@ button, .btn, a { touch-action: manipulation; }
     html,
     body {
         max-width: 100%;
-        overflow-x: hidden;
+        overflow-x: clip;
     }
 
     img,
@@ -1784,7 +1980,7 @@ button, .btn, a { touch-action: manipulation; }
     }
 
     .footer-body {
-        padding-top: 1.5rem;
+        padding-top: 2rem;
     }
 
     .footer-desc {

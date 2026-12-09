@@ -13,7 +13,7 @@
     <!-- global.css: Estilos compartidos entre todas las páginas públicas; incluye variables de color y utilidades -->
     <link th:href="@{/css/global.css(v='6.48')}" rel="stylesheet">
     <!-- inicio.css: Estilos específicos de la página inicio (hero, carrusel, badges) -->
-    <link th:href="@{/css/navbar/inicio.css(v='1.61')}" rel="stylesheet">
+    <link th:href="@{/css/navbar/inicio.css(v='1.73')}" rel="stylesheet">
     <!-- Favicon del sitio -->
     <link rel="icon" th:href="@{/img/icono/icon.png}" type="image/png">
 </head>
@@ -126,56 +126,10 @@
                     <h2 class="titulo-seccion titulo-seccion-animado mt-2">Nuestros Servicios</h2>
                     <p class="subtitulo-seccion">Soluciones completas para el mantenimiento y reparación de tu vehículo</p>
                 </div>
-                <!-- Sección de servicios destacados: Descripción rápida de ofertas para guiar al usuario hacia servicios clave -->
-                <div class="row g-4">
-                    <div class="col-sm-6 col-lg-4">
-                        <div class="card-servicio h-100">
-                            <div class="card-servicio-icono"><i class="bi bi-droplet-fill"></i></div>
-                            <h5>Cambio de Aceite</h5>
-                            <p>Aceites sintéticos, semisintéticos y minerales para todo tipo de motor. Rápido y con garantía.</p>
-                            <a th:href="@{/servicios}" class="btn-link-servicio">Ver más <i class="bi bi-arrow-right"></i></a>
-                        </div>
-                    </div>
-                    <div class="col-sm-6 col-lg-4">
-                        <div class="card-servicio h-100">
-                            <div class="card-servicio-icono"><i class="bi bi-battery-charging"></i></div>
-                            <h5>Sistema Eléctrico</h5>
-                            <p>Diagnóstico y reparación del sistema eléctrico, batería, alternador y luces del vehículo.</p>
-                            <a th:href="@{/servicios}" class="btn-link-servicio">Ver más <i class="bi bi-arrow-right"></i></a>
-                        </div>
-                    </div>
-                    <div class="col-sm-6 col-lg-4">
-                        <div class="card-servicio h-100">
-                            <div class="card-servicio-icono"><i class="bi bi-gear-fill"></i></div>
-                            <h5>Mantenimiento General</h5>
-                            <p>Revisión completa de frenos, suspensión, filtros y correas. Tu auto en perfectas condiciones.</p>
-                            <a th:href="@{/servicios}" class="btn-link-servicio">Ver más <i class="bi bi-arrow-right"></i></a>
-                        </div>
-                    </div>
-                    <div class="col-sm-6 col-lg-4">
-                        <div class="card-servicio h-100">
-                            <div class="card-servicio-icono"><i class="bi bi-speedometer2"></i></div>
-                            <h5>Diagnóstico Computarizado</h5>
-                            <p>Escáner OBD para detectar fallas en el sistema electrónico con equipos de última generación.</p>
-                            <a th:href="@{/servicios}" class="btn-link-servicio">Ver más <i class="bi bi-arrow-right"></i></a>
-                        </div>
-                    </div>
-                    <div class="col-sm-6 col-lg-4">
-                        <div class="card-servicio h-100">
-                            <div class="card-servicio-icono"><i class="bi bi-arrows-angle-expand"></i></div>
-                            <h5>Alineación y Balanceo</h5>
-                            <p>Mayor estabilidad, seguridad y ahorro de combustible. Servicio preciso con tecnología digital.</p>
-                            <a th:href="@{/servicios}" class="btn-link-servicio">Ver más <i class="bi bi-arrow-right"></i></a>
-                        </div>
-                    </div>
-                    <div class="col-sm-6 col-lg-4">
-                        <div
-                            class="card-servicio card-servicio-cta h-100 d-flex flex-column align-items-center justify-content-center text-center">
-                            <i class="bi bi-calendar-check-fill fs-1 mb-3" style="color: var(--celeste);"></i>
-                            <h5 class="text-white">¿Necesitas otro servicio?</h5>
-                            <p style="color: rgba(255,255,255,0.75);">Contáctanos y encontraremos la mejor solución para tu vehículo.</p>
-                            <a th:href="@{/contacto}" class="btn btn-light fw-bold px-4 mt-2" style="color: var(--azul-oscuro);"><i class="bi bi-whatsapp me-2 text-success"></i>Contáctanos</a>
-                        </div>
+                <!-- Servicios más usados: Renderizados dinámicamente desde la BD vía inicio.js + tarjeta Personalizado -->
+                <div class="row g-4" id="gridServiciosDestacados">
+                    <div class="col-12 text-center py-4 text-muted">
+                        <div class="spinner-border spinner-border-sm text-primary me-2"></div>Cargando servicios destacados...
                     </div>
                 </div>
             </div>
@@ -266,64 +220,69 @@
                 </div>
             </div>
         </section>
-        <!-- Sección de testimonios: Muestra opiniones reales de clientes y refuerza la confianza en la marca -->
+        <!-- Sección de testimonios: Carrusel 2D continuo de opiniones reales de clientes con bordes desvanecidos -->
         <section class="seccion-testimonios py-5" style="background-color: var(--color-fondo-suave);">
             <div class="container">
                 <div class="text-center mb-5">
                     <span class="etiqueta-seccion etiqueta-seccion-destacada">Lo que dicen nuestros clientes</span>
                     <h2 class="titulo-seccion titulo-seccion-animado mt-2">Testimonios reales</h2>
                 </div>
-                <div class="row g-4" id="gridTestimonios">
-                    <div class="col-md-4">
-                        <div class="card-testimonio h-100">
-                            <div class="estrellas mb-3">
-                                <i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i>
-                                <i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i>
-                                <i class="bi bi-star-fill"></i>
+                <div class="carrusel-comentarios-wrapper" id="carruselComentariosWrapper" aria-label="Carrusel de testimonios de clientes (mantén presionado con el clic para pausar)">
+                    <div class="carrusel-comentarios-pista" id="carruselComentariosPista">
+                        <div class="carrusel-comentarios-grupo" id="gridTestimonios">
+                            <div class="carrusel-comentario-item">
+                                <div class="card-testimonio h-100" style="--color-card: 86, 174, 232;">
+                                    <div class="estrellas mb-3">
+                                        <i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i>
+                                        <i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i>
+                                        <i class="bi bi-star-fill"></i>
+                                    </div>
+                                    <p style="text-align: justify;">"Excelente atención. Llevé mi Corolla para cambio de aceite y me revisaron los frenos sin costo adicional. Muy profesionales."</p>
+                                    <div class="testimonio-autor">
+                                        <div class="testimonio-avatar">CR</div>
+                                        <div>
+                                            <strong>Carlos Ríos</strong>
+                                            <span class="d-block text-muted" style="font-size:.78rem;">Toyota Corolla 2019</span>
+                                        </div>
+                                    </div>
+                                </div>
                             </div>
-                            <p style="text-align: justify;">"Excelente atención. Llevé mi Corolla para cambio de aceite y me revisaron los frenos sin costo adicional. Muy profesionales."</p>
-                            <div class="testimonio-autor">
-                                <div class="testimonio-avatar">CR</div>
-                                <div>
-                                    <strong>Carlos Ríos</strong>
-                                    <span class="d-block text-muted" style="font-size:.78rem;">Toyota Corolla 2019</span>
+                            <div class="carrusel-comentario-item">
+                                <div class="card-testimonio h-100" style="--color-card: 21, 101, 192;">
+                                    <div class="estrellas mb-3">
+                                        <i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i>
+                                        <i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i>
+                                        <i class="bi bi-star-fill"></i>
+                                    </div>
+                                    <p style="text-align: justify;">"Muy buen servicio, me diagnosticaron un problema eléctrico que en otro taller no encontraron. Rápido y con garantía."</p>
+                                    <div class="testimonio-autor">
+                                        <div class="testimonio-avatar">MT</div>
+                                        <div>
+                                            <strong>María Torres</strong>
+                                            <span class="d-block text-muted" style="font-size:.78rem;">Hyundai Tucson 2021</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="carrusel-comentario-item">
+                                <div class="card-testimonio h-100" style="--color-card: 14, 165, 233;">
+                                    <div class="estrellas mb-3">
+                                        <i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i>
+                                        <i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i>
+                                        <i class="bi bi-star-half"></i>
+                                    </div>
+                                    <p style="text-align: justify;">"Compré herramientas y repuestos aquí. Tienen todo a buen precio y el personal sabe mucho de lo que vende. Recomendado."</p>
+                                    <div class="testimonio-autor">
+                                        <div class="testimonio-avatar">JH</div>
+                                        <div>
+                                            <strong>Jorge Huanca</strong>
+                                            <span class="d-block text-muted" style="font-size:.78rem;">Nissan Sentra 2020</span>
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
                         </div>
-                    </div>
-                    <div class="col-md-4">
-                        <div class="card-testimonio h-100">
-                            <div class="estrellas mb-3">
-                                <i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i>
-                                <i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i>
-                                <i class="bi bi-star-fill"></i>
-                            </div>
-                            <p style="text-align: justify;">"Muy buen servicio, me diagnosticaron un problema eléctrico que en otro taller no encontraron. Rápido y con garantía."</p>
-                            <div class="testimonio-autor">
-                                <div class="testimonio-avatar">MT</div>
-                                <div>
-                                    <strong>María Torres</strong>
-                                    <span class="d-block text-muted" style="font-size:.78rem;">Hyundai Tucson 2021</span>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col-md-4">
-                        <div class="card-testimonio h-100">
-                            <div class="estrellas mb-3">
-                                <i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i>
-                                <i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i>
-                                <i class="bi bi-star-half"></i>
-                            </div>
-                            <p style="text-align: justify;">"Compré herramientas y repuestos aquí. Tienen todo a buen precio y el personal sabe mucho de lo que vende. Recomendado."</p>
-                            <div class="testimonio-autor">
-                                <div class="testimonio-avatar">JH</div>
-                                <div>
-                                    <strong>Jorge Huanca</strong>
-                                    <span class="d-block text-muted" style="font-size:.78rem;">Nissan Sentra 2020</span>
-                                </div>
-                            </div>
-                        </div>
+                        <div class="carrusel-comentarios-grupo" id="gridTestimoniosClon" aria-hidden="true"></div>
                     </div>
                 </div>
                 <div class="text-center mt-5">
@@ -396,6 +355,6 @@
     <!-- global.js: Scripts compartidos de interacción general, validación de formularios y comportamientos de navbar -->
     <script th:src="@{/js/global.js(v='5.4')}"></script>
     <!-- inicio.js: Lógica de comportamiento específica de la página de inicio -->
-    <script th:src="@{/js/navbar/inicio.js(v='1.8')}"></script>
+    <script th:src="@{/js/navbar/inicio.js(v='2.1')}"></script>
 </body>
 </html>

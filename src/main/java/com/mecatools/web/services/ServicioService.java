@@ -1,10 +1,13 @@
 package com.mecatools.web.services;
 
+import com.mecatools.web.dto.ServicioMasUsadoDTO;
 import com.mecatools.web.models.CategoriaServicio;
 import com.mecatools.web.models.Servicio;
 import com.mecatools.web.repositories.CategoriaServicioRepository;
 import com.mecatools.web.repositories.ServicioRepository;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 import java.util.NoSuchElementException;
 import java.util.Optional;
@@ -30,6 +33,21 @@ public class ServicioService {
     // Método para listar todos los servicios activos en la base de datos.
     public List<Servicio> listarActivos() {
         return servicioRepository.findByEstado("Activo");
+    }
+
+    // Lista los 5 servicios activos más solicitados para la sección destacada de inicio
+    @Transactional(readOnly = true)
+    public List<ServicioMasUsadoDTO> listarMasUsadosActivos() {
+        return servicioRepository.findTopUsedActive(PageRequest.of(0, 5)).stream()
+                .map(servicio -> new ServicioMasUsadoDTO(
+                        servicio.getId(),
+                        servicio.getNombre(),
+                        servicio.getPrecioBase(),
+                        servicio.getDuracionHoras(),
+                        servicio.getDescripcion(),
+                        servicio.getImagen(),
+                        servicio.getCategoria()))
+                .toList();
     }
 
     // Método para obtener un servicio por su ID.

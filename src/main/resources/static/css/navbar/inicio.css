@@ -89,76 +89,374 @@
     margin: 0 auto;
 }
 
-/* Contenedor de servicio (fondo, borde y padding) */
-.card-servicio {
-    background: #fff;
-    border: 1px solid #e2e8f0;
-    border-radius: 16px;
-    padding: 2rem 1.5rem;
-    transition: transform 0.25s, box-shadow 0.25s, border-color 0.25s;
+/*
+ * From Uiverse.io by ElSombrero2 - https://uiverse.io/ElSombrero2/tricky-robin-67
+ * MIT License, Copyright (c) ElSombrero2 (Rakotondrasoa Nirilala)
+ */
+/* Flip card 3D para la sección de servicios destacados en inicio */
+.card-servicio-flip {
+    width: 100%;
+    height: 290px;
+    perspective: 1000px;
+    overflow: visible;
 }
 
-/* Elevación y color de borde al hover */
-.card-servicio:hover {
-    transform: translateY(-6px);
-    box-shadow: 0 12px 32px rgba(21, 101, 192, 0.12);
-    border-color: var(--celeste);
-}
-
-/* Contenedor del icono (centrado, radio) */
-.card-servicio-icono {
-    width: 56px;
-    height: 56px;
-    background: rgba(86, 174, 232, 0.12);
+.card-servicio-flip-inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    transform-style: preserve-3d;
+    transition: transform 450ms ease;
+    box-shadow: 0 10px 26px rgba(10, 61, 107, 0.16);
     border-radius: 14px;
+}
+
+.card-servicio-flip:hover .card-servicio-flip-inner,
+.card-servicio-flip:focus-within .card-servicio-flip-inner,
+.card-servicio-flip.is-flipped .card-servicio-flip-inner {
+    transform: rotateY(180deg);
+}
+
+.card-servicio-flip-front,
+.card-servicio-flip-back {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    border-radius: 14px;
+    overflow: hidden;
+    background-color: var(--azul-oscuro-institucional, #061e36);
+}
+
+.card-servicio-flip-front {
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 1.5rem;
+}
+
+.card-servicio-flip-front-body {
+    position: absolute;
+    inset: 0;
+    border-radius: 14px;
+    overflow: hidden;
+    background: linear-gradient(135deg, #061e36 0%, var(--azul-oscuro) 60%, var(--azul-medio) 100%);
+    background-size: cover;
+    background-position: center;
+    padding: 1.15rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    color: var(--blanco);
+}
+
+.card-servicio-flip-front-body::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    background: linear-gradient(
+        180deg,
+        rgba(10, 25, 47, 0.45) 0%,
+        rgba(10, 25, 47, 0.08) 40%,
+        rgba(10, 25, 47, 0.65) 100%
+    );
+    pointer-events: none;
+}
+
+.card-servicio-flip-front-body > * {
+    position: relative;
+    z-index: 1;
+}
+
+.card-servicio-flip-icono {
+    width: 46px;
+    height: 46px;
+    border-radius: 12px;
+    background: var(--azul-oscuro-institucional, #061e36);
+    border: 1px solid rgba(86, 174, 232, 0.5);
+    color: var(--blanco);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.35rem;
+    align-self: flex-start;
+}
+
+.card-servicio-flip-titulo-frente {
+    position: relative;
+    isolation: isolate;
+    width: calc(100% + 2.3rem);
+    margin: auto -1.15rem;
+    padding: 0.75rem 1.5rem;
+    background: var(--azul-oscuro-institucional, #061e36);
+    border: 1px solid var(--celeste);
+    clip-path: polygon(
+        0 18%, 8% 18%, 6% 0, 94% 0, 92% 18%, 100% 18%,
+        96% 50%, 100% 82%, 92% 82%, 94% 100%, 6% 100%,
+        8% 82%, 0 82%, 4% 50%
+    );
+    text-align: center;
+    font-size: 1.15rem;
+    font-weight: 800;
+    color: var(--blanco);
+    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
+    line-height: 1.3;
+}
+
+.card-servicio-flip-precio {
+    align-self: flex-end;
+    background: var(--azul-oscuro-institucional, #061e36);
+    border: 1px solid rgba(86, 174, 232, 0.5);
+    color: var(--blanco);
+    font-size: 0.92rem;
+    font-weight: 800;
+    padding: 0.3rem 0.75rem;
+    border-radius: 999px;
+}
+
+/* Parte delantera de la tarjeta Personalizado */
+.card-servicio-flip-personalizado-front {
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 1rem;
+    background: linear-gradient(135deg, #061e36 0%, var(--azul-oscuro) 55%, var(--azul-medio) 100%);
+}
+
+.card-servicio-flip-personalizado-front::after {
+    background: radial-gradient(circle at top right, rgba(86, 174, 232, 0.18), transparent 65%);
+}
+
+.card-servicio-flip-icono-grande {
+    width: 72px;
+    height: 72px;
+    border-radius: 18px;
+    background: rgba(86, 174, 232, 0.18);
+    border: 1px solid rgba(86, 174, 232, 0.45);
     color: var(--celeste);
-    margin-bottom: 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2.35rem;
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.25);
 }
 
-/* Título del servicio (peso y tamaño) */
-.card-servicio h5 {
+.card-servicio-flip-cta-texto {
+    font-size: 1.1rem;
+    font-weight: 800;
+    color: var(--blanco);
+    letter-spacing: 0.2px;
+}
+
+/* Parte trasera (detalles y acción al voltear) */
+.card-servicio-flip-back {
+    transform: rotateY(180deg);
+    color: var(--blanco);
+    background: #08233f;
+    pointer-events: none;
+}
+
+.card-servicio-flip:hover .card-servicio-flip-back,
+.card-servicio-flip:focus-within .card-servicio-flip-back,
+.card-servicio-flip.is-flipped .card-servicio-flip-back {
+    pointer-events: auto;
+}
+
+.card-servicio-flip-orbs {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+}
+
+.card-servicio-flip-orb {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(18px);
+    animation: floating 2600ms infinite ease-in-out;
+}
+
+.card-servicio-flip-orb.orb-1 {
+    width: 95px;
+    height: 95px;
+    top: -15px;
+    left: -15px;
+    background-color: var(--celeste);
+    opacity: 0.55;
+}
+
+.card-servicio-flip-orb.orb-2 {
+    width: 55px;
+    height: 55px;
+    top: 25px;
+    right: 18px;
+    background-color: #2aa3ef;
+    opacity: 0.5;
+    animation-delay: -1800ms;
+}
+
+.card-servicio-flip-orb.orb-3 {
+    width: 140px;
+    height: 140px;
+    bottom: -40px;
+    right: -20px;
+    background-color: var(--azul-medio);
+    opacity: 0.65;
+    animation-delay: -800ms;
+}
+
+@keyframes floating {
+    0% {
+        transform: translateY(0px);
+    }
+    50% {
+        transform: translateY(10px);
+    }
+    100% {
+        transform: translateY(0px);
+    }
+}
+
+.card-servicio-flip-back-panel {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    height: 100%;
+    padding: 1.2rem;
+    background: rgba(6, 30, 54, 0.72);
+    backdrop-filter: blur(6px);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    text-align: center;
+}
+
+.card-servicio-flip-titulo-atras {
     font-size: 1rem;
-    font-weight: 700;
-    color: var(--oscuro);
-    margin-bottom: 0.5rem;
+    font-weight: 800;
+    color: var(--blanco);
+    margin: 0;
+    text-align: center;
 }
 
-/* Texto descriptivo con altura de línea */
-.card-servicio p {
-    font-size: 0.87rem;
-    color: #6c7d8e;
-    line-height: 1.65;
+.card-servicio-flip-desc {
+    font-size: 0.84rem;
+    color: rgba(255, 255, 255, 0.82);
+    line-height: 1.55;
+    margin: 0.6rem 0;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
     flex-grow: 1;
 }
 
-/* Enlace CTA con gap animado */
-.btn-link-servicio {
-    display: inline-flex;
+.card-servicio-flip-meta {
+    display: flex;
     align-items: center;
-    gap: 6px;
-    font-size: 0.83rem;
-    font-weight: 700;
-    color: var(--azul-medio);
-    text-decoration: none;
-    margin-top: 0.75rem;
-    transition: gap 0.2s, color 0.2s;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.45rem 0.65rem;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(86, 174, 232, 0.25);
+    font-size: 0.76rem;
 }
 
-/* Cambio de color y separación */
-.btn-link-servicio:hover {
-    color: var(--celeste);
+.card-servicio-flip-cat {
+    color: #9ed7ff;
+    font-weight: 700;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.card-servicio-flip-hora {
+    color: var(--blanco);
+    font-weight: 600;
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+.btn-servicio-flip-ver {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    margin-top: 0.75rem;
+    padding: 0.42rem 1.15rem;
+    border-radius: 8px;
+    background: var(--celeste);
+    color: var(--blanco);
+    font-size: 0.84rem;
+    font-weight: 700;
+    text-decoration: none;
+    transition: background-color 0.2s, gap 0.2s, transform 0.2s;
+}
+
+.btn-servicio-flip-ver:hover,
+.btn-servicio-flip-ver:focus-visible {
+    background: var(--azul-medio);
+    color: var(--blanco);
     gap: 10px;
 }
 
-/* Botón CTA con degradado de marca */
-.card-servicio-cta {
-    background: linear-gradient(135deg, var(--azul-oscuro) 0%, var(--azul-medio) 100%);
-    border: none;
-    cursor: default;
+.card-servicio-flip-acciones-custom {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.55rem;
+    justify-content: center;
+    margin-top: 0.65rem;
+}
+
+.btn-flip-personalizado,
+.btn-flip-whatsapp {
+    flex: 1 1 130px;
+    height: 36px;
+    border-radius: 8px;
+    font-size: 0.83rem;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    transition: transform 0.2s, filter 0.2s, background-color 0.2s;
+}
+
+.btn-flip-personalizado {
+    background: var(--celeste);
+    color: var(--blanco);
+    border: 1px solid var(--celeste);
+}
+
+.btn-flip-personalizado:hover,
+.btn-flip-personalizado:focus-visible {
+    background: var(--azul-medio);
+    border-color: var(--azul-medio);
+    color: var(--blanco);
+}
+
+.btn-flip-whatsapp {
+    background: #25d366;
+    color: var(--blanco);
+    border: 1px solid #25d366;
+}
+
+.btn-flip-whatsapp:hover,
+.btn-flip-whatsapp:focus-visible {
+    background: #1ebe5b;
+    border-color: #1ebe5b;
+    color: var(--blanco);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .card-servicio-flip-inner,
+    .card-servicio-flip-orb {
+        animation: none;
+        transition: none;
+    }
 }
 
 /*
@@ -405,6 +703,17 @@
 }
 
 @media (hover: none) {
+    .card-producto-img,
+    .card-producto:hover .card-producto-img,
+    .card-producto:focus-within .card-producto-img {
+        height: 250px;
+    }
+
+    .card-producto:hover,
+    .card-producto:focus-within {
+        transform: none;
+    }
+
     .card-producto-acciones {
         max-height: 34px;
         margin-top: 1rem;
@@ -683,27 +992,77 @@
     }
 }
 
-/* Tarjeta de testimonio con padding */
-.card-testimonio {
-    background: #fff;
-    border: 1px solid #e2e8f0;
-    border-radius: 16px;
-    padding: 1.6rem;
-    transition: box-shadow 0.2s;
+/*
+ * From Uiverse.io by ilkhoeri - https://uiverse.io/ilkhoeri/swift-panda-38
+ * MIT License, Copyright (c) ilkhoeri (ilkhoeri)
+ */
+/* Carrusel continuo 2D de comentarios (izquierda a derecha) con desvanecido lateral y arrastre */
+.carrusel-comentarios-wrapper {
+    position: relative;
+    width: 100%;
+    overflow: hidden;
+    padding: 0.75rem 0 1rem;
+    cursor: grab;
+    touch-action: pan-y;
+    -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 8%, #000 92%, transparent 100%);
+    mask-image: linear-gradient(to right, transparent 0%, #000 8%, #000 92%, transparent 100%);
 }
 
-/* Tarjeta de testimonio con padding */
-.card-testimonio {
-    background: #fff;
-    border: 1px solid #e2e8f0;
-    border-radius: 16px;
-    padding: 1.6rem;
-    transition: box-shadow 0.2s;
+.carrusel-comentarios-wrapper.carrusel-pausado,
+.carrusel-comentarios-wrapper.carrusel-pausado .carrusel-comentario-item {
+    cursor: grabbing;
+    user-select: none;
+    -webkit-user-select: none;
 }
 
-/* Resalta sombra al pasar cursor */
-.card-testimonio:hover {
-    box-shadow: 0 8px 24px rgba(21, 101, 192, 0.09);
+.carrusel-comentarios-pista {
+    display: flex;
+    align-items: stretch;
+    width: max-content;
+    will-change: transform;
+}
+
+.carrusel-comentarios-grupo {
+    display: flex;
+    align-items: stretch;
+    gap: 1.5rem;
+    padding-right: 1.5rem;
+    flex-shrink: 0;
+}
+
+.carrusel-comentario-item {
+    flex: 0 0 360px;
+    width: 360px;
+    display: flex;
+}
+
+/* Tarjeta 2D de testimonio inspirada en las tarjetas de acento Uiverse */
+.card-testimonio {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    background-color: #ffffff;
+    background-image: radial-gradient(
+        circle at top right,
+        rgba(var(--color-card, 86, 174, 232), 0.16) 0%,
+        rgba(var(--color-card, 86, 174, 232), 0.05) 55%,
+        rgba(255, 255, 255, 0.98) 100%
+    );
+    border: 2px solid rgba(var(--color-card, 86, 174, 232), 0.45);
+    border-radius: 16px;
+    padding: 1.6rem;
+    transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+}
+
+/* Resalta borde y sombra al pasar el cursor o sostener con clic */
+.card-testimonio:hover,
+.carrusel-comentario-item.carrusel-item-sostenido .card-testimonio {
+    border-color: rgba(var(--color-card, 86, 174, 232), 0.9);
+    box-shadow: 0 10px 26px rgba(var(--color-card, 21, 101, 192), 0.18);
+}
+
+.carrusel-comentario-item.carrusel-item-sostenido .card-testimonio {
+    transform: translateY(-2px) scale(1.015);
 }
 
 /* Texto en cursiva y mayor interlineado */
@@ -728,7 +1087,7 @@
     align-items: center;
     gap: 12px;
     margin-top: 1.2rem;
-    border-top: 1px solid #f1f5f9;
+    border-top: 1px solid rgba(var(--color-card, 86, 174, 232), 0.18);
     padding-top: 1rem;
 }
 
@@ -752,6 +1111,14 @@
     font-size: 0.88rem;
     color: var(--oscuro);
 }
+
+@media (max-width: 991.98px) {
+    .carrusel-comentario-item {
+        flex: 0 0 320px;
+        width: 320px;
+    }
+}
+
 @media (max-width: 767.98px) {
     .card-servicio,
     .card-testimonio,
@@ -767,5 +1134,30 @@
     #gridProductosDestacados > *,
     #gridTestimonios > * {
         min-width: 0;
+    }
+}
+
+@media (max-width: 575.98px) {
+    .carrusel-comentarios-wrapper {
+        -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 6%, #000 94%, transparent 100%);
+        mask-image: linear-gradient(to right, transparent 0%, #000 6%, #000 94%, transparent 100%);
+    }
+
+    .carrusel-comentario-item {
+        flex: 0 0 280px;
+        width: 280px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .carrusel-comentarios-wrapper {
+        overflow-x: auto;
+        cursor: default;
+        -webkit-mask-image: none;
+        mask-image: none;
+    }
+
+    #gridTestimoniosClon {
+        display: none;
     }
 }

@@ -1,5 +1,6 @@
 package com.mecatools.web.api;
 
+import com.mecatools.web.dto.ServicioMasUsadoDTO;
 import com.mecatools.web.models.Servicio;
 import com.mecatools.web.services.ServicioService;
 import jakarta.validation.Valid;
@@ -34,6 +35,12 @@ public class ServicioApiController {
     @GetMapping("/activos")
     public ResponseEntity<List<Servicio>> listarActivos() {
         return ResponseEntity.ok(servicioService.listarActivos());
+    }
+
+    // Devuelve hasta los 5 servicios activos más utilizados para mostrarlos en la vista de inicio
+    @GetMapping("/mas-usados")
+    public ResponseEntity<List<ServicioMasUsadoDTO>> listarMasUsados() {
+        return ResponseEntity.ok(servicioService.listarMasUsadosActivos());
     }
 
     // Método para obtener un servicio por su ID. Devuelve una respuesta HTTP con el estado OK y el servicio encontrado, o un estado Not Found si no se encuentra.

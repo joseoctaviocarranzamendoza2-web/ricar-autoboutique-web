@@ -1,0 +1,315 @@
+<!-- Página pública de Política de Privacidad: Tratamiento de datos personales (Ley N.° 29733), seguridad e información fiscal de RICAR AUTOBOUTIQUE S.A.C. -->
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Política de Privacidad | RICAR AUTOBOUTIQUE S.A.C.</title>
+    <!-- Bootstrap 5.3.3 CDN -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons 1.11.3 CDN -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <!-- global.css: Estilos compartidos del sitio -->
+    <link th:href="@{/css/global.css(v='6.48')}" rel="stylesheet">
+    <!-- terminos.css: Estilos institucionales reutilizados para documentos legales -->
+    <link th:href="@{/css/navbar/terminos.css(v='1.0')}" rel="stylesheet">
+    <!-- Favicon institucional -->
+    <link rel="icon" th:href="@{/img/icono/icon.png}" type="image/png">
+</head>
+<body class="d-flex flex-column min-vh-100">
+    <!-- Navbar compartido -->
+    <div th:replace="~{fragments/navbar :: navbar}"></div>
+
+    <!-- Hero institucional -->
+    <section class="hero-terminos">
+        <div class="hero-terminos-overlay"></div>
+        <div class="container hero-terminos-contenido">
+            <nav aria-label="breadcrumb" class="breadcrumb-hero">
+                <ol class="breadcrumb mb-0">
+                    <li class="breadcrumb-item"><a th:href="@{/inicio}" data-ruta-sesion="/inicio" onclick="event.preventDefault(); irAInicio();">Inicio</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">Política de Privacidad</li>
+                </ol>
+            </nav>
+            <div class="row align-items-end g-4">
+                <div class="col-lg-8">
+                    <span class="badge-slide">
+                        <i class="bi bi-shield-lock-fill"></i> Protección de Datos Personales (Ley N.° 29733)
+                    </span>
+                    <h1 class="hero-terminos-titulo mt-2">
+                        Política de <span class="texto-celeste">Privacidad</span>
+                    </h1>
+                    <p class="hero-terminos-sub mb-0">
+                        Lineamientos sobre la recopilación, tratamiento, resguardo, seguridad y ejercicio de derechos ARCO respecto a los datos personales tratados por <strong>RICAR AUTOBOUTIQUE S.A.C.</strong> en su plataforma web y sedes de atención.
+                    </p>
+                    <div class="terminos-meta-chips">
+                        <span class="terminos-meta-chip"><i class="bi bi-building-check"></i> RUC: 20479577618</span>
+                        <span class="terminos-meta-chip"><i class="bi bi-calendar-check-fill"></i> Actualizado: 02 de diciembre de 2026</span>
+                        <span class="terminos-meta-chip"><i class="bi bi-lock-fill"></i> Derechos ARCO garantizados</span>
+                    </div>
+                </div>
+                <div class="col-lg-4 d-flex justify-content-lg-end">
+                    <div class="terminos-hero-acciones">
+                        <button type="button" class="btn btn-light fw-bold text-primary" onclick="window.print()">
+                            <i class="bi bi-printer-fill me-2"></i>Imprimir / PDF
+                        </button>
+                        <a th:href="@{/inicio}" data-ruta-sesion="/inicio" onclick="event.preventDefault(); irAInicio();" class="btn btn-outline-light fw-semibold">
+                            <i class="bi bi-house-door me-2"></i>Ir al Inicio
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contenido principal -->
+    <main class="flex-grow-1 py-5" style="background-color: var(--color-fondo-suave);">
+        <div class="container">
+            <!-- Ficha de identificación del responsable del banco de datos -->
+            <div class="sunat-card mb-4">
+                <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+                    <div>
+                        <span class="etiqueta-seccion">Responsable del Tratamiento</span>
+                        <h2 class="titulo-seccion mt-2 mb-0">Titular de la Base de Datos: <span class="texto-celeste">RICAR AUTOBOUTIQUE S.A.C.</span></h2>
+                    </div>
+                    <span class="sunat-estado-badge">
+                        <i class="bi bi-check-circle-fill"></i> Contribuyente ACTIVO · HABIDO
+                    </span>
+                </div>
+                <div class="row g-3">
+                    <div class="col-sm-6 col-lg-4">
+                        <div class="sunat-dato">
+                            <span class="sunat-dato-label">Razón Social y RUC</span>
+                            <span class="sunat-dato-valor">RICAR AUTOBOUTIQUE S.A.C. — RUC N.° 20479577618</span>
+                        </div>
+                    </div>
+                    <div class="col-sm-6 col-lg-4">
+                        <div class="sunat-dato">
+                            <span class="sunat-dato-label">Tipo Societario y Marca</span>
+                            <span class="sunat-dato-valor">Sociedad Anónima Cerrada · Nombre Comercial: RICAR</span>
+                        </div>
+                    </div>
+                    <div class="col-sm-6 col-lg-4">
+                        <div class="sunat-dato">
+                            <span class="sunat-dato-label">Normativa Principal</span>
+                            <span class="sunat-dato-valor">Ley N.° 29733 y Reglamento D.S. N.° 003-2013-JUS</span>
+                        </div>
+                    </div>
+                    <div class="col-sm-6 col-lg-6">
+                        <div class="sunat-dato">
+                            <span class="sunat-dato-label">Domicilio Fiscal (SUNAT)</span>
+                            <span class="sunat-dato-valor">Cal. J.C. Mariátegui Mza. A Lote. 6A Int. A Otr. Ex - Fundo Comas, Lima - Lima - Comas</span>
+                        </div>
+                    </div>
+                    <div class="col-sm-6 col-lg-6">
+                        <div class="sunat-dato">
+                            <span class="sunat-dato-label">Sede Operativa / Atención Presencial ARCO</span>
+                            <span class="sunat-dato-valor">Av. Húsares de Junín 336, Urb. La Merced, Trujillo · Lun - Sáb: 8:30 a.m. - 6:00 p.m.</span>
+                        </div>
+                    </div>
+                    <div class="col-md-12">
+                        <div class="sunat-dato">
+                            <span class="sunat-dato-label">Canal Oficial de Privacidad y Atención al Titular</span>
+                            <span class="sunat-dato-valor">Correo: trujillo@ricar.pe · WhatsApp / Teléfono: +51 949 833 092 · Presencia en Trujillo, Chiclayo y Piura</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Índice lateral y cláusulas -->
+            <div class="row g-4 align-items-start">
+                <aside class="col-lg-4">
+                    <nav class="terminos-indice" aria-label="Índice de Política de Privacidad">
+                        <div class="terminos-indice-titulo">
+                            <i class="bi bi-list-check me-2 text-primary"></i>Contenido del documento
+                        </div>
+                        <ul class="terminos-indice-lista">
+                            <li><a href="#priv-1"><span class="terminos-indice-num">01.</span><span>Identidad del responsable</span></a></li>
+                            <li><a href="#priv-2"><span class="terminos-indice-num">02.</span><span>Marco normativo y alcance</span></a></li>
+                            <li><a href="#priv-3"><span class="terminos-indice-num">03.</span><span>Datos personales recopilados</span></a></li>
+                            <li><a href="#priv-4"><span class="terminos-indice-num">04.</span><span>Finalidades del tratamiento</span></a></li>
+                            <li><a href="#priv-5"><span class="terminos-indice-num">05.</span><span>Consentimiento y veracidad</span></a></li>
+                            <li><a href="#priv-6"><span class="terminos-indice-num">06.</span><span>Plazo de conservación</span></a></li>
+                            <li><a href="#priv-7"><span class="terminos-indice-num">07.</span><span>Medidas de seguridad técnicas</span></a></li>
+                            <li><a href="#priv-8"><span class="terminos-indice-num">08.</span><span>Transferencia y destinatarios</span></a></li>
+                            <li><a href="#priv-9"><span class="terminos-indice-num">09.</span><span>Derechos ARCO y procedimiento</span></a></li>
+                            <li><a href="#priv-10"><span class="terminos-indice-num">10.</span><span>Cookies, menores y vigencia</span></a></li>
+                        </ul>
+                    </nav>
+                </aside>
+
+                <div class="col-lg-8">
+                    <!-- Cláusula 1 -->
+                    <article id="priv-1" class="terminos-clausula">
+                        <div class="terminos-clausula-header">
+                            <span class="terminos-clausula-num">01</span>
+                            <h3 class="terminos-clausula-titulo">Identidad y Domicilio del Responsable</h3>
+                        </div>
+                        <p>
+                            La presente Política de Privacidad informa de manera transparente cómo <strong>RICAR AUTOBOUTIQUE S.A.C.</strong> (en adelante, <strong>"RICAR"</strong>), identificada con <strong>RUC N.° 20479577618</strong>, en estado <strong>ACTIVO</strong> y condición <strong>HABIDO</strong> ante SUNAT, recopila, almacena, utiliza y protege los datos personales proporcionados por sus clientes, visitantes y usuarios registrados a través de esta plataforma web y sus canales oficiales.
+                        </p>
+                        <ul class="terminos-lista">
+                            <li><i class="bi bi-check2-circle"></i><span><strong>Domicilio fiscal (SUNAT):</strong> Cal. J.C. Mariátegui Mza. A Lote. 6A Int. A Otr. Ex - Fundo Comas, Comas, Lima, Perú.</span></li>
+                            <li><i class="bi bi-check2-circle"></i><span><strong>Sede operativa principal:</strong> Av. Húsares de Junín 336, Urb. La Merced, Trujillo, La Libertad (con atención comercial en Trujillo, Chiclayo y Piura).</span></li>
+                            <li><i class="bi bi-check2-circle"></i><span><strong>Canales de contacto:</strong> Correo electrónico <a href="mailto:trujillo@ricar.pe">trujillo@ricar.pe</a> y teléfono / WhatsApp <a href="https://api.whatsapp.com/send/?phone=51949833092&text&type=phone_number&app_absent=0" target="_blank" rel="noopener noreferrer">+51 949 833 092</a>.</span></li>
+                        </ul>
+                    </article>
+
+                    <!-- Cláusula 2 -->
+                    <article id="priv-2" class="terminos-clausula">
+                        <div class="terminos-clausula-header">
+                            <span class="terminos-clausula-num">02</span>
+                            <h3 class="terminos-clausula-titulo">Marco Normativo y Alcance</h3>
+                        </div>
+                        <p>
+                            El tratamiento de datos personales realizado por RICAR se sujeta estrictamente a la <strong>Ley N.° 29733 — Ley de Protección de Datos Personales</strong>, su Reglamento aprobado mediante <strong>Decreto Supremo N.° 003-2013-JUS</strong> y las disposiciones emitidas por la Autoridad Nacional de Protección de Datos Personales (ANPD) del Ministerio de Justicia y Derechos Humanos del Perú.
+                        </p>
+                        <p>
+                            Esta política aplica a toda información personal tratada durante la navegación pública, creación de cuenta, reserva de citas de taller, adquisición de repuestos o accesorios, gestión de mensajes de contacto y atención de garantías o reclamos, complementando nuestros <a th:href="@{/terminos-y-condiciones}" data-ruta-sesion="/terminos-y-condiciones" onclick="event.preventDefault(); irATerminosYCondiciones();">Términos y Condiciones</a>.
+                        </p>
+                    </article>
+
+                    <!-- Cláusula 3 -->
+                    <article id="priv-3" class="terminos-clausula">
+                        <div class="terminos-clausula-header">
+                            <span class="terminos-clausula-num">03</span>
+                            <h3 class="terminos-clausula-titulo">Datos Personales Recopilados en el Sistema</h3>
+                        </div>
+                        <p>
+                            RICAR solicita exclusivamente los datos necesarios y pertinentes para prestar cada funcionalidad de la plataforma:
+                        </p>
+                        <ul class="terminos-lista">
+                            <li><i class="bi bi-check2-circle"></i><span><strong>Registro y perfil de cuenta:</strong> Nombres, apellidos, correo electrónico, número de teléfono (9 dígitos), ciudad de referencia (editable en el perfil del cliente) y contraseña almacenada bajo algoritmo criptográfico seguro (hash).</span></li>
+                            <li><i class="bi bi-check2-circle"></i><span><strong>Agendamiento de citas de servicio:</strong> Marca, modelo y año del vehículo, descripción técnica del problema o requerimiento, servicio seleccionado, fecha y franja horaria reservada, notas y método de pago elegido.</span></li>
+                            <li><i class="bi bi-check2-circle"></i><span><strong>Compras y facturación:</strong> Detalle de productos adquiridos, importes en Soles (S/), modalidad de pago seleccionada (Efectivo al recoger, Tarjeta BCP, Tarjeta Interbank, Tarjeta BBVA, Yape o Plin) e historial de operaciones para emisión de Boleta de Venta o Factura Electrónica.</span></li>
+                            <li><i class="bi bi-check2-circle"></i><span><strong>Formulario de contacto y soporte:</strong> Nombre completo, teléfono, correo electrónico opcional, asunto de consulta (servicios, productos, citas, garantías o cotizaciones) y mensaje remitido.</span></li>
+                            <li><i class="bi bi-check2-circle"></i><span><strong>Seguridad y auditoría de cuentas:</strong> Registros técnicos de inicio/renovación de sesión y eventos administrativos de estado de cuenta o apelaciones cuando corresponda.</span></li>
+                        </ul>
+                    </article>
+
+                    <!-- Cláusula 4 -->
+                    <article id="priv-4" class="terminos-clausula">
+                        <div class="terminos-clausula-header">
+                            <span class="terminos-clausula-num">04</span>
+                            <h3 class="terminos-clausula-titulo">Finalidades del Tratamiento</h3>
+                        </div>
+                        <p>
+                            Los datos personales recabados son tratados de forma lícita y proporcional para las siguientes finalidades esenciales vinculadas a la relación comercial y de servicio:
+                        </p>
+                        <ul class="terminos-lista">
+                            <li><i class="bi bi-check2-circle"></i><span>Crear, autenticar y administrar la cuenta del Usuario en el portal web y mostrar su historial de compras, citas y respuestas administrativas.</span></li>
+                            <li><i class="bi bi-check2-circle"></i><span>Programar, confirmar, reprogramar, ejecutar o cancelar citas de mantenimiento mecánico e instalación de equipamiento automotriz.</span></li>
+                            <li><i class="bi bi-check2-circle"></i><span>Procesar pedidos de productos, coordinar entregas en Trujillo o recojo en tienda y emitir comprobantes electrónicos válidos ante SUNAT.</span></li>
+                            <li><i class="bi bi-check2-circle"></i><span>Responder consultas, cotizaciones personalizadas, garantías escritas y reclamos ingresados mediante el formulario de contacto o canales oficiales.</span></li>
+                            <li><i class="bi bi-check2-circle"></i><span>Prevenir fraudes, accesos no autorizados o suplantación de identidad, garantizando la integridad operativa del sistema.</span></li>
+                        </ul>
+                    </article>
+
+                    <!-- Cláusula 5 -->
+                    <article id="priv-5" class="terminos-clausula">
+                        <div class="terminos-clausula-header">
+                            <span class="terminos-clausula-num">05</span>
+                            <h3 class="terminos-clausula-titulo">Consentimiento Libre, Previo y Expreso</h3>
+                        </div>
+                        <p>
+                            El Usuario otorga su consentimiento libre, previo, expreso, inequívoco e informado al marcar obligatoriamente la casilla <em>"Acepto la política de privacidad"</em> durante el registro de su cuenta en la plataforma, o al remitir voluntariamente sus datos mediante los formularios habilitados en <a th:href="@{/contacto}" data-ruta-sesion="/contacto" onclick="event.preventDefault(); irAContacto();">Contacto</a>.
+                        </p>
+                        <p>
+                            La negativa a proporcionar los datos señalados como obligatorios (*) imposibilita el registro de cuenta, el agendamiento de citas o la atención de pedidos en línea, dado que resultan indispensables para identificar al solicitante y ejecutar el servicio. El Usuario garantiza que los datos ingresados son reales, exactos y propios o autorizados.
+                        </p>
+                    </article>
+
+                    <!-- Cláusula 6 -->
+                    <article id="priv-6" class="terminos-clausula">
+                        <div class="terminos-clausula-header">
+                            <span class="terminos-clausula-num">06</span>
+                            <h3 class="terminos-clausula-titulo">Plazo de Conservación de los Datos</h3>
+                        </div>
+                        <p>
+                            RICAR conservará los datos personales del Usuario únicamente durante el tiempo necesario para cumplir con las finalidades descritas en esta política, mientras la cuenta permanezca activa o exista una relación contractual, de garantía vigente (hasta 1 año según servicio o producto) o atención pendiente.
+                        </p>
+                        <p>
+                            Concluida dicha relación, los datos vinculados a comprobantes de pago, libros electrónicos y obligaciones tributarias o de defensa al consumidor se mantendrán bloqueados y resguardados por los plazos mínimos exigidos por la normativa peruana vigente ante SUNAT e INDECOPI, procediéndose posteriormente a su supresión o anonimización segura.
+                        </p>
+                    </article>
+
+                    <!-- Cláusula 7 -->
+                    <article id="priv-7" class="terminos-clausula">
+                        <div class="terminos-clausula-header">
+                            <span class="terminos-clausula-num">07</span>
+                            <h3 class="terminos-clausula-titulo">Medidas de Seguridad Técnicas y Organizativas</h3>
+                        </div>
+                        <p>
+                            Conforme al principio de seguridad de la Ley N.° 29733, RICAR implementa controles técnicos y organizativos orientados a prevenir la pérdida, alteración, filtración o acceso no autorizado a la información:
+                        </p>
+                        <ul class="terminos-lista">
+                            <li><i class="bi bi-check2-circle"></i><span><strong>Protección de credenciales:</strong> Las contraseñas no se almacenan en texto plano; se protegen mediante hash criptográfico unidireccional robusto.</span></li>
+                            <li><i class="bi bi-check2-circle"></i><span><strong>Control de sesiones y accesos por rol:</strong> Validación estricta de tokens JWT, sesiones del servidor y verificación de identidad de propietario en rutas por rol (<em>cliente</em>, <em>administrador</em> y <em>gerente</em>).</span></li>
+                            <li><i class="bi bi-check2-circle"></i><span><strong>Doble factor para privilegios elevados:</strong> Verificación en 2 pasos (PIN de 8 dígitos) para accesos de alta jerarquía administrativa y gerencial, además de trazabilidad interna.</span></li>
+                        </ul>
+                        <div class="terminos-aviso-box">
+                            <i class="bi bi-shield-check me-2 text-primary"></i>
+                            <strong>Recomendación al Usuario:</strong> Mantén tu contraseña bajo reserva, no la compartas con terceros y cierra sesión al utilizar equipos compartidos.
+                        </div>
+                    </article>
+
+                    <!-- Cláusula 8 -->
+                    <article id="priv-8" class="terminos-clausula">
+                        <div class="terminos-clausula-header">
+                            <span class="terminos-clausula-num">08</span>
+                            <h3 class="terminos-clausula-titulo">Transferencia y Destinatarios de Datos</h3>
+                        </div>
+                        <p>
+                            RICAR <strong>no vende, alquila ni cede</strong> las bases de datos personales de sus clientes a terceros con fines publicitarios o comerciales ajenos a la empresa.
+                        </p>
+                        <p>
+                            Los datos solo podrán ser comunicados o puestos a disposición cuando sea estrictamente necesario para: (i) cumplir obligaciones legales o tributarias ante autoridades competentes (como SUNAT, INDECOPI o el Poder Judicial por mandato legal), y (ii) soportar el alojamiento tecnológico del sistema web o los canales de mensajería elegidos directamente por el Usuario (como WhatsApp o correo electrónico).
+                        </p>
+                    </article>
+
+                    <!-- Cláusula 9 -->
+                    <article id="priv-9" class="terminos-clausula">
+                        <div class="terminos-clausula-header">
+                            <span class="terminos-clausula-num">09</span>
+                            <h3 class="terminos-clausula-titulo">Derechos ARCO y Procedimiento de Ejercicio</h3>
+                        </div>
+                        <p>
+                            Como titular de sus datos personales, el Usuario puede ejercer en todo momento y de forma gratuita los <strong>derechos ARCO</strong> reconocidos por la Ley N.° 29733:
+                        </p>
+                        <ul class="terminos-lista">
+                            <li><i class="bi bi-check2-circle"></i><span><strong>Acceso:</strong> Conocer qué datos personales suyos conserva RICAR, cómo fueron obtenidos y para qué se utilizan.</span></li>
+                            <li><i class="bi bi-check2-circle"></i><span><strong>Rectificación:</strong> Solicitar la actualización o corrección de datos inexactos, incompletos o desactualizados (también disponible desde su perfil de cliente).</span></li>
+                            <li><i class="bi bi-check2-circle"></i><span><strong>Cancelación:</strong> Solicitar la supresión de sus datos cuando hayan dejado de ser necesarios o al revocar su consentimiento, salvo obligación legal de conservación.</span></li>
+                            <li><i class="bi bi-check2-circle"></i><span><strong>Oposición:</strong> Oponerse al tratamiento de sus datos por motivos fundados y legítimos relativos a una situación personal concreta.</span></li>
+                        </ul>
+                        <p>
+                            Para ejercer cualquiera de estos derechos, envía una solicitud al correo <a href="mailto:trujillo@ricar.pe">trujillo@ricar.pe</a> (asunto: <em>"Ejercicio Derechos ARCO"</em>) o preséntala en Av. Húsares de Junín 336, Urb. La Merced, Trujillo, indicando nombre completo, correo registrado, copia de documento de identidad y petición concreta. De considerar que no ha sido atendido conforme a ley, puedes acudir ante la Autoridad Nacional de Protección de Datos Personales.
+                        </p>
+                    </article>
+
+                    <!-- Cláusula 10 -->
+                    <article id="priv-10" class="terminos-clausula">
+                        <div class="terminos-clausula-header">
+                            <span class="terminos-clausula-num">10</span>
+                            <h3 class="terminos-clausula-titulo">Cookies, Almacenamiento Local, Menores y Vigencia</h3>
+                        </div>
+                        <p>
+                            La plataforma emplea únicamente cookies técnicas/de sesión (<code>JSESSIONID</code>, <code>access_token</code>, <code>refresh_token</code>, <code>rol_activo</code>) y almacenamiento local del navegador estrictamente necesarios para mantener la autenticación segura, recordar la navegación del carrito y preservar preferencias operativas de interfaz. No utiliza cookies invasivas de seguimiento publicitario de terceros.
+                        </p>
+                        <p>
+                            Los servicios y compras en línea están dirigidos a personas mayores de 18 años con capacidad legal para contratar. RICAR se reserva el derecho de actualizar esta Política de Privacidad ante cambios normativos o mejoras del sistema, publicando siempre la versión vigente y su fecha de actualización en esta página.
+                        </p>
+                    </article>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer compartido -->
+    <div th:replace="~{fragments/footer :: footer}"></div>
+
+    <!-- Bootstrap 5.3.3 JS Bundle CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- global.js -->
+    <script th:src="@{/js/global.js(v='5.4')}"></script>
+</body>
+</html>

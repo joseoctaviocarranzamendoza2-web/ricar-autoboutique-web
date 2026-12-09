@@ -110,6 +110,42 @@ class WebSessionSecurityIntegrationTest {
     }
 
     @Test
+    void carouselSectionRoutesRenderForPublicAndAuthenticatedRoleViews() throws Exception {
+        List<String> rutasPublicas = List.of(
+                "/servicios/catalogo",
+                "/productos/catalogo",
+                "/nosotros/trayectoria",
+                "/contacto/canales");
+        HttpClient visitante = HttpClient.newHttpClient();
+        for (String ruta : rutasPublicas) {
+            assertEquals(200, get(visitante, ruta).statusCode(), ruta);
+        }
+
+        HttpClient usuarioAutenticado = clienteConCookies();
+        assertEquals(200, iniciarSesion(usuarioAutenticado).statusCode());
+        List<String> roles = List.of("cliente", "administrador", "gerente");
+        List<String> rutasSeccion = List.of(
+                "/servicios/%s/%d/catalogo",
+                "/productos/%s/%d/catalogo",
+                "/nosotros/%s/%d/trayectoria",
+                "/contacto/%s/%d/canales");
+        for (String rol : roles) {
+            for (String ruta : rutasSeccion) {
+                String rutaConContexto = ruta.formatted(rol, gerente.getId());
+                assertEquals(200, get(usuarioAutenticado, rutaConContexto).statusCode(), rutaConContexto);
+            }
+        }
+    }
+
+    @Test
+    void bestSellingProductsEndpointIsPublic() throws Exception {
+        HttpResponse<String> response = get(HttpClient.newHttpClient(), "/api/productos/mas-vendidos");
+
+        assertEquals(200, response.statusCode());
+        assertTrue(response.body().startsWith("["));
+    }
+
+    @Test
     void clientSessionSurvivesRepeatedProfileNavigationAndManagerRouteReturns403() throws Exception {
         Usuario cliente = crearUsuario("cliente", List.of("cliente"));
         HttpClient client = clienteConCookies();
@@ -177,6 +213,164 @@ class WebSessionSecurityIntegrationTest {
         HttpResponse<String> resp = client.send(req, HttpResponse.BodyHandlers.ofString());
         assertEquals(302, resp.statusCode());
         assertTrue(resp.headers().firstValue("Location").orElse("").contains("/inicio/login"));
+    }
+
+    @Test
+    void rootPathRedirectsToInicioLocallyAndBehindHttpsProxy() throws Exception {
+        HttpClient client = HttpClient.newHttpClient();
+
+        HttpResponse<String> rootResp = get(client, "/");
+        assertEquals(302, rootResp.statusCode());
+        String localLocation = rootResp.headers().firstValue("Location").orElse("");
+        assertTrue(localLocation.endsWith("/inicio"), "Location local inesperado: " + localLocation);
+
+        HttpRequest proxyReq = HttpRequest.newBuilder(uri("/"))
+                .header("X-Forwarded-Proto", "https")
+                .header("X-Forwarded-Host", "ricar-autoboutique.onrender.com")
+                .GET()
+                .build();
+        HttpResponse<String> proxyResp = client.send(proxyReq, HttpResponse.BodyHandlers.ofString());
+        assertTrue(proxyResp.statusCode() == 302 || proxyResp.statusCode() == 303,
+                "Status proxy inesperado: " + proxyResp.statusCode());
+        String proxyLocation = proxyResp.headers().firstValue("Location").orElse("");
+        assertTrue(
+                proxyLocation.equals("/inicio") || proxyLocation.equals("https://ricar-autoboutique.onrender.com/inicio"),
+                "Location proxy inesperado: " + proxyLocation);
+
+        HttpClient clientRedirects = HttpClient.newBuilder()
+                .followRedirects(HttpClient.Redirect.NORMAL)
+                .build();
+        HttpResponse<String> followedResp = get(clientRedirects, "/");
+        assertEquals(200, followedResp.statusCode());
+        assertEquals("/inicio", followedResp.uri().getPath());
+    }
+
+    @Test
+    void terminosYCondicionesPageSupportsPublicAndAuthenticatedRoleRoutes() throws Exception {
+        HttpClient visitante = HttpClient.newHttpClient();
+
+        HttpResponse<String> terminosResp = get(visitante, "/terminos-y-condiciones");
+        assertEquals(200, terminosResp.statusCode());
+        assertTrue(terminosResp.body().contains("RICAR AUTOBOUTIQUE S.A.C."));
+        assertTrue(terminosResp.body().contains("20479577618"));
+
+        HttpResponse<String> inicioResp = get(visitante, "/inicio");
+        assertEquals(200, inicioResp.statusCode());
+        assertTrue(inicioResp.body().contains("href=\"/terminos-y-condiciones\""));
+
+        HttpResponse<String> unauthRoleResp = get(visitante, "/terminos-y-condiciones/gerente/" + gerente.getId());
+        assertEquals(401, unauthRoleResp.statusCode());
+
+        HttpClient autenticado = clienteConCookies();
+        assertEquals(200, iniciarSesion(autenticado).statusCode());
+        for (String rol : List.of("cliente", "administrador", "gerente")) {
+            HttpResponse<String> roleResp = get(autenticado, "/terminos-y-condiciones/" + rol + "/" + gerente.getId());
+            assertEquals(200, roleResp.statusCode(), rol);
+            assertTrue(roleResp.body().contains("RICAR AUTOBOUTIQUE S.A.C."), rol);
+        }
+
+        HttpResponse<String> forbidden = get(autenticado, "/terminos-y-condiciones/gerente/" + (gerente.getId() + 1000));
+        assertEquals(403, forbidden.statusCode());
+    }
+
+    @Test
+    void politicaDePrivacidadPageSupportsPublicAndAuthenticatedRoleRoutes() throws Exception {
+        HttpClient visitante = HttpClient.newHttpClient();
+
+        HttpResponse<String> privResp = get(visitante, "/politica-de-privacidad");
+        assertEquals(200, privResp.statusCode());
+        assertTrue(privResp.body().contains("RICAR AUTOBOUTIQUE S.A.C."));
+        assertTrue(privResp.body().contains("20479577618"));
+
+        HttpResponse<String> inicioResp = get(visitante, "/inicio");
+        assertEquals(200, inicioResp.statusCode());
+        assertTrue(inicioResp.body().contains("href=\"/politica-de-privacidad\""));
+
+        HttpResponse<String> unauthRoleResp = get(visitante, "/politica-de-privacidad/gerente/" + gerente.getId());
+        assertEquals(401, unauthRoleResp.statusCode());
+
+        HttpClient autenticado = clienteConCookies();
+        assertEquals(200, iniciarSesion(autenticado).statusCode());
+        for (String rol : List.of("cliente", "administrador", "gerente")) {
+            HttpResponse<String> roleResp = get(autenticado, "/politica-de-privacidad/" + rol + "/" + gerente.getId());
+            assertEquals(200, roleResp.statusCode(), rol);
+            assertTrue(roleResp.body().contains("RICAR AUTOBOUTIQUE S.A.C."), rol);
+        }
+
+        HttpResponse<String> forbidden = get(autenticado, "/politica-de-privacidad/gerente/" + (gerente.getId() + 1000));
+        assertEquals(403, forbidden.statusCode());
+    }
+
+    @Test
+    void loginIdentityEndpointsArePublicAcrossViews() throws Exception {
+        HttpClient visitante = HttpClient.newHttpClient();
+        for (String ruta : List.of(
+                "/inicio/login/identity",
+                "/servicios/login/identity",
+                "/productos/login/identity",
+                "/nosotros/login/identity",
+                "/contacto/login/identity",
+                "/terminos-y-condiciones/login/identity",
+                "/politica-de-privacidad/login/identity")) {
+            HttpResponse<String> resp = get(visitante, ruta);
+            assertEquals(200, resp.statusCode(), ruta);
+        }
+    }
+
+    @Test
+    void gerenteSupremo2FALocksAfterFiveFailedPinAttemptsAndBlocksLoginForTwoHours() throws Exception {
+        Usuario supremo = usuarioRepository.findByEmailIgnoreCase("cmjose21@gmail.com").orElseThrow();
+        supremo.setPassword(passwordEncoder.encode(PASSWORD));
+        usuarioRepository.saveAndFlush(supremo);
+
+        HttpClient client = clienteConCookies();
+        String step1Form = "email=" + URLEncoder.encode("cmjose21@gmail.com", StandardCharsets.UTF_8)
+                + "&password=" + URLEncoder.encode(PASSWORD, StandardCharsets.UTF_8);
+
+        HttpResponse<String> step1Resp = client.send(
+                HttpRequest.newBuilder(uri("/login"))
+                        .header("Content-Type", "application/x-www-form-urlencoded")
+                        .POST(HttpRequest.BodyPublishers.ofString(step1Form))
+                        .build(),
+                HttpResponse.BodyHandlers.ofString());
+        assertEquals(200, step1Resp.statusCode());
+        assertTrue(step1Resp.body().contains("\"requiere2FA\":true"));
+
+        // Sin completar 2FA no debe otorgar acceso a rutas protegidas
+        assertEquals(401, get(client, "/gerente/" + supremo.getId()).statusCode());
+
+        for (int i = 1; i <= 4; i++) {
+            HttpResponse<String> failResp = client.send(
+                    HttpRequest.newBuilder(uri("/login"))
+                            .header("Content-Type", "application/x-www-form-urlencoded")
+                            .POST(HttpRequest.BodyPublishers.ofString(step1Form + "&pin=00000000"))
+                            .build(),
+                    HttpResponse.BodyHandlers.ofString());
+            assertEquals(401, failResp.statusCode());
+            assertTrue(failResp.body().contains("PIN de verificaci\\u00f3n incorrecto. Acceso denegado.")
+                    || failResp.body().contains("PIN de verificación incorrecto. Acceso denegado."));
+            assertTrue(failResp.body().contains("\"intentosFallidos\":" + i));
+        }
+
+        // 5to intento fallido activa bloqueo 423 por 2 horas
+        HttpResponse<String> fifthResp = client.send(
+                HttpRequest.newBuilder(uri("/login"))
+                        .header("Content-Type", "application/x-www-form-urlencoded")
+                        .POST(HttpRequest.BodyPublishers.ofString(step1Form + "&pin=00000000"))
+                        .build(),
+                HttpResponse.BodyHandlers.ofString());
+        assertEquals(423, fifthResp.statusCode());
+        assertTrue(fifthResp.body().contains("\"bloqueadoTemporalmente\":true"));
+
+        // Incluso enviando el PIN correcto durante el bloqueo, debe permanecer bloqueado (423)
+        HttpResponse<String> blockedValidPin = client.send(
+                HttpRequest.newBuilder(uri("/login"))
+                        .header("Content-Type", "application/x-www-form-urlencoded")
+                        .POST(HttpRequest.BodyPublishers.ofString(step1Form + "&pin=21112005"))
+                        .build(),
+                HttpResponse.BodyHandlers.ofString());
+        assertEquals(423, blockedValidPin.statusCode());
+        assertTrue(blockedValidPin.body().contains("\"bloqueadoTemporalmente\":true"));
     }
 
     private Usuario crearUsuario(String rolPrincipal, List<String> roles) {

@@ -24,7 +24,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
     actualizarNavbar();
     verificarBotonCambiarRol();
-    await Promise.all([cargarCompras(), cargarCitas()]);
+    await Promise.all([cargarPerfilCliente(), cargarCompras(), cargarCitas()]);
     poblarPerfil();
     iniciarEdicion();
     iniciarBuscadorCompras();
@@ -66,8 +66,6 @@ async function verificarBotonCambiarRol() {
             }
         }
     } catch (e) {
-        // Silencioso
-    }
         console.warn('No se pudo verificar roles disponibles:', e);
     }
 }
@@ -77,15 +75,48 @@ window.addEventListener('popstate', (e) => {
     if (e.state?.tab) activarTab(e.state.tab);
 });
 
+async function cargarPerfilCliente() {
+    try {
+        const respuesta = await fetch(`${API.usuarios}/${sesion.id}`);
+        if (!respuesta.ok) throw new Error(`No se pudo cargar el perfil (${respuesta.status}).`);
+        const perfil = await respuesta.json();
+        ['nombres', 'apellidos', 'email', 'telefono', 'ciudad', 'fechaRegistro'].forEach(campo => {
+            if (perfil[campo] !== undefined && perfil[campo] !== null) sesion[campo] = perfil[campo];
+        });
+        guardarSesion(sesion);
+    } catch (error) {
+        console.error('Error cargando el perfil del cliente:', error);
+    }
+}
+
+function formatearMesRegistro(fechaRegistro) {
+    const coincidencia = String(fechaRegistro || '').match(/^(\d{4})-(\d{2})/);
+    if (!coincidencia) return '—';
+    const anio = Number(coincidencia[1]);
+    const mes = Number(coincidencia[2]);
+    if (mes < 1 || mes > 12) return '—';
+    const nombreMes = new Intl.DateTimeFormat('es-PE', { month: 'short' }).format(new Date(anio, mes - 1, 1));
+    return `${nombreMes.charAt(0).toUpperCase()}${nombreMes.slice(1)} ${anio}`;
+}
+
 // Rellena el perfil del cliente con datos de la sesión
 function poblarPerfil() {
-    document.getElementById('hero-nombre').textContent = `${sesion.nombres} ${sesion.apellidos}`;
+    document.getElementById('hero-nombre').textContent = `${sesion.nombres || ''} ${sesion.apellidos || ''}`.trim();
     document.getElementById('inp-nombres').value = sesion.nombres || '';
     document.getElementById('inp-apellidos').value = sesion.apellidos || '';
     document.getElementById('inp-email').value = sesion.email || '';
     document.getElementById('inp-tel').value = sesion.telefono || '';
     const inpCiudad = document.getElementById('inp-ciudad');
-    if (inpCiudad) inpCiudad.value = sesion.ciudad || 'Trujillo';
+    if (inpCiudad) inpCiudad.value = sesion.ciudad || '';
+    const miembroDesde = document.getElementById('hero-miembro-desde');
+    if (miembroDesde) {
+        const icono = miembroDesde.querySelector('i');
+        miembroDesde.replaceChildren();
+        if (icono) miembroDesde.append(icono, document.createTextNode(' '));
+        const texto = document.createElement('span');
+        texto.textContent = `Miembro desde ${formatearMesRegistro(sesion.fechaRegistro)}`;
+        miembroDesde.appendChild(texto);
+    }
 }
 
 // Habilita la edición inline del perfil (guardar, cancelar)
@@ -95,7 +126,7 @@ function iniciarEdicion() {
     const btnCancelar = document.getElementById('btnCancelar');
     const accionesWrap = document.getElementById('acciones-editar');
     const alerta = document.getElementById('alertaGuardado');
-    const inputsEditables = ['inp-nombres', 'inp-apellidos', 'inp-tel', 'inp-ciudad'].map(id => document.getElementById(id)).filter(Boolean);
+    const inputsEditables = ['inp-nombres', 'inp-apellidos', 'inp-email', 'inp-tel', 'inp-ciudad'].map(id => document.getElementById(id)).filter(Boolean);
     let valoresOriginales = {};
     if (!btnEditar) return;
     btnEditar.addEventListener('click', () => {
@@ -111,24 +142,36 @@ function iniciarEdicion() {
     btnGuardar.addEventListener('click', async () => {
         const nombres = document.getElementById('inp-nombres').value.trim();
         const apellidos = document.getElementById('inp-apellidos').value.trim();
+        const email = document.getElementById('inp-email').value.trim();
         const telefono = document.getElementById('inp-tel').value.trim();
-        const ciudad = document.getElementById('inp-ciudad')?.value.trim() || 'Trujillo';
-        if (!nombres || !apellidos) {
-            mostrarToast('Nombres y apellidos son obligatorios', 'error');
+        const ciudad = document.getElementById('inp-ciudad')?.value.trim() || '';
+        if (nombres.length < 2 || nombres.length > 50 || apellidos.length < 2 || apellidos.length > 50) {
+            mostrarToast('Nombres y apellidos deben tener entre 2 y 50 caracteres.', 'error');
             return;
         }
-        if (!/^9[0-9]{8}$/.test(telefono)) {
-            mostrarToast('El teléfono debe empezar con 9 y tener 9 dígitos', 'error');
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+            mostrarToast('Ingresa un correo electrónico válido.', 'error');
+            return;
+        }
+        if (!/^9(?!87654321)[0-9]{8}$/.test(telefono)) {
+            mostrarToast('Ingresa 9 dígitos y comienza con 9.', 'error');
+            return;
+        }
+        if (ciudad.length > 50) {
+            mostrarToast('La ciudad no puede superar los 50 caracteres.', 'error');
             return;
         }
         try {
-            const resp = await fetch(`${API.usuarios}/${sesion.id}`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ nombres, apellidos, telefono, ciudad }) });
+            const resp = await fetch(`${API.usuarios}/${sesion.id}`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ nombres, apellidos, email, telefono, ciudad }) });
             if (!resp.ok) {
-                mostrarToast('Error al guardar los cambios', 'error');
+                const data = resp.headers.get('content-type')?.includes('application/json') ? await resp.json() : {};
+                const mensaje = data.fieldErrors ? Object.values(data.fieldErrors)[0] : data.error;
+                mostrarToast(mensaje || 'Error al guardar los cambios.', 'error');
                 return;
             }
             sesion.nombres = nombres;
             sesion.apellidos = apellidos;
+            sesion.email = email;
             sesion.telefono = telefono;
             sesion.ciudad = ciudad;
             guardarSesion(sesion);

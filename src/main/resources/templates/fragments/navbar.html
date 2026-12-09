@@ -23,19 +23,19 @@
                     <!-- Enlaces de navegación principal: Apuntan a secciones clave del sitio mediante js y scroll suave -->
                     <ul class="navbar-nav mx-auto gap-1">
                         <li class="nav-item">
-                            <a class="nav-link" href="#" onclick="irAInicio(); return false;"><i class="bi bi-house me-1"></i>Inicio</a>
+                            <a class="nav-link" href="#" data-nav-route="/inicio" onclick="irAInicio(); return false;"><span class="navbar-link-content"><i class="bi bi-house me-1"></i>Inicio</span></a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link" href="#" onclick="irAServicios(); return false;"><i class="bi bi-gear me-1"></i>Servicios</a>
+                            <a class="nav-link" href="#" data-nav-route="/servicios" onclick="irAServicios(); return false;"><span class="navbar-link-content"><i class="bi bi-gear me-1"></i>Servicios</span></a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link" href="#" onclick="irAProductos(); return false;"><i class="bi bi-grid me-1"></i>Productos</a>
+                            <a class="nav-link" href="#" data-nav-route="/productos" onclick="irAProductos(); return false;"><span class="navbar-link-content"><i class="bi bi-grid me-1"></i>Productos</span></a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link" href="#" onclick="irANosotros(); return false;"><i class="bi bi-people me-1"></i>Nosotros</a>
+                            <a class="nav-link" href="#" data-nav-route="/nosotros" onclick="irANosotros(); return false;"><span class="navbar-link-content"><i class="bi bi-people me-1"></i>Nosotros</span></a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link" href="#" onclick="irAContacto(); return false;"><i class="bi bi-envelope me-1"></i>Contacto</a>
+                            <a class="nav-link" href="#" data-nav-route="/contacto" onclick="irAContacto(); return false;"><span class="navbar-link-content"><i class="bi bi-envelope me-1"></i>Contacto</span></a>
                         </li>
                     </ul>
                     <!-- Botones de usuario: Login, registro, perfil y paneles según el estado de autenticación -->

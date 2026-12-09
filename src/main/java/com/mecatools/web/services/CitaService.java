@@ -185,6 +185,10 @@ public class CitaService {
         if (!disponible(cita.getFecha(), horaNorm)) {
             throw new IllegalStateException("Este horario ya alcanzó el máximo de " + MAX_VEHICULOS_POR_HORARIO + " vehículos. Elige otro horario.");
         }
+        if (cita.getMetodoPago() != null) {
+            String metodoNormalizado = cita.getMetodoPago().trim();
+            cita.setMetodoPago(metodoNormalizado.isEmpty() ? null : metodoNormalizado);
+        }
         cita.setEstado("Pendiente");
         return citaRepository.save(cita);
     }

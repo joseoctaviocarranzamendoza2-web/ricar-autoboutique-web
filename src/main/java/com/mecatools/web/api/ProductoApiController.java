@@ -1,5 +1,6 @@
 package com.mecatools.web.api;
 
+import com.mecatools.web.dto.ProductoMasVendidoDTO;
 import com.mecatools.web.models.Producto;
 import com.mecatools.web.services.ProductoService;
 import jakarta.validation.Valid;
@@ -37,6 +38,11 @@ public class ProductoApiController {
     @GetMapping("/activos")
     public ResponseEntity<List<Producto>> listarActivos() {
         return ResponseEntity.ok(productoService.listarActivos());
+    }
+
+    @GetMapping("/mas-vendidos")
+    public ResponseEntity<List<ProductoMasVendidoDTO>> listarMasVendidos() {
+        return ResponseEntity.ok(productoService.listarMasVendidosActivos());
     }
 
     @GetMapping("/buscar")

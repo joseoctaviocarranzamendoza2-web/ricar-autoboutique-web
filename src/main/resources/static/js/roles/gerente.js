@@ -8,7 +8,9 @@ let _productos = [];
 let _usuarios = [];
 let _comprasFiltradas = [];
 let _citasFiltradas = [];
+let _servicios = [];
 let _tipoVentasActivo = 'productos';
+let _tipoCategoriaGrafico = 'productos';
 let _paginaVentasActual = 1;
 const VENTAS_POR_PAGINA = 20;
 let _anioVentas = new Date().getFullYear();
@@ -25,12 +27,9 @@ document.addEventListener('DOMContentLoaded', async () => {
         window.location.href = '/inicio';
         return;
     }
-    const avatar = document.getElementById('gerenteNombreAvatar');
     const menu = document.getElementById('gerenteNombreMenu');
     const breadcrumb = document.getElementById('topbarBreadcrumb');
     const nombreCompleto = `${sesion.nombres || ''} ${sesion.apellidos || ''}`.trim();
-    const iniciales = (sesion.nombres[0] + (sesion.apellidos?.[0] || '')).toUpperCase();
-    if (avatar) avatar.textContent = iniciales;
     if (menu) menu.textContent = nombreCompleto;
     if (breadcrumb) breadcrumb.textContent = `Gerente ${nombreCompleto}`;
 
@@ -51,24 +50,65 @@ document.addEventListener('DOMContentLoaded', async () => {
     setInterval(actualizarConteoNotificacionesGerente, 15000);
 });
 
-// Carga en paralelo compras, citas, productos y usuarios
-async function cargarTodos() {
+// Carga una lista de API sin impedir que se procesen las demás si una falla
+async function cargarListaApi(nombre, url) {
     try {
-        const [rCompras, rCitas, rProductos, rUsuarios] = await Promise.all([fetch('/api/compras').catch(() => null), fetch(API.citas), fetch(API.productos), fetch(API.usuarios)]);
-        _compras = (rCompras && rCompras.ok) ? await rCompras.json() : [];
-        _citas = rCitas.ok ? await rCitas.json() : [];
-        _productos = rProductos.ok ? await rProductos.json() : [];
-        _usuarios = rUsuarios.ok ? await rUsuarios.json() : [];
-        _comprasFiltradas = ordenarVentasDesc(_compras);
-        _citasFiltradas = ordenarVentasDesc(_citas);
-        _paginaVentasActual = 1;
-        renderDashboard();
-        renderVentas();
-        renderReportes();
-        renderCharts();
-        renderUsuariosGestion();
-    } catch (e) {
-        console.error('Error cargando datos del gerente:', e);
+        const respuesta = await fetch(url);
+        if (!respuesta.ok) {
+            throw new Error(`La API de ${nombre} respondió con estado ${respuesta.status}.`);
+        }
+        const datos = await respuesta.json();
+        if (!Array.isArray(datos)) {
+            throw new Error(`La API de ${nombre} devolvió un formato inesperado.`);
+        }
+        return { datos, error: null };
+    } catch (error) {
+        console.error(`Error cargando ${nombre}:`, error);
+        return { datos: [], error };
+    }
+}
+
+// Carga en paralelo compras, citas, productos, usuarios y servicios
+async function cargarTodos() {
+    const resultados = await Promise.all(
+        Object.entries(API).map(async ([nombre, url]) => [nombre, await cargarListaApi(nombre, url)])
+    );
+    const cargas = Object.fromEntries(resultados);
+    _compras = cargas.compras.datos;
+    _citas = cargas.citas.datos;
+    _productos = cargas.productos.datos;
+    _usuarios = cargas.usuarios.datos;
+    _servicios = cargas.servicios.datos;
+
+    _comprasFiltradas = ordenarVentasDesc(_compras);
+    _citasFiltradas = ordenarVentasDesc(_citas);
+    _paginaVentasActual = 1;
+
+    const erroresRender = [];
+    [
+        ['dashboard', renderDashboard],
+        ['ventas', renderVentas],
+        ['reportes', renderReportes],
+        ['gráficos', renderCharts],
+        ['usuarios', renderUsuariosGestion]
+    ].forEach(([seccion, renderizar]) => {
+        try {
+            renderizar();
+        } catch (error) {
+            console.error(`Error mostrando ${seccion} del gerente:`, error);
+            erroresRender.push(seccion);
+        }
+    });
+
+    const erroresCarga = Object.entries(cargas)
+        .filter(([, carga]) => carga.error)
+        .map(([nombre]) => nombre);
+    const errores = [
+        ...(erroresCarga.length ? [`No se pudieron cargar: ${erroresCarga.join(', ')}`] : []),
+        ...(erroresRender.length ? [`No se pudieron mostrar: ${erroresRender.join(', ')}`] : [])
+    ];
+    if (errores.length) {
+        mostrarToast(`${errores.join('. ')}. Revisa la conexión e inténtalo nuevamente.`, 'error');
     }
 }
 
@@ -162,9 +202,20 @@ function calcularIngresosServiciosCompletados(citas = _citas) {
     return (citas || []).filter(c => c.estado === 'Completada' && c.servicio?.precioBase).reduce((acc, c) => acc + c.servicio.precioBase, 0);
 }
 
+function compraGeneraIngresos(compra) {
+    const estado = String(compra?.estado || '').trim().toLowerCase();
+    return estado === 'por entregar' || estado === 'entregado';
+}
+
+function calcularIngresosCompras(compras) {
+    return (compras || [])
+        .filter(compraGeneraIngresos)
+        .reduce((acc, compra) => acc + (Number(compra.total) || 0), 0);
+}
+
 // Suma los ingresos por compras entregadas y los ingresos por servicios completados
 function calcularVentasTotales() {
-    const ingresosCompras = _compras.reduce((acc, c) => acc + (c.total || 0), 0);
+    const ingresosCompras = calcularIngresosCompras(_compras);
     const ingresosServicios = calcularIngresosServiciosCompletados(_citas);
     return ingresosCompras + ingresosServicios;
 }
@@ -259,7 +310,7 @@ function calcularMetricasPeriodo(filtroFn) {
     const comprasPeriodo = _compras.filter(c => c.fecha && filtroFn(c.fecha));
     const citasCompletadasPeriodo = _citas.filter(c => (c.estado === 'Completada' || c.estado === 'Atendida') && c.fecha && filtroFn(c.fecha));
 
-    const ventasCompras = comprasPeriodo.reduce((acc, c) => acc + (Number(c.total) || 0), 0);
+    const ventasCompras = calcularIngresosCompras(comprasPeriodo);
     const ventasServicios = citasCompletadasPeriodo.reduce((acc, c) => acc + (Number(c.servicio?.precioBase) || 0), 0);
     const ventas = ventasCompras + ventasServicios;
 
@@ -285,19 +336,29 @@ function calcularMetricasPeriodo(filtroFn) {
     };
 }
 
+// Resuelve el texto horario para citas sin hora confirmada
+function resolverTextoHoraCita(hora, estado) {
+    const textoHora = String(hora || '').trim();
+    if (!textoHora || textoHora.toLowerCase().includes('confirmar')) {
+        return (estado === 'Pendiente' || !estado) ? 'Por confirmar' : estado;
+    }
+    return textoHora;
+}
+
 // Renderiza KPIs y pequeños resúmenes para el dashboard del gerente
 function renderDashboard() {
-    const metricasMes = calcularMetricasPeriodo(fechaEsteMes);
-    const ventasMes = metricasMes.ventas;
+    const clientesRegistrados = _usuarios.filter(u => obtenerRolMasAlto(u) === 'cliente').length;
     const citasMes = _citas.filter(c => c.fecha && fechaEsteMes(c.fecha)).length;
     const prodActivos = _productos.filter(p => !p.estado || p.estado === 'Activo').length;
-    const clientes = _usuarios.length;
+    const serviciosActivos = _servicios.filter(s =>
+        s.estado === 'Activo' && !String(s.nombre || '').trim().toLowerCase().includes('personalizad')
+    ).length;
     const kpis = document.querySelectorAll('#sec-dashboard .kpi-value');
-    if (kpis[0]) kpis[0].textContent = `S/ ${ventasMes.toFixed(0)}`;
+    if (kpis[0]) kpis[0].textContent = clientesRegistrados;
     if (kpis[1]) kpis[1].textContent = citasMes;
     if (kpis[2]) kpis[2].textContent = prodActivos;
-    if (kpis[3]) kpis[3].textContent = clientes;
-    const tbodyCitas = document.querySelector('#sec-dashboard tbody');
+    if (kpis[3]) kpis[3].textContent = serviciosActivos;
+    const tbodyCitas = document.querySelector('#tablaProximasCitas tbody');
     if (tbodyCitas) {
         const proximas = _citas.filter(c => c.estado === 'Pendiente' || c.estado === 'Confirmada').slice(0, 5);
         if (proximas.length === 0) {
@@ -308,15 +369,16 @@ function renderDashboard() {
         } else {
             tbodyCitas.innerHTML = proximas.map(c => `
             <tr>
-                <td class="fw-semibold text-center align-middle" style="padding-left: 1.25rem;" title="${c.usuario?.nombres || ''} ${c.usuario?.apellidos || ''}">
-                    ${c.usuario?.nombres || '—'} ${c.usuario?.apellidos || ''}
-                </td>
-                <td class="text-center align-middle" style="white-space: normal; line-height: 1.35;" title="${c.servicio?.nombre || ''}">
-                    ${c.servicio?.nombre || '—'}
+                <td class="text-center align-middle" style="padding-left: 1.25rem;">
+                    <span class="dashboard-data-text cliente-cita-linea">${c.usuario?.nombres || '—'}</span>
+                    <span class="dashboard-data-text cliente-cita-linea">${c.usuario?.apellidos || ''}</span>
                 </td>
                 <td class="text-center align-middle" style="white-space: normal; line-height: 1.35;">
-                    <div>${c.fecha || '—'}</div>
-                    <small class="text-muted">${resolverTextoHoraCita(c.hora, c.estado)}</small>
+                    <span class="dashboard-data-text">${c.servicio?.nombre || '—'}</span>
+                </td>
+                <td class="text-center align-middle" style="white-space: normal; line-height: 1.35;">
+                    <div class="dashboard-data-text">${c.fecha || '—'}</div>
+                    <small class="text-muted">${escapeHtml(resolverTextoHoraCita(c.hora, c.estado))}</small>
                 </td>
                 <td class="text-center align-middle" style="padding-right: 1.25rem;">
                     <span class="badge ${c.estado === 'Confirmada' ? 'bg-success' : 'bg-warning'} px-2 py-1">${c.estado}</span>
@@ -340,7 +402,7 @@ function renderDashboard() {
             contenedorTop.innerHTML = topProductos.map(([nombre, cant], idx) => `
         <div class="${idx === topProductos.length - 1 ? 'mb-0' : 'mb-3'}">
             <div class="d-flex justify-content-between mb-1">
-                <small class="fw-semibold text-truncate me-2" title="${nombre}">${nombre}</small>
+                <span class="dashboard-data-text text-truncate me-2">${nombre}</span>
                 <small class="text-muted text-nowrap">${cant} uds.</small>
             </div>
             <div class="progress" style="height:8px;">
@@ -356,7 +418,6 @@ function renderDashboard() {
 
 // Alterna entre la tabla de ventas de productos y ventas por servicio
 function cambiarTipoVentas(tipo) {
-    if (_tipoVentasActivo === tipo) return;
     _tipoVentasActivo = tipo;
     _paginaVentasActual = 1;
     const btnProd = document.getElementById('btnTabVentasProductos');
@@ -367,7 +428,12 @@ function cambiarTipoVentas(tipo) {
         btnProd.blur();
         btnServ.blur();
     }
-    ejecutarFiltroVentas(false);
+    if (tipo === 'productos') {
+        _comprasFiltradas = ordenarVentasDesc(_compras);
+    } else {
+        _citasFiltradas = ordenarVentasDesc(_citas);
+    }
+    renderVentas();
 }
 
 // Inicializa filtros y acciones del panel de ventas (buscar, filtrar, exportar)
@@ -392,10 +458,6 @@ function iniciarFiltrosVentas() {
         }
     });
 
-    // Búsqueda en tiempo real conforme el usuario escribe (cliente, producto o servicio)
-    inputBusq?.addEventListener('input', () => {
-        ejecutarFiltroVentas(false);
-    });
     inputBusq?.addEventListener('keydown', (e) => {
         if (e.key === 'Enter') {
             e.preventDefault();
@@ -403,22 +465,8 @@ function iniciarFiltrosVentas() {
         }
     });
 
-    // Botón Filtrar: Valida estrictamente que se haya seleccionado un rango de fechas antes de filtrar
+    // Botón Filtrar: requiere texto de búsqueda y un rango de fechas completo
     btnFiltrar?.addEventListener('click', () => {
-        const desde = inputFechaIni?.value || '';
-        const hasta = inputFechaFin?.value || '';
-        if (!desde && !hasta) {
-            mostrarToast('Seleccione un rango de fechas primero para procesar el filtro', 'error');
-            return;
-        }
-        if (!desde || !hasta) {
-            mostrarToast('Seleccione un rango de fechas completo para procesar el filtro', 'error');
-            return;
-        }
-        if (desde > hasta) {
-            mostrarToast('El rango de fechas no es válido. La fecha inicial debe ser anterior o igual a la final.', 'error');
-            return;
-        }
         ejecutarFiltroVentas(true);
         btnFiltrar.blur();
     });
@@ -469,6 +517,14 @@ function limpiarFiltrosVentas() {
     const inputBusq = document.getElementById('filtroVentasBuscar');
     const inputFechaIni = document.getElementById('filtroVentasDesde');
     const inputFechaFin = document.getElementById('filtroVentasHasta');
+    const hayFiltros = Boolean(
+        inputBusq?.value.trim() || inputFechaIni?.value || inputFechaFin?.value
+    );
+    if (!hayFiltros) {
+        mostrarToast('No hay filtros ingresados para limpiar', 'error');
+        return;
+    }
+
     if (inputBusq) inputBusq.value = '';
     if (inputFechaIni) {
         inputFechaIni.value = '';
@@ -482,6 +538,7 @@ function limpiarFiltrosVentas() {
     _citasFiltradas = ordenarVentasDesc(_citas);
     _paginaVentasActual = 1;
     renderVentas();
+    mostrarToast('Filtros limpiados correctamente', 'success');
 }
 window.limpiarFiltrosVentas = limpiarFiltrosVentas;
 
@@ -493,7 +550,14 @@ function ejecutarFiltroVentas(conToast = false) {
     const termino = (inputBusq?.value || '').toLowerCase().trim();
     const desde = inputFechaIni?.value || '';
     const hasta = inputFechaFin?.value || '';
-    // Validación estricta: el rango no puede ir de presente al pasado
+    if (!termino) {
+        mostrarToast('Ingrese un cliente, producto o servicio para aplicar el filtro', 'error');
+        return;
+    }
+    if (!desde || !hasta) {
+        mostrarToast('Seleccione un rango de fechas completo para procesar el filtro', 'error');
+        return;
+    }
     if (desde && hasta && desde > hasta) {
         mostrarToast('El rango de fechas no es válido. La fecha inicial debe ser anterior o igual a la final.', 'error');
         return;
@@ -541,33 +605,14 @@ function ejecutarFiltroVentas(conToast = false) {
     }
 }
 
-// Resuelve el texto de horario para una cita, sincronizando "Por confirmar" con su estado real
-function resolverTextoHoraCita(hora, estado) {
-    const h = (hora || '').trim();
-    if (!h || h.toLowerCase().includes('confirmar')) {
-        return (estado === 'Pendiente' || !estado) ? 'Por confirmar' : estado;
-    }
-    return h;
-}
-
-// Formatea fechas separando fecha y hora en dos líneas consistentes
-function formatearFechaHora(fechaStr, horaStr = '', estado = '') {
+// Muestra fecha y hora en líneas separadas, sin duplicar el estado de la venta
+function formatearFechaHora(fechaStr, horaStr = '') {
     if (!fechaStr) return '—';
-    const hFinal = resolverTextoHoraCita(horaStr, estado);
-    if (hFinal) {
-        return `<div>${fechaStr}</div><small class="text-muted">${hFinal}</small>`;
-    }
-    if (fechaStr.includes('T')) {
-        const [f, h] = fechaStr.split('T');
-        return `<div>${f}</div><small class="text-muted">${(h || '').substring(0, 5)}</small>`;
-    }
-    const partes = (fechaStr || '').trim().split(/\s+/);
-    if (partes.length > 1) {
-        const f = partes[0];
-        const h = partes.slice(1).join(' ').substring(0, 5);
-        return `<div>${f}</div><small class="text-muted">${h}</small>`;
-    }
-    return `<div>${fechaStr}</div>`;
+    const partesFecha = String(fechaStr).trim().split(/[T\s]+/, 2);
+    const fecha = partesFecha[0];
+    let hora = String(horaStr || partesFecha[1] || '').trim();
+    if (hora.toLowerCase().includes('confirmar')) hora = '';
+    return `<div>${escapeHtml(fecha)}</div>${hora ? `<div>${escapeHtml(hora.substring(0, 5))}</div>` : ''}`;
 }
 
 // Ordena transacciones (ventas de productos o servicios) mostrando la última venta registrada primero
@@ -603,8 +648,11 @@ function obtenerDatosPagoCita(cita) {
     const esCompletada = cita?.estado === 'Completada';
     const monto = esCancelada ? 0 : Number(cita?.servicio?.precioBase || 0);
     const metodoPago = esCancelada ? 'Sin cobro' : (cita?.metodoPago || (esCompletada ? 'Efectivo' : 'Pendiente'));
-    const badgePago = esCancelada ? 'bg-secondary' : (esCompletada ? 'bg-info text-dark' : 'bg-warning text-dark');
-    return { monto, metodoPago, badgePago };
+    return { monto, metodoPago };
+}
+
+function formatearMetodoPago(metodoPago) {
+    return escapeHtml(String(metodoPago || 'No especificado').trim());
 }
 
 // Renderiza la tabla de ventas según el tipo activo (Productos o Servicios) con paginación
@@ -649,16 +697,16 @@ function renderVentas() {
             return `
             <tr>
                 <td class="fw-semibold text-center align-middle" style="padding-left: 1.25rem;">#V-${String(c.id).padStart(3, '0')}</td>
-                <td class="text-center align-middle" style="white-space: normal; line-height: 1.35;">${c.usuario?.nombres || '—'} ${c.usuario?.apellidos || ''}</td>
-                <td class="text-center align-middle" style="white-space: normal; line-height: 1.35;">${productos}</td>
-                <td class="text-center align-middle" style="white-space: normal; line-height: 1.35;">${formatearFechaHora(c.fecha, c.hora, c.estado)}</td>
-                <td class="text-center align-middle"><span class="monto-tabla">S/ ${(c.total || 0).toFixed(2)}</span></td>
-                <td class="text-center align-middle"><span class="badge ${claseEstado} px-2 py-1">${c.estado || '—'}</span></td>
-                <td class="text-center align-middle" style="padding-right: 1.25rem;"><span class="badge bg-info text-dark px-2 py-1">${metodoPago}</span></td>
+                <td class="text-center align-middle" style="white-space: normal; line-height: 1.35;">${escapeHtml(c.usuario?.nombres || '—')}<br>${escapeHtml(c.usuario?.apellidos || '')}</td>
+                <td class="text-center align-middle" style="white-space: normal; line-height: 1.35;">${escapeHtml(productos)}</td>
+                <td class="text-center align-middle" style="white-space: normal; line-height: 1.35;">${formatearFechaHora(c.fecha, c.hora)}</td>
+                <td class="text-center align-middle">S/ ${(Number(c.total) || 0).toFixed(2)}</td>
+                <td class="text-center align-middle"><span class="badge ${claseEstado} px-2 py-1">${escapeHtml(c.estado || '—')}</span></td>
+                <td class="text-center align-middle" style="padding-right: 1.25rem;">${formatearMetodoPago(metodoPago)}</td>
             </tr>`;
         }).join('');
 
-        const total = _comprasFiltradas.reduce((acc, c) => acc + (c.total || 0), 0);
+        const total = calcularIngresosCompras(_comprasFiltradas);
         actualizarTotalVentasUI(totalEl, 'Total de productos en este mes:', total);
         renderPaginacionVentas(_comprasFiltradas.length);
 
@@ -699,16 +747,16 @@ function renderVentas() {
 
         tbody.innerHTML = paginaCitas.map((c) => {
             const claseEstado = badgeEstadoCita[c.estado] || 'bg-secondary';
-            const { monto, metodoPago, badgePago } = obtenerDatosPagoCita(c);
+            const { monto, metodoPago } = obtenerDatosPagoCita(c);
             return `
             <tr>
                 <td class="fw-semibold text-center align-middle" style="padding-left: 1.25rem;">#S-${String(c.id).padStart(3, '0')}</td>
-                <td class="text-center align-middle" style="white-space: normal; line-height: 1.35;">${c.usuario?.nombres || '—'} ${c.usuario?.apellidos || ''}</td>
-                <td class="text-center align-middle" style="white-space: normal; line-height: 1.35;">${c.servicio?.nombre || '—'}</td>
-                <td class="text-center align-middle" style="white-space: normal; line-height: 1.35;">${formatearFechaHora(c.fecha, c.hora, c.estado)}</td>
-                <td class="text-center align-middle"><span class="monto-tabla">S/ ${monto.toFixed(2)}</span></td>
-                <td class="text-center align-middle"><span class="badge ${claseEstado} px-2 py-1">${c.estado || '—'}</span></td>
-                <td class="text-center align-middle" style="padding-right: 1.25rem;"><span class="badge ${badgePago} px-2 py-1">${metodoPago}</span></td>
+                <td class="text-center align-middle" style="white-space: normal; line-height: 1.35;">${escapeHtml(c.usuario?.nombres || '—')}<br>${escapeHtml(c.usuario?.apellidos || '')}</td>
+                <td class="text-center align-middle" style="white-space: normal; line-height: 1.35;">${escapeHtml(c.servicio?.nombre || '—')}</td>
+                <td class="text-center align-middle" style="white-space: normal; line-height: 1.35;">${formatearFechaHora(c.fecha, c.hora)}</td>
+                <td class="text-center align-middle">S/ ${monto.toFixed(2)}</td>
+                <td class="text-center align-middle"><span class="badge ${claseEstado} px-2 py-1">${escapeHtml(c.estado || '—')}</span></td>
+                <td class="text-center align-middle" style="padding-right: 1.25rem;">${formatearMetodoPago(metodoPago)}</td>
             </tr>`;
         }).join('');
 
@@ -1413,7 +1461,7 @@ function renderCharts() {
         const meses = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
         const ventasPorMes = Array(12).fill(0);
         _compras.forEach(c => {
-            if (!c.fecha) return;
+            if (!compraGeneraIngresos(c) || !c.fecha) return;
             const anio = parseInt((c.fecha || '').substring(0, 4));
             if (anio !== _anioVentas) return;
             const mes = parseInt((c.fecha || '').substring(5, 7)) - 1;
@@ -1456,40 +1504,81 @@ function renderCharts() {
                     borderRadius: 6
                 }]
             },
+            plugins: [{
+                id: 'ventas-right-boundary',
+                afterDraw(chart) {
+                    const { ctx, chartArea } = chart;
+                    const xScale = chart.scales.x;
+                    if (!chartArea || !xScale) return;
+                    const x = Math.round(chartArea.right) - 0.5;
+                    const tickLength = xScale.options.grid.tickLength;
+                    ctx.save();
+                    ctx.beginPath();
+                    ctx.strokeStyle = 'rgba(0, 0, 0, 0.1)';
+                    ctx.lineWidth = 1;
+                    ctx.moveTo(x, chartArea.top);
+                    ctx.lineTo(x, chartArea.bottom + tickLength);
+                    ctx.stroke();
+                    ctx.restore();
+                }
+            }],
             options: {
                 responsive: true,
                 maintainAspectRatio: false,
+                layout: { padding: { left: 12 } },
                 plugins: {
                     legend: { display: false },
                     tooltip: {
-                        multiKeyBackground: 'transparent',
-                        callbacks: {
-                            // Muestra el nombre completo del mes en el tooltip
-                            title: function(items) {
-                                const idx = items[0]?.dataIndex;
-                                return typeof idx === 'number' ? mesesCompletos[idx] : '';
-                            },
-                            label: function(item) {
-                                return ` Ventas (S/): ${item.parsed.y.toFixed(0)}`;
-                            },
-                            labelColor: function(context) {
-                                return {
-                                    borderColor: '#56aee8',
-                                    backgroundColor: '#0a3d6b',
-                                    borderWidth: 1.5,
-                                    borderRadius: 2
-                                };
+                        enabled: false,
+                        external({ chart, tooltip }) {
+                            const tooltipEl = document.getElementById('tooltipVentas');
+                            if (!tooltipEl) return;
+                            const punto = tooltip.dataPoints?.[0];
+                            if (tooltip.opacity === 0 || !punto) {
+                                tooltipEl.classList.remove('is-visible');
+                                tooltipEl.setAttribute('aria-hidden', 'true');
+                                return;
                             }
+                            const dataset = chart.data.datasets[punto.datasetIndex];
+                            const color = Array.isArray(dataset.hoverBackgroundColor)
+                                ? dataset.hoverBackgroundColor[punto.dataIndex]
+                                : dataset.hoverBackgroundColor;
+                            tooltipEl.querySelector('.tooltip-categoria-color').style.backgroundColor = color;
+                            tooltipEl.querySelector('.tooltip-ventas-titulo').textContent = mesesCompletos[punto.dataIndex];
+                            tooltipEl.querySelector('.tooltip-categoria-text').textContent =
+                                `Ventas (S/): ${punto.parsed.y.toFixed(0)}`;
+
+                            const contenedor = chart.canvas.parentElement;
+                            const leftAtCursor = chart.canvas.offsetLeft + tooltip.caretX + 8;
+                            const topAtCursor = chart.canvas.offsetTop + tooltip.caretY + 8;
+                            const maxLeft = Math.max(4, contenedor.clientWidth - tooltipEl.offsetWidth - 4);
+                            const maxTop = Math.max(4, contenedor.clientHeight - tooltipEl.offsetHeight - 4);
+                            const left = leftAtCursor > maxLeft
+                                ? chart.canvas.offsetLeft + tooltip.caretX - tooltipEl.offsetWidth - 8
+                                : leftAtCursor;
+                            const top = topAtCursor > maxTop
+                                ? chart.canvas.offsetTop + tooltip.caretY - tooltipEl.offsetHeight - 8
+                                : topAtCursor;
+                            tooltipEl.style.left = `${Math.max(4, Math.min(left, maxLeft))}px`;
+                            tooltipEl.style.top = `${Math.max(4, Math.min(top, maxTop))}px`;
+                            tooltipEl.classList.add('is-visible');
+                            tooltipEl.setAttribute('aria-hidden', 'false');
                         }
                     }
                 },
                 scales: {
+                    x: {
+                        grid: { tickLength: 8 }
+                    },
                     y: {
                         beginAtZero: true,
                         min: 0,
                         max: maxEscala,
+                        border: { display: false },
+                        grid: { drawBorder: false },
                         ticks: {
                             stepSize: stepEscala,
+                            crossAlign: 'far',
                             callback: v => `S/ ${v}`
                         }
                     }
@@ -1509,8 +1598,15 @@ function renderCharts() {
     const legendCatEl = document.getElementById('legendCategorias');
     if (ctxCat) {
         const porCat = {};
-        _productos.forEach(p => {
-            const cat = (p.categoria && p.categoria.nombre) ? p.categoria.nombre : 'Sin categoría';
+        const esGraficoServicios = _tipoCategoriaGrafico === 'servicios';
+        const elementos = esGraficoServicios ? _servicios : _productos;
+        elementos.forEach(elemento => {
+            const cat = (elemento.categoria && elemento.categoria.nombre)
+                ? elemento.categoria.nombre
+                : (typeof elemento.categoria === 'string' && elemento.categoria.trim())
+                    ? elemento.categoria.trim()
+                    : 'Sin categoría';
+            if (String(cat).trim().toLocaleLowerCase('es') === 'personalizado') return;
             porCat[cat] = (porCat[cat] || 0) + 1;
         });
         const labels = Object.keys(porCat);
@@ -1527,7 +1623,9 @@ function renderCharts() {
 
         if (labels.length === 0) {
             if (legendCatEl) {
-                legendCatEl.innerHTML = '<p class="text-muted small text-center mb-0 py-3">No hay productos ni categorías registradas</p>';
+                legendCatEl.className = 'mt-3 pt-3 border-top';
+                legendCatEl.textContent = `No hay ${esGraficoServicios ? 'servicios' : 'productos'} ni categorías registradas`;
+                legendCatEl.classList.add('text-muted', 'small', 'text-center', 'mb-0', 'py-3');
             }
         } else {
             window._chartCat = new Chart(ctxCat, {
@@ -1549,12 +1647,34 @@ function renderCharts() {
                             display: false
                         },
                         tooltip: {
-                            multiKeyBackground: 'transparent',
-                            callbacks: {
-                                label: function(context) {
-                                    const val = context.parsed || 0;
-                                    return ` ${context.label}: ${val} prod.`;
+                            enabled: false,
+                            external({ chart, tooltip }) {
+                                const tooltipEl = document.getElementById('tooltipCategorias');
+                                if (!tooltipEl) return;
+                                const punto = tooltip.dataPoints?.[0];
+                                if (tooltip.opacity === 0 || !punto) {
+                                    tooltipEl.classList.remove('is-visible');
+                                    tooltipEl.setAttribute('aria-hidden', 'true');
+                                    return;
                                 }
+                                tooltipEl.querySelector('.tooltip-categoria-color').style.backgroundColor = colores[punto.dataIndex];
+                                tooltipEl.querySelector('.tooltip-categoria-text').textContent =
+                                    `${labels[punto.dataIndex]}: ${data[punto.dataIndex]} ${esGraficoServicios ? 'serv.' : 'prod.'}`;
+                                const contenedor = chart.canvas.parentElement;
+                                const leftAtCursor = chart.canvas.offsetLeft + tooltip.caretX + 8;
+                                const topAtCursor = chart.canvas.offsetTop + tooltip.caretY + 8;
+                                const maxLeft = Math.max(4, contenedor.clientWidth - tooltipEl.offsetWidth - 4);
+                                const maxTop = Math.max(4, contenedor.clientHeight - tooltipEl.offsetHeight - 4);
+                                const left = leftAtCursor > maxLeft
+                                    ? chart.canvas.offsetLeft + tooltip.caretX - tooltipEl.offsetWidth - 8
+                                    : leftAtCursor;
+                                const top = topAtCursor > maxTop
+                                    ? chart.canvas.offsetTop + tooltip.caretY - tooltipEl.offsetHeight - 8
+                                    : topAtCursor;
+                                tooltipEl.style.left = `${Math.max(4, Math.min(left, maxLeft))}px`;
+                                tooltipEl.style.top = `${Math.max(4, Math.min(top, maxTop))}px`;
+                                tooltipEl.classList.add('is-visible');
+                                tooltipEl.setAttribute('aria-hidden', 'false');
                             }
                         }
                     },
@@ -1567,12 +1687,22 @@ function renderCharts() {
                 const filasPorColumna = Math.max(1, Math.ceil(totalCategorias / 2));
                 legendCatEl.style.setProperty('--legend-rows', filasPorColumna);
                 legendCatEl.className = 'legend-cat-grid mt-3 pt-3 border-top';
-                legendCatEl.innerHTML = labels.map((label, idx) => `
-                    <div class="legend-cat-item" data-index="${idx}" title="${label} (${data[idx]} productos)">
-                        <span class="legend-cat-color" style="background-color: ${colores[idx]};"></span>
-                        <span class="legend-cat-text">${label}</span>
-                    </div>
-                `).join('');
+                legendCatEl.replaceChildren();
+                labels.forEach((label, idx) => {
+                    const item = document.createElement('div');
+                    item.className = 'legend-cat-item';
+                    item.dataset.index = String(idx);
+                    item.title = `${label} (${data[idx]} ${esGraficoServicios ? 'servicios' : 'productos'})`;
+
+                    const color = document.createElement('span');
+                    color.className = 'legend-cat-color';
+                    color.style.backgroundColor = colores[idx];
+                    const text = document.createElement('span');
+                    text.className = 'legend-cat-text';
+                    text.textContent = label;
+                    item.append(color, text);
+                    legendCatEl.appendChild(item);
+                });
 
                 legendCatEl.querySelectorAll('.legend-cat-item').forEach(item => {
                     item.addEventListener('click', () => {
@@ -1587,6 +1717,22 @@ function renderCharts() {
             }
         }
     }
+    document.getElementById('estadoCargaVentasChart')?.classList.add('d-none');
+    document.getElementById('estadoCargaCategoriasChart')?.classList.add('d-none');
+}
+
+function cambiarTipoGraficoCategorias(tipo) {
+    if (tipo !== 'productos' && tipo !== 'servicios') return;
+    _tipoCategoriaGrafico = tipo;
+    const btnProductos = document.getElementById('btnCategoriasProductos');
+    const btnServicios = document.getElementById('btnCategoriasServicios');
+    [btnProductos, btnServicios].forEach((boton, index) => {
+        if (!boton) return;
+        const activo = (index === 0 ? tipo === 'productos' : tipo === 'servicios');
+        boton.classList.toggle('active', activo);
+        boton.setAttribute('aria-pressed', String(activo));
+    });
+    renderCharts();
 }
 
 // Abre modal para editar los datos del gerente
@@ -1596,8 +1742,9 @@ function abrirModalEditarDatos() {
     document.getElementById('editNombres').value = sesion.nombres || '';
     document.getElementById('editApellidos').value = sesion.apellidos || '';
     document.getElementById('editTelefono').value = sesion.telefono || '';
-    document.getElementById('editCiudad').value = sesion.ciudad || 'Trujillo';
+    document.getElementById('editCiudad').value = sesion.ciudad || '';
     document.getElementById('editDatosError')?.classList.add('d-none');
+    limpiarErroresCamposPerfil();
     new bootstrap.Modal(document.getElementById('modalEditarDatos')).show();
 }
 
@@ -1608,24 +1755,29 @@ async function guardarEdicionDatos() {
     const nombres = document.getElementById('editNombres').value.trim();
     const apellidos = document.getElementById('editApellidos').value.trim();
     const telefono = document.getElementById('editTelefono').value.trim();
-    const ciudad = document.getElementById('editCiudad').value.trim() || 'Trujillo';
+    const ciudad = document.getElementById('editCiudad').value.trim();
     const errorEl = document.getElementById('editDatosError');
     errorEl?.classList.add('d-none');
-    if (!nombres || !apellidos) {
-        errorEl.textContent = 'Nombres y apellidos son obligatorios';
-        errorEl.classList.remove('d-none');
-        return;
-    }
-    if (!/^9[0-9]{8}$/.test(telefono)) {
-        errorEl.textContent = 'El teléfono debe empezar con 9 y tener 9 dígitos';
-        errorEl.classList.remove('d-none');
+    limpiarErroresCamposPerfil();
+    const errores = {};
+    if (nombres.length < 2 || nombres.length > 50) errores.nombres = 'Usa entre 2 y 50 caracteres.';
+    if (apellidos.length < 2 || apellidos.length > 50) errores.apellidos = 'Usa entre 2 y 50 caracteres.';
+    if (!/^9(?!87654321)[0-9]{8}$/.test(telefono)) errores.telefono = 'Ingresa 9 dígitos y comienza con 9.';
+    if (ciudad.length > 50) errores.ciudad = 'La ciudad no puede superar los 50 caracteres.';
+    if (Object.keys(errores).length) {
+        mostrarErroresCamposPerfil(errores);
         return;
     }
     try {
         const resp = await fetch(`/api/usuarios/${sesion.id}`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ nombres, apellidos, telefono, ciudad }) });
         if (!resp.ok) {
-            errorEl.textContent = 'Error al guardar los cambios';
-            errorEl.classList.remove('d-none');
+            const data = resp.headers.get('content-type')?.includes('application/json') ? await resp.json() : {};
+            if (data.fieldErrors) {
+                mostrarErroresCamposPerfil(data.fieldErrors);
+            } else if (errorEl) {
+                errorEl.textContent = data.error || 'Error al guardar los cambios.';
+                errorEl.classList.remove('d-none');
+            }
             return;
         }
         sesion.nombres = nombres;
@@ -1633,19 +1785,18 @@ async function guardarEdicionDatos() {
         sesion.telefono = telefono;
         sesion.ciudad = ciudad;
         guardarSesion(sesion);
-        const iniciales = (nombres[0] + (apellidos?.[0] || '')).toUpperCase();
-        const avatar = document.getElementById('adminNombreAvatar') || document.getElementById('gerenteNombreAvatar');
-        const menu = document.getElementById('adminNombreMenu') || document.getElementById('gerenteNombreMenu');
+        const menu = document.getElementById('gerenteNombreMenu');
         const breadcrumb = document.getElementById('topbarBreadcrumb');
         const nombreCompleto = `${nombres} ${apellidos}`.trim();
-        if (avatar) avatar.textContent = iniciales;
         if (menu) menu.textContent = nombreCompleto;
         if (breadcrumb) breadcrumb.textContent = `Gerente ${nombreCompleto}`;
         bootstrap.Modal.getInstance(document.getElementById('modalEditarDatos'))?.hide();
         mostrarToast('Datos actualizados correctamente', 'success');
     } catch (e) {
-        errorEl.textContent = 'Error de conexión';
-        errorEl.classList.remove('d-none');
+        if (errorEl) {
+            errorEl.textContent = 'Error de conexión. Inténtalo nuevamente.';
+            errorEl.classList.remove('d-none');
+        }
     }
 }
 
@@ -1681,12 +1832,12 @@ function inicializarEstadoCampana() {
     if (silenciada) {
         btn.classList.add('bell-muted');
         icono.className = 'bi bi-bell-slash';
-        btn.title = 'Notificaciones silenciadas';
+        actualizarTooltipCampana(btn, 'Notificaciones silenciadas');
         if (badge) badge.classList.add('d-none');
     } else {
         btn.classList.remove('bell-muted');
         icono.className = 'bi bi-bell';
-        btn.title = 'Notificaciones activas';
+        actualizarTooltipCampana(btn, 'Notificaciones activas');
         if (badge) {
             const count = parseInt(badge.getAttribute('data-count') || '0', 10);
             if (count > 0) badge.classList.remove('d-none');
@@ -1701,7 +1852,7 @@ function toggleCampana() {
     if (!btn || !icono) return;
     const silenciada = btn.classList.toggle('bell-muted');
     icono.className = silenciada ? 'bi bi-bell-slash' : 'bi bi-bell';
-    btn.title = silenciada ? 'Notificaciones silenciadas' : 'Notificaciones activas';
+    actualizarTooltipCampana(btn, silenciada ? 'Notificaciones silenciadas' : 'Notificaciones activas');
     try {
         localStorage.setItem('notificacionesSilenciadas', silenciada ? 'true' : 'false');
     } catch (e) {}
@@ -1721,6 +1872,11 @@ function toggleCampana() {
             if (count > 0) badge.classList.remove('d-none');
         }
     }
+}
+
+function actualizarTooltipCampana(btn, texto) {
+    btn.title = texto;
+    btn.setAttribute('aria-label', texto);
 }
 
 // Conteo de notificaciones de consultas de clientes pendientes (para rol gerente)
@@ -1892,13 +2048,13 @@ function renderUsuariosGestion() {
             accionesHtml = '<span class="text-muted small">Protegido</span>';
         } else {
             accionesHtml = `
-                <button type="button" class="btn btn-gestionar-privilegios" onclick="abrirModalGestionPrivilegios(${u.id})" data-bs-toggle="tooltip" data-bs-placement="top" title="Configurar roles y vigencia de privilegios">
+                <button type="button" class="btn btn-gestionar-privilegios" onclick="abrirModalGestionPrivilegios(${u.id})" title="Configurar roles y vigencia de privilegios">
                     <i class="bi bi-sliders me-1" aria-hidden="true"></i>Privilegios
                 </button>
             `;
             if (roles.length > 1 || !roles.includes('cliente')) {
                 accionesHtml += `
-                    <button type="button" class="btn btn-revocar-cliente ms-1" onclick="revocarPrivilegios(${u.id})" data-bs-toggle="tooltip" data-bs-placement="top" title="Revertir de inmediato a cliente" aria-label="Revertir privilegios de ${nombreCompleto} a cliente">
+                    <button type="button" class="btn btn-revocar-cliente ms-1" onclick="revocarPrivilegios(${u.id})" title="Revertir de inmediato a cliente" aria-label="Revertir privilegios de ${nombreCompleto} a cliente">
                         <i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i>
                     </button>
                 `;
@@ -1923,7 +2079,6 @@ function renderUsuariosGestion() {
             </tr>
         `;
     }).join('');
-    window.inicializarTooltips?.(tbody);
 }
 
 // Abre el modal para configurar los privilegios del usuario seleccionado

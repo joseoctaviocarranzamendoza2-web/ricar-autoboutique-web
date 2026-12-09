@@ -12,7 +12,7 @@
     <!-- Bootstrap Icons 1.11.3 CDN: Iconos SVG usados en sidebar, KPIs y botones de acción del panel -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
     <!-- global.css: Estilos compartidos entre todos los roles; incluye variables de color y utilidades generales -->
-    <link rel="stylesheet" th:href="@{/css/global.css(v='2.3')}">
+    <link rel="stylesheet" th:href="@{/css/global.css(v='5.42')}">
     <!-- gerente.css: Define estilos exclusivos del panel gerente, incluidos sidebar, topbar, tarjetas, tablas y layout SPA -->
     <link rel="stylesheet" th:href="@{/css/roles/gerente.css(v='7.1')}">
 
@@ -146,8 +146,8 @@
                         <div class="kpi-icon" style="background-color: #56aee8 !important;"><i class="bi bi-credit-card"
                                 style="color: #ffffff !important;"></i></div>
                         <div>
-                            <div class="kpi-value">S/ 0</div>
-                            <div class="kpi-label">Ventas de este mes</div>
+                            <div class="kpi-value">0</div>
+                            <div class="kpi-label">Clientes registrados</div>
                         </div>
                     </div>
                 </div>
@@ -177,13 +177,13 @@
                                 style="color: #ffffff !important;"></i></div>
                         <div>
                             <div class="kpi-value">0</div>
-                            <div class="kpi-label">Clientes registrados</div>
+                            <div class="kpi-label">Servicios activos</div>
                         </div>
                     </div>
                 </div>
             </div>
-            <!-- KPIs en el dashboard: Métricas clave de ventas, citas, inventario y clientes que se actualizan desde el JS del panel -->
-            <div class="row g-3 mb-4">
+            <!-- KPIs en el dashboard: métricas de clientes, citas, productos y servicios -->
+            <div class="row g-4 mb-4">
                 <div class="col-lg-8 d-flex">
                     <!-- Lienzo del gráfico poblado por Chart.js con datos del dashboard del gerente; gerente.js inicializa ambos gráficos con métricas de ventas y compara por período -->
                     <div class="admin-card w-100 h-100 d-flex flex-column">
@@ -199,30 +199,49 @@
                                     title="Año siguiente"><i class="bi bi-chevron-right"></i></button>
                             </div>
                         </div>
-                        <div class="admin-card-body flex-grow-1 p-3">
+                        <div class="admin-card-body flex-grow-1 d-flex flex-column p-3">
                             <!-- Gráfico de ventas cargado con Chart.js y datos de procesos internos del panel gerente -->
                             <div class="chart-ventas-wrapper position-relative w-100"
                                 style="height: 280px; min-height: 280px;">
                                 <canvas id="chartVentas"></canvas>
+                                <div id="estadoCargaVentasChart" class="position-absolute top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center bg-white text-muted small" role="status" aria-live="polite">Cargando...</div>
+                                <div id="tooltipVentas" class="tooltip-nativo" role="tooltip" aria-hidden="true">
+                                    <span class="tooltip-ventas-titulo"></span>
+                                    <div class="tooltip-ventas-cuerpo">
+                                        <span class="tooltip-categoria-color" aria-hidden="true"></span>
+                                        <span class="tooltip-categoria-text"></span>
+                                    </div>
+                                </div>
                             </div>
                         </div>
                     </div>
                 </div>
                 <div class="col-lg-4 d-flex">
                     <div class="admin-card w-100 h-100 d-flex flex-column">
-                        <div class="admin-card-header">
+                        <div class="admin-card-header categoria-card-header">
                             <h6 class="admin-card-title mb-0"><i class="bi bi-pie-chart me-2"></i>Por Categoría</h6>
                         </div>
-                        <div class="admin-card-body flex-grow-1 d-flex flex-column justify-content-between">
+                        <div class="admin-card-body categoria-card-body flex-grow-1 d-flex flex-column justify-content-between">
+                            <div class="categoria-controls-bar">
+                                <div class="categoria-tipo-switch" role="group" aria-label="Tipo de categorías">
+                                    <button type="button" class="btn-categoria-tipo active" id="btnCategoriasProductos" aria-pressed="true" onclick="cambiarTipoGraficoCategorias('productos')"><i class="bi bi-box-seam" aria-hidden="true"></i>Productos</button>
+                                    <button type="button" class="btn-categoria-tipo" id="btnCategoriasServicios" aria-label="Servicios" aria-pressed="false" onclick="cambiarTipoGraficoCategorias('servicios')"><i class="bi bi-gear" aria-hidden="true"></i>Servicios</button>
+                                </div>
+                            </div>
                             <div class="chart-doughnut-wrapper position-relative" style="height: 185px;">
                                 <canvas id="chartCategorias"></canvas>
+                                <div id="estadoCargaCategoriasChart" class="position-absolute top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center bg-white text-muted small" role="status" aria-live="polite">Cargando...</div>
+                                <div id="tooltipCategorias" class="tooltip-nativo" role="tooltip" aria-hidden="true">
+                                    <span class="tooltip-categoria-color" aria-hidden="true"></span>
+                                    <span class="tooltip-categoria-text"></span>
+                                </div>
                             </div>
                             <div id="legendCategorias"></div>
                         </div>
                     </div>
                 </div>
             </div>
-            <div class="row g-3">
+            <div class="row g-4">
                 <div class="col-lg-6 d-flex">
                     <div class="admin-card w-100 h-100 d-flex flex-column">
                         <div class="admin-card-header">
@@ -231,13 +250,13 @@
                         </div>
                         <!-- Tabla de próximas citas cargada por gerente.js con columnas distribuidas y alineadas -->
                         <div class="table-responsive flex-grow-1 d-flex flex-column">
-                            <table class="table admin-table mb-0 small" style="table-layout: fixed; width: 100%;">
+                            <table class="table admin-table mb-0 small" id="tablaProximasCitas" style="table-layout: fixed; width: 100%;">
                                 <thead>
                                     <tr>
-                                        <th class="text-center" style="width: 22%; padding-left: 1.25rem;">CLIENTE</th>
-                                        <th class="text-center" style="width: 35%;">SERVICIO</th>
+                                        <th class="text-center" style="width: 27%; padding-left: 1.25rem;">CLIENTE</th>
+                                        <th class="text-center" style="width: 32%;">SERVICIO</th>
                                         <th class="text-center" style="width: 23%;">FECHA</th>
-                                        <th class="text-center" style="width: 20%; padding-right: 1.25rem;">ESTADO</th>
+                                        <th class="text-center" style="width: 18%; padding-right: 1.25rem;">ESTADO</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -278,9 +297,9 @@
                             class="bi bi-file-earmark-pdf-fill me-1"></i>Exportar PDF</button>
                 </div>
             </div>
-            <div class="admin-card mb-3">
+            <div class="admin-card mb-4">
                 <div class="admin-card-body py-3">
-                    <!-- Filtros de ventas para búsqueda y rango de fechas; en el archivo gerente.js se espera manejar la lógica de filtrado y actualización de la tabla sin recargar la página, usando estas entradas para buscar texto y fechas -->
+                    <!-- Los filtros se aplican juntos desde el botón Filtrar para evitar búsquedas mientras se escribe -->
                     <div class="row g-2 align-items-center">
                         <div class="col-12 col-md-4">
                             <input type="text" class="form-control" id="filtroVentasBuscar"
@@ -331,7 +350,7 @@
                         </thead>
                         <tbody id="tbodyVentas">
                             <tr>
-                                <td colspan="7" class="text-center text-muted py-4 align-middle">Cargando ventas...</td>
+                                <td colspan="7" class="text-center text-muted small py-4 align-middle">Cargando...</td>
                             </tr>
                         </tbody>
                     </table>
@@ -469,7 +488,7 @@
                         </thead>
                         <tbody>
                             <tr>
-                                <td colspan="5" class="text-center text-muted py-4 align-middle">Cargando...</td>
+                                <td colspan="5" class="text-center text-muted small py-4 align-middle">Cargando...</td>
                             </tr>
                         </tbody>
                     </table>
@@ -546,8 +565,8 @@
                         </thead>
                         <tbody id="tbodyUsuariosGestion">
                             <tr>
-                                <td colspan="5" class="text-center text-muted py-4 align-middle">
-                                    <span class="spinner-border spinner-border-sm me-2"></span>Cargando usuarios...
+                                <td colspan="5" class="text-center text-muted small py-4 align-middle">
+                                    <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>Cargando...
                                 </td>
                             </tr>
                         </tbody>
@@ -560,36 +579,39 @@
         <th:block th:replace="~{fragments/gerente-asistente-ia :: seccionAsistenteIA}"></th:block>
     </main>
     <!-- Modal de edición del gerente usa marcado de modal Bootstrap y JS personalizado que salvaguarda los datos antes de enviar cambios al servidor -->
-    <div class="modal fade" id="modalEditarDatos" tabindex="-1">
-        <div class="modal-dialog modal-dialog-centered">
+    <div class="modal fade" id="modalEditarDatos" tabindex="-1" aria-labelledby="modalEditarDatosTitulo" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
             <div class="modal-content">
                 <div class="modal-header" style="background:var(--azul-oscuro);">
                     <h5 class="modal-title text-white fw-bold"><i class="bi bi-pencil-square me-2"></i>Editar mis datos
                     </h5>
                     <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
                 </div>
-                <!-- Modal de edición de datos del gerente: Los campos se validan localmente antes de enviar cambios al servidor a través de gerente.js -->
                 <div class="modal-body">
                     <div class="row g-3">
                         <div class="col-sm-6">
-                            <label class="form-label small fw-semibold">Nombres</label>
-                            <input type="text" id="editNombres" class="form-control" maxlength="50">
+                            <label class="form-label" for="editNombres">Nombres <span class="text-danger" aria-hidden="true">*</span></label>
+                            <input type="text" id="editNombres" class="form-control" maxlength="50" required aria-required="true" aria-invalid="false" aria-describedby="editNombresError" title="Ingresa tus nombres">
+                            <div class="invalid-feedback" id="editNombresError" aria-live="polite"></div>
                         </div>
                         <div class="col-sm-6">
-                            <label class="form-label small fw-semibold">Apellidos</label>
-                            <input type="text" id="editApellidos" class="form-control" maxlength="50">
+                            <label class="form-label" for="editApellidos">Apellidos <span class="text-danger" aria-hidden="true">*</span></label>
+                            <input type="text" id="editApellidos" class="form-control" maxlength="50" required aria-required="true" aria-invalid="false" aria-describedby="editApellidosError" title="Ingresa tus apellidos">
+                            <div class="invalid-feedback" id="editApellidosError" aria-live="polite"></div>
                         </div>
                         <div class="col-sm-6">
-                            <label class="form-label small fw-semibold">Teléfono</label>
-                            <input type="tel" id="editTelefono" class="form-control" maxlength="9">
+                            <label class="form-label" for="editTelefono">Teléfono <span class="text-danger" aria-hidden="true">*</span></label>
+                            <input type="tel" id="editTelefono" class="form-control" maxlength="9" required aria-required="true" aria-invalid="false" aria-describedby="editTelefonoError" title="Ingresa un teléfono de 9 dígitos">
+                            <div class="invalid-feedback" id="editTelefonoError" aria-live="polite"></div>
                         </div>
                         <div class="col-sm-6">
-                            <label class="form-label small fw-semibold">Ciudad</label>
-                            <input type="text" id="editCiudad" class="form-control" maxlength="50">
+                            <label class="form-label" for="editCiudad">Ciudad (opcional)</label>
+                            <input type="text" id="editCiudad" class="form-control" maxlength="50" aria-invalid="false" aria-describedby="editCiudadError" title="Ingresa tu ciudad (opcional)">
+                            <div class="invalid-feedback" id="editCiudadError" aria-live="polite"></div>
                         </div>
                     </div>
                     <div id="editDatosError" class="alert alert-danger py-2 text-center mt-3 d-none"></div>
-                    <div class="row g-3 mt-1">
+                    <div class="row g-3 mt-0">
                         <div class="col-6">
                             <button type="button" class="btn btn-modal-cancelar w-100"
                                 data-bs-dismiss="modal">Cancelar</button>
@@ -835,9 +857,9 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
     <!-- global.js: Utilidades compartidas entre roles; debe cargarse antes de gerente.js -->
-    <script th:src="@{/js/global.js(v='2.8')}"></script>
+    <script th:src="@{/js/global.js(v='5.3')}"></script>
     <!-- gerente.js: Lógica principal del panel gerente; gestiona la SPA interna, carga y filtra ventas, reportes, clientes y citas, y controla modales y exportaciones -->
-    <script th:src="@{/js/roles/gerente.js(v='2.8')}"></script>
+    <script th:src="@{/js/roles/gerente.js(v='3.26')}"></script>
     <!-- Activa la sección correspondiente según la URL solicitada al servidor o memoria local -->
     <script th:inline="javascript">
         /*<![CDATA[*/

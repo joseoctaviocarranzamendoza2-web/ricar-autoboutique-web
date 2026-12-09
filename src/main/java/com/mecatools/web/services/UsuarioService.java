@@ -4,6 +4,7 @@ import com.mecatools.web.models.Cita;
 import com.mecatools.web.models.Compra;
 import com.mecatools.web.models.Rol;
 import com.mecatools.web.models.Usuario;
+import com.mecatools.web.dto.ActualizarPerfilRequest;
 import com.mecatools.web.repositories.CitaRepository;
 import com.mecatools.web.repositories.CompraRepository;
 import com.mecatools.web.repositories.RolRepository;
@@ -15,6 +16,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.Duration;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.NoSuchElementException;
 import java.util.Optional;
@@ -305,12 +307,19 @@ public class UsuarioService {
 
     // Método para editar el perfil de un usuario existente. Permite actualizar nombres, apellidos, teléfono y ciudad.
     @Transactional
-    public Usuario editarPerfil(Long id, Map<String, String> body) {
+    public Usuario editarPerfil(Long id, ActualizarPerfilRequest body) {
         Usuario u = usuarioRepository.findById(id).orElseThrow(() -> new NoSuchElementException("Usuario no encontrado"));
-        if (body.containsKey("nombres")) u.setNombres(body.get("nombres"));
-        if (body.containsKey("apellidos")) u.setApellidos(body.get("apellidos"));
-        if (body.containsKey("telefono")) u.setTelefono(body.get("telefono"));
-        if (body.containsKey("ciudad")) u.setCiudad(body.get("ciudad"));
+        u.setNombres(body.nombres().trim());
+        u.setApellidos(body.apellidos().trim());
+        u.setTelefono(body.telefono().trim());
+        u.setCiudad(body.ciudad() == null || body.ciudad().isBlank() ? null : body.ciudad().trim());
+        if (body.email() != null) {
+            String email = body.email().trim();
+            if (!u.getEmail().equalsIgnoreCase(email) && usuarioRepository.existsByEmailIgnoreCase(email)) {
+                throw new IllegalStateException("El correo electrónico ya está registrado.");
+            }
+            u.setEmail(email.toLowerCase(Locale.ROOT));
+        }
         return usuarioRepository.save(u);
     }
 

@@ -1,3 +1,37 @@
+/* Muestra la barra de scroll institucional solo cuando el contenido sobrepasa la pantalla y la mantiene persistente al abrir modales */
+html {
+    overflow-y: auto !important;
+}
+
+/* Previene que Bootstrap añada padding-right o altere el ancho del body al abrir modales */
+body.modal-open {
+    padding-right: 0 !important;
+}
+
+/* Modales: permiten scroll vertical nativo pero sin mostrar barras secundarias que dupliquen o manchen de gris el borde */
+.modal {
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    scrollbar-width: none !important;
+    -ms-overflow-style: none !important;
+}
+
+/* Oculta la scrollbar secundaria del contenedor modal en Chrome, Edge y Safari */
+.modal::-webkit-scrollbar {
+    display: none !important;
+    width: 0 !important;
+    height: 0 !important;
+    background: transparent !important;
+}
+
+.modal::-webkit-scrollbar-thumb,
+.modal::-webkit-scrollbar-track,
+.modal::-webkit-scrollbar-corner {
+    display: none !important;
+    background: transparent !important;
+    border: none !important;
+}
+
 /* Fondo de página cliente: Fondo neutro suave para secciones de perfil */
 body {
     background-color: #f0f4f8;
@@ -1110,26 +1144,64 @@ body {
         width: 130px;
     }
 }
-/* Responsive final: perfil, KPIs, listados y tablas */
 @media (max-width: 767.98px) {
-    .perfil-bg { padding-top: 2rem !important; padding-bottom: 2rem !important; }
-    .u-card { min-width: 0; }
-    .u-card-header { flex-wrap: wrap; gap: .5rem; }
-    .u-card-body { min-width: 0; overflow-wrap: anywhere; }
-    .u-table { min-width: 620px; }
-    #grid-servicios > *, #grid-compras > * { min-width: 0; }
-    .u-kpi-icono { flex-shrink: 0; }
+    .perfil-bg {
+        padding-top: 2rem !important;
+        padding-bottom: 2rem !important;
+    }
+
+    .u-card {
+        min-width: 0;
+    }
+
+    .u-card-header {
+        flex-wrap: wrap;
+        gap: .5rem;
+    }
+
+    .u-card-body {
+        min-width: 0;
+        overflow-wrap: anywhere;
+    }
+
+    .u-table {
+        min-width: 620px;
+    }
+
+    #grid-servicios > *,
+    #grid-compras > * {
+        min-width: 0;
+    }
+
+    .u-kpi-icono {
+        flex-shrink: 0;
+    }
+
+    .table-responsive:has(#tbody-compras) > table {
+        min-width: 720px;
+    }
+
+    #tbody-compras td:nth-child(2) {
+        min-width: 190px;
+    }
+
+    #tbody-compras td:nth-child(5) {
+        min-width: 120px;
+    }
+
+    #tbody-compras td:last-child {
+        min-width: 115px;
+    }
 }
 
 @media (max-width: 420px) {
-    .u-card-header { padding-left: .85rem !important; padding-right: .85rem !important; }
-    .u-card-body { padding-left: .85rem !important; padding-right: .85rem !important; }
-    .u-table { font-size: .78rem; }
-}
+    .u-card-header,
+    .u-card-body {
+        padding-left: .85rem !important;
+        padding-right: .85rem !important;
+    }
 
-@media (max-width: 767.98px) {
-    .table-responsive:has(#tbody-compras) > table { min-width: 720px; }
-    #tbody-compras td:nth-child(2) { min-width: 190px; }
-    #tbody-compras td:nth-child(5) { min-width: 120px; }
-    #tbody-compras td:last-child { min-width: 115px; }
+    .u-table {
+        font-size: .78rem;
+    }
 }

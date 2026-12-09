@@ -51,12 +51,9 @@ document.addEventListener('DOMContentLoaded', async () => {
         window.location.href = '/inicio';
         return;
     }
-    const avatar = document.getElementById('adminNombreAvatar');
     const menu = document.getElementById('adminNombreMenu');
     const breadcrumb = document.getElementById('topbarBreadcrumb');
     const nombreCompleto = `${sesion.nombres || ''} ${sesion.apellidos || ''}`.trim();
-    const iniciales = (sesion.nombres[0] + (sesion.apellidos?.[0] || '')).toUpperCase();
-    if (avatar) avatar.textContent = iniciales;
     if (menu) menu.textContent = nombreCompleto;
     if (breadcrumb) breadcrumb.textContent = `Administrador ${nombreCompleto}`;
     ajustarAnchoCabecerasVista();
@@ -914,14 +911,13 @@ function renderServicios(servicios) {
                     <div><small class="text-muted d-block">Duración</small><strong>${formatearDuracionServicio(s)}</strong></div>
                 </div>
                 <div class="d-flex gap-2 card-actions">
-                    <button class="btn btn-sm btn-outline-primary btn-editar-serv flex-fill" onclick="abrirEditarServicio(${s.id})" data-bs-toggle="tooltip" data-bs-placement="top" title="Editar servicio"><i class="bi bi-pencil me-1" aria-hidden="true"></i>Editar</button>
-                    <button class="btn btn-sm btn-outline-danger" onclick="confirmarEliminarServicio(${s.id},'${s.nombre.replace(/'/g, "\\'")}')" data-bs-toggle="tooltip" data-bs-placement="top" title="Eliminar servicio" aria-label="Eliminar servicio ${escaparHtml(s.nombre)}"><i class="bi bi-trash" aria-hidden="true"></i></button>
+                    <button class="btn btn-sm btn-outline-primary btn-editar-serv flex-fill" onclick="abrirEditarServicio(${s.id})" title="Editar servicio"><i class="bi bi-pencil me-1" aria-hidden="true"></i>Editar</button>
+                    <button class="btn btn-sm btn-outline-danger" onclick="confirmarEliminarServicio(${s.id},'${s.nombre.replace(/'/g, "\\'")}')" title="Eliminar servicio" aria-label="Eliminar servicio ${escaparHtml(s.nombre)}"><i class="bi bi-trash" aria-hidden="true"></i></button>
                 </div>
             </div>
         </div>`;
     }).join('');
     grid.innerHTML = cards || '<div class="col-12 text-center py-5 text-muted" role="status"><i class="bi bi-gear display-4 d-block mb-3" aria-hidden="true"></i>No hay servicios. Crea el primero.</div>';
-    window.inicializarTooltips?.(grid);
     filtrarServicios();
 }
 
@@ -2499,11 +2495,13 @@ function inicializarEstadoCampana() {
         btn.classList.add('bell-muted');
         icono.className = 'bi bi-bell-slash';
         btn.title = 'Notificaciones silenciadas';
+        btn.setAttribute('aria-label', 'Notificaciones silenciadas');
         if (badge) badge.classList.add('d-none');
     } else {
         btn.classList.remove('bell-muted');
         icono.className = 'bi bi-bell';
         btn.title = 'Notificaciones activas';
+        btn.setAttribute('aria-label', 'Notificaciones activas');
         if (badge) {
             const count = parseInt(badge.getAttribute('data-count') || '0', 10);
             if (count > 0) badge.classList.remove('d-none');
@@ -2519,6 +2517,7 @@ function toggleCampana() {
     const silenciada = btn.classList.toggle('bell-muted');
     icono.className = silenciada ? 'bi bi-bell-slash' : 'bi bi-bell';
     btn.title = silenciada ? 'Notificaciones silenciadas' : 'Notificaciones activas';
+    btn.setAttribute('aria-label', btn.title);
     try {
         localStorage.setItem('notificacionesSilenciadas', silenciada ? 'true' : 'false');
     } catch (e) {}
@@ -2547,8 +2546,9 @@ function abrirModalEditarDatos() {
     document.getElementById('editNombres').value = sesion.nombres || '';
     document.getElementById('editApellidos').value = sesion.apellidos || '';
     document.getElementById('editTelefono').value = sesion.telefono || '';
-    document.getElementById('editCiudad').value = sesion.ciudad || 'Trujillo';
+    document.getElementById('editCiudad').value = sesion.ciudad || '';
     document.getElementById('editDatosError')?.classList.add('d-none');
+    limpiarErroresCamposPerfil();
     new bootstrap.Modal(document.getElementById('modalEditarDatos')).show();
 }
 
@@ -2559,24 +2559,29 @@ async function guardarEdicionDatos() {
     const nombres = document.getElementById('editNombres').value.trim();
     const apellidos = document.getElementById('editApellidos').value.trim();
     const telefono = document.getElementById('editTelefono').value.trim();
-    const ciudad = document.getElementById('editCiudad').value.trim() || 'Trujillo';
+    const ciudad = document.getElementById('editCiudad').value.trim();
     const errorEl = document.getElementById('editDatosError');
     errorEl?.classList.add('d-none');
-    if (!nombres || !apellidos) {
-        errorEl.textContent = 'Nombres y apellidos son obligatorios';
-        errorEl.classList.remove('d-none');
-        return;
-    }
-    if (!/^9[0-9]{8}$/.test(telefono)) {
-        errorEl.textContent = 'El teléfono debe empezar con 9 y tener 9 dígitos';
-        errorEl.classList.remove('d-none');
+    limpiarErroresCamposPerfil();
+    const errores = {};
+    if (nombres.length < 2 || nombres.length > 50) errores.nombres = 'Usa entre 2 y 50 caracteres.';
+    if (apellidos.length < 2 || apellidos.length > 50) errores.apellidos = 'Usa entre 2 y 50 caracteres.';
+    if (!/^9(?!87654321)[0-9]{8}$/.test(telefono)) errores.telefono = 'Ingresa 9 dígitos y comienza con 9.';
+    if (ciudad.length > 50) errores.ciudad = 'La ciudad no puede superar los 50 caracteres.';
+    if (Object.keys(errores).length) {
+        mostrarErroresCamposPerfil(errores);
         return;
     }
     try {
         const resp = await fetch(`/api/usuarios/${sesion.id}`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ nombres, apellidos, telefono, ciudad }) });
         if (!resp.ok) {
-            errorEl.textContent = 'Error al guardar los cambios';
-            errorEl.classList.remove('d-none');
+            const data = resp.headers.get('content-type')?.includes('application/json') ? await resp.json() : {};
+            if (data.fieldErrors) {
+                mostrarErroresCamposPerfil(data.fieldErrors);
+            } else if (errorEl) {
+                errorEl.textContent = data.error || 'Error al guardar los cambios.';
+                errorEl.classList.remove('d-none');
+            }
             return;
         }
         sesion.nombres = nombres;
@@ -2584,19 +2589,18 @@ async function guardarEdicionDatos() {
         sesion.telefono = telefono;
         sesion.ciudad = ciudad;
         guardarSesion(sesion);
-        const iniciales = (nombres[0] + (apellidos?.[0] || '')).toUpperCase();
-        const avatar = document.getElementById('adminNombreAvatar') || document.getElementById('gerenteNombreAvatar');
-        const menu = document.getElementById('adminNombreMenu') || document.getElementById('gerenteNombreMenu');
+        const menu = document.getElementById('adminNombreMenu');
         const breadcrumb = document.getElementById('topbarBreadcrumb');
         const nombreCompleto = `${nombres} ${apellidos}`.trim();
-        if (avatar) avatar.textContent = iniciales;
         if (menu) menu.textContent = nombreCompleto;
         if (breadcrumb) breadcrumb.textContent = `Administrador ${nombreCompleto}`;
         bootstrap.Modal.getInstance(document.getElementById('modalEditarDatos'))?.hide();
         mostrarToast('Datos actualizados correctamente', 'success');
     } catch (e) {
-        errorEl.textContent = 'Error de conexión';
-        errorEl.classList.remove('d-none');
+        if (errorEl) {
+            errorEl.textContent = 'Error de conexión. Inténtalo nuevamente.';
+            errorEl.classList.remove('d-none');
+        }
     }
 }
 

@@ -1,10 +1,12 @@
 /* Variables CSS - Colores reutilizables */
 :root {
     --azul-oscuro: #0a3d6b;
+    --azul-oscuro-institucional: #061e36;
     --azul-medio: #1565c0;
     --celeste: #56aee8;
     --blanco: #ffffff;
     --oscuro: #1a2332;
+    --color-fondo-suave: #f0f4f8;
 }
 
 /* Desplazamiento suave */
@@ -17,7 +19,7 @@ body {
     font-family: 'Segoe UI', system-ui, sans-serif;
 }
 
-/* Personaliza la scrollbar en navegadores WebKit */
+/* Personaliza la scrollbar institucional en navegadores WebKit */
 ::-webkit-scrollbar {
     width: 6px;
 }
@@ -39,11 +41,34 @@ body {
     background: var(--celeste);
 }
 
-/* Fondo, padding y transiciones del navbar */
+/* Fondo, padding y transiciones del navbar (normal en su sitio al bajar; fijo al hacer scroll hacia arriba) */
 #navbar-principal {
+    position: relative;
+    top: auto;
+    z-index: 1030;
     background-color: var(--azul-oscuro);
     padding: 0.55rem 0;
     transition: background-color .3s, box-shadow .3s;
+}
+
+#navbar-principal.navbar-sticky-animar {
+    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), background-color .3s, box-shadow .3s;
+}
+
+#navbar-principal.navbar-sticky-oculta {
+    position: sticky;
+    top: 0;
+    z-index: 1030;
+    transform: translateY(-100%);
+    pointer-events: none;
+}
+
+#navbar-principal.navbar-sticky-visible {
+    position: sticky;
+    top: 0;
+    z-index: 1030;
+    transform: translateY(0);
+    pointer-events: auto;
 }
 
 /* Fondo translúcido y sombra cuando se hace scroll */
@@ -66,13 +91,31 @@ body {
     flex-shrink: 0;
 }
 
+.marca-icono i {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+}
+
+/* Bloque de texto de marca agrupado como una unidad centrada junto al centro visual del icono (navbar y footer) */
+#navbar-principal .navbar-brand > div,
+.footer-marca > .footer-marca-texto {
+    min-width: 0;
+    height: 38px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 2px;
+}
+
 /* Texto principal de la marca (tamaño y peso) */
 .marca-nombre {
     display: block;
     font-size: 1.05rem;
     font-weight: 700;
     color: var(--blanco);
-    line-height: 1.1;
+    line-height: 0.95;
 }
 
 /* Etiqueta secundaria (block, tamaño pequeño, tracking, uppercase) */
@@ -83,6 +126,21 @@ body {
     color: var(--celeste);
     letter-spacing: 1.2px;
     text-transform: uppercase;
+    line-height: 1.1;
+}
+
+/* Alineación vertical de los bloques del navbar en escritorio sin alterar su altura */
+@media (min-width: 1200px) {
+    #navbar-principal .navbar-collapse,
+    #navbar-principal .navbar-nav,
+    #navbar-principal #navbar-botones {
+        align-items: center;
+    }
+
+    #navbar-principal .navbar-nav .nav-item {
+        display: flex;
+        align-items: center;
+    }
 }
 
 /* Color, tamaño, padding y transición para enlaces del navbar */
@@ -92,13 +150,66 @@ body {
     font-weight: 500;
     padding: 0.4rem 0.75rem !important;
     border-radius: 6px;
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     transition: color .2s, background-color .2s;
 }
 
-/* Texto blanco y fondo semitransparente */
-#navbar-principal .nav-link:hover, #navbar-principal .nav-link.active {
+/* Hover semitransparente solo en enlaces que no representan la vista actual */
+#navbar-principal .nav-link:not(.active):hover {
     color: var(--blanco) !important;
     background-color: rgba(255, 255, 255, .1);
+}
+
+/* La vista activa mantiene texto e icono blancos y no cambia al pasar el cursor */
+#navbar-principal .nav-link.active,
+#navbar-principal .nav-link.active .navbar-link-content,
+#navbar-principal .nav-link.active .navbar-link-content .bi {
+    color: var(--blanco) !important;
+}
+
+#navbar-principal .navbar-link-content {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+}
+
+#navbar-principal .navbar-link-content i {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+}
+
+#navbar-principal .nav-link.active .navbar-link-content::after {
+    content: "";
+    position: absolute;
+    right: 0;
+    bottom: -0.35rem;
+    left: 0;
+    height: 3px;
+    border-radius: 999px;
+    background-color: var(--celeste);
+}
+
+/* Centrado del contenido interno en los botones del navbar sin cambiar su tamaño */
+#navbar-principal #navbar-botones .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    white-space: nowrap;
+}
+
+#navbar-principal #navbar-botones .btn i {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+    transform: translateY(1px);
 }
 
 /* Fondo blanco y texto oscuro */
@@ -264,6 +375,65 @@ body {
     color: var(--celeste);
 }
 
+/* Centra horizontal y verticalmente el contenido de los botones del carrusel */
+#carrusel-principal .carrusel-contenido .btn-light,
+#carrusel-principal .carrusel-contenido .btn-outline-light {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+}
+
+/* Botón principal del carrusel: blanco y azul institucional en reposo */
+#carrusel-principal .carrusel-contenido .btn-light {
+    color: var(--azul-oscuro) !important;
+    background-color: var(--blanco) !important;
+    border-color: var(--blanco) !important;
+    transition: color .2s, background-color .2s, border-color .2s;
+}
+
+#carrusel-principal .carrusel-contenido .btn-light .bi {
+    color: inherit !important;
+}
+
+/* Botón principal: celeste institucional con contenido blanco en hover o al presionar */
+#carrusel-principal .carrusel-contenido .btn-light:hover,
+#carrusel-principal .carrusel-contenido .btn-light:active {
+    color: var(--blanco) !important;
+    background-color: var(--celeste) !important;
+    border-color: var(--celeste) !important;
+}
+
+#carrusel-principal .carrusel-contenido .btn-light:hover .bi,
+#carrusel-principal .carrusel-contenido .btn-light:active .bi {
+    color: var(--blanco) !important;
+}
+
+/* Botón secundario del carrusel: contorno y contenido blancos en reposo */
+#carrusel-principal .carrusel-contenido .btn-outline-light {
+    color: var(--blanco) !important;
+    background-color: transparent !important;
+    border-color: var(--blanco) !important;
+    transition: color .2s, background-color .2s, border-color .2s;
+}
+
+#carrusel-principal .carrusel-contenido .btn-outline-light .bi {
+    color: inherit !important;
+}
+
+/* Botón secundario: fondo y contorno celestes, contenido blanco en hover o al presionar */
+#carrusel-principal .carrusel-contenido .btn-outline-light:hover,
+#carrusel-principal .carrusel-contenido .btn-outline-light:active {
+    color: var(--blanco) !important;
+    background-color: var(--celeste) !important;
+    border-color: var(--celeste) !important;
+}
+
+#carrusel-principal .carrusel-contenido .btn-outline-light:hover .bi,
+#carrusel-principal .carrusel-contenido .btn-outline-light:active .bi {
+    color: var(--blanco) !important;
+}
+
 /* Tono blanco semi-transparente y lectura cómoda */
 .subtitulo-slide {
     color: rgba(255, 255, 255, .75);
@@ -314,6 +484,10 @@ body {
     display: flex;
     align-items: center;
     box-shadow: 0 4px 16px rgba(0, 0, 0, .15);
+}
+
+.badge-flotante .bi {
+    color: var(--celeste);
 }
 
 /* Esquina superior (offset negativo) */
@@ -383,19 +557,36 @@ body {
     }
 }
 
-/* Fondo blanco y banda superior de marca */
+/* Fondo blanco y bandas superior e inferior en celeste institucional */
 .info-banner {
     background: var(--blanco);
     border-top: 3px solid var(--celeste);
-    border-bottom: 1px solid #e2e8f0;
+    border-bottom: 3px solid var(--celeste);
 }
 
-/* Sección CTA encima del footer (fondo y bordes de marca) */
-.footer-cta {
-    background-color: var(--azul-medio);
+.info-banner .bi {
+    color: var(--celeste);
+}
+
+/* Fondo continuo en el footer para evitar costuras subpíxel entre .footer-cta y .footer-body al hacer zoom */
+.footer-principal {
+    background-color: var(--azul-oscuro);
     border-top: 3px solid var(--celeste);
-    border-bottom: 1px solid rgba(86, 174, 232, 0.15);
-    padding: 1.4rem 0;
+}
+
+/* Sección CTA encima del footer (bordes y espaciado internos sobre el fondo continuo del footer) */
+.footer-cta {
+    background-color: transparent;
+    border-top: none;
+    border-bottom: none;
+    padding: 2rem 0 0;
+}
+
+.footer-cta .container::after {
+    content: "";
+    display: block;
+    margin-top: 0.5rem;
+    border-bottom: 1px solid rgba(86, 174, 232, 0.2);
 }
 
 /* Color blanco y peso destacado */
@@ -407,19 +598,23 @@ body {
 
 /* Tono blanco semi-transparente */
 .footer-cta-sub {
-    color: rgba(255, 255, 255, 0.70);
+    color: rgba(255, 255, 255, 0.55);
     font-size: 0.85rem;
 }
 
 /* Botón CTA blanco que en hover pasa a color de marca */
 .btn-celeste-outline {
     border: 1.5px solid var(--blanco);
-    color: var(--oscuro);
+    color: var(--azul-oscuro);
     background: var(--blanco);
     font-size: 0.85rem;
     font-weight: 600;
-    padding: 0.45rem 1.1rem;
+    height: 34px;
+    padding: 0 1.1rem;
     border-radius: 8px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     transition: background .2s, color .2s, border-color .2s;
     white-space: nowrap;
 }
@@ -453,10 +648,10 @@ body {
     }
 }
 
-/* Fondo oscuro y padding vertical */
+/* Fondo heredado sin cortes y padding vertical */
 .footer-body {
-    background-color: var(--azul-oscuro);
-    padding: 3rem 0 2rem;
+    background-color: transparent;
+    padding: 2rem 0;
 }
 
 /* Texto secundario con menor contraste */
@@ -465,6 +660,80 @@ body {
     font-size: 0.85rem;
     line-height: 1.7;
     text-align: justify;
+}
+
+/*
+ * From Uiverse.io by JaydipPrajapati1910 - https://uiverse.io/JaydipPrajapati1910/orange-cobra-47
+ * MIT License, Copyright (c) gagan-gv, gagan-gv (Gagan Chordia), JaydipPrajapati1910 (Jaydip Prajapati)
+ */
+/* Botón contenedor de redes sociales en el footer (celeste institucional en reposo y apertura blanca al pasar el cursor) */
+.footer-redes-btn {
+    position: relative;
+    width: 100%;
+    height: 34px;
+    border: none;
+    border-radius: 8px;
+    background-color: var(--blanco);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    cursor: pointer;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
+}
+
+.footer-redes-label {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    border-radius: 8px;
+    border: none;
+    background-color: var(--celeste);
+    color: var(--blanco);
+    font-size: 0.85rem;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    white-space: nowrap;
+    overflow: hidden;
+    transition: width 0.5s ease, opacity 0.35s ease;
+}
+
+.footer-redes-label i {
+    color: inherit;
+}
+
+.footer-redes-lista {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    width: 0;
+    margin: 0 auto;
+    opacity: 0;
+    display: flex;
+    align-items: center;
+    justify-content: stretch;
+    background: var(--blanco);
+    overflow: hidden;
+    pointer-events: none;
+    transition: width 0.4s ease, opacity 0.35s ease;
+}
+
+.footer-redes-btn:hover .footer-redes-label,
+.footer-redes-btn:focus-within .footer-redes-label {
+    width: 0;
+    opacity: 0;
+}
+
+.footer-redes-btn:hover .footer-redes-lista,
+.footer-redes-btn:focus-within .footer-redes-lista {
+    z-index: 3;
+    width: 100%;
+    opacity: 1;
+    pointer-events: auto;
 }
 
 /* Caja cuadrada centrada con borde sutil */
@@ -487,6 +756,74 @@ body {
     background: var(--celeste);
     color: var(--blanco);
     border-color: var(--celeste);
+}
+
+/*
+ * From Uiverse.io by javierBarroso - https://uiverse.io/javierBarroso/ancient-badger-33
+ * MIT License, Copyright (c) Medisetti-Venkata-Saikiran (Sai Kiran), javierBarroso (Javier Barroso)
+ */
+.footer-redes-lista .footer-social {
+    position: relative;
+    overflow: hidden;
+    flex: 0 0 25%;
+    width: 25%;
+    height: 100%;
+    border: none;
+    border-radius: 0;
+    background: transparent;
+    color: var(--azul-oscuro);
+    font-size: 1.15rem;
+    transition: color 0.3s ease;
+}
+
+.footer-redes-lista .footer-social::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    transform: translateY(100%);
+    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.footer-redes-lista .footer-social > i,
+.footer-redes-lista .footer-social > svg {
+    position: relative;
+    z-index: 1;
+}
+
+.footer-redes-lista .footer-social-svg-fb {
+    height: 1.1rem;
+    width: auto;
+    display: block;
+}
+
+.footer-redes-lista .footer-social-fb::before {
+    background: #316ff6;
+}
+
+.footer-redes-lista .footer-social-ig::before {
+    background: linear-gradient(72.44deg, #ff7a00 11.92%, #ff0169 51.56%, #d300c5 85.69%);
+}
+
+.footer-redes-lista .footer-social-tt::before {
+    background: linear-gradient(135deg, #00f2ea 0%, #010101 28%, #010101 72%, #ff0050 100%);
+}
+
+.footer-redes-lista .footer-social-wsp::before {
+    background: #25d366;
+}
+
+.footer-redes-lista .footer-social:hover,
+.footer-redes-lista .footer-social:focus-visible {
+    background: transparent;
+    color: var(--blanco);
+    border: none;
+    transform: none;
+}
+
+.footer-redes-lista .footer-social:hover::before,
+.footer-redes-lista .footer-social:focus-visible::before {
+    transform: translateY(0);
 }
 
 /* Título de columna en footer (uppercase y linea inferior) */
@@ -529,7 +866,8 @@ body {
 }
 
 /* Texto a blanco y gap aumenta levemente */
-.footer-links a:hover {
+.footer-links a:hover,
+.footer-links a:active {
     color: var(--blanco);
     gap: 10px;
 }
@@ -544,14 +882,37 @@ body {
     gap: 0.75rem;
 }
 
-/* Icono + texto, alineado al inicio */
+/* Icono y texto alineados verticalmente al centro */
 .footer-contacto li {
     display: flex;
-    align-items: flex-start;
+    align-items: center;
     gap: 10px;
     font-size: 0.85rem;
     color: rgba(255, 255, 255, 0.6);
 }
+
+@media (min-width: 992px) {
+    .footer-links,
+    .footer-contacto {
+        justify-content: space-between;
+        gap: 0;
+    }
+
+    .footer-links {
+        height: 144px;
+    }
+
+    .footer-contacto {
+        height: 148px;
+    }
+
+    .footer-contacto li:last-child {
+        height: 28px;
+        line-height: 28px;
+    }
+}
+
+
 
 /* Caja para iconos de contacto (fondo tenue y centrado) */
 .footer-contacto-icono {
@@ -571,18 +932,28 @@ body {
 .footer-contacto a {
     color: rgba(255, 255, 255, 0.6);
     text-decoration: none;
-    transition: color .2s;
+    display: inline-block;
+    transition: color .2s, margin-left .2s;
 }
 
-/* Hover de enlaces de contacto: color marca */
-.footer-contacto a:hover {
-    color: var(--celeste);
+/* El texto de contacto replica el realce de los enlaces de servicios y productos */
+.footer-contacto li > span:not(.footer-contacto-icono) {
+    display: inline-block;
+    transition: color .2s, margin-left .2s;
 }
 
-/* Fondo muy oscuro y borde superior */
+.footer-contacto li > span:not(.footer-contacto-icono):hover,
+.footer-contacto li > span:not(.footer-contacto-icono):active,
+.footer-contacto a:hover,
+.footer-contacto a:active {
+    color: var(--blanco);
+    margin-left: 4px;
+}
+
+/* Fondo azul oscuro institucional sin borde superior */
 .footer-bottom {
-    background-color: #061e36 !important;
-    border-top: 1px solid rgba(86, 174, 232, 0.15) !important;
+    background-color: var(--azul-oscuro-institucional) !important;
+    border-top: none !important;
     padding: 0.9rem 0;
 }
 
@@ -591,12 +962,19 @@ body {
     margin: 0;
     font-size: 0.8rem;
     color: rgba(255, 255, 255, 0.45) !important;
+    transition: color .2s;
 }
 
 /* Énfasis en texto dentro del footer-bottom */
 .footer-bottom strong {
     color: rgba(255, 255, 255, 0.8) !important;
     font-weight: 600;
+    transition: color .2s;
+}
+
+.footer-bottom .footer-copyright:hover,
+.footer-bottom .footer-copyright:hover strong {
+    color: var(--blanco) !important;
 }
 
 /* Enlaces pequeños en footer-bottom */
@@ -607,9 +985,45 @@ body {
     transition: color .2s;
 }
 
-/* Convierte el enlace al color de marca */
-.footer-bottom a:hover {
+/* Resalta los enlaces legales al pasar el cursor, presionarlos o enfocarlos */
+.footer-bottom a:hover,
+.footer-bottom a:active,
+.footer-bottom a:focus-visible {
     color: var(--celeste) !important;
+}
+
+/* Muestra la barra de scroll institucional solo cuando el contenido sobrepasa la pantalla y la mantiene persistente al abrir modales */
+html {
+    overflow-y: auto !important;
+}
+
+/* Previene que Bootstrap añada padding-right o altere el ancho del body */
+body.modal-open {
+    padding-right: 0 !important;
+}
+
+/* Modales: permiten scroll vertical nativo pero sin mostrar barras secundarias que dupliquen o manchen de gris el borde */
+.modal {
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    scrollbar-width: none !important;
+    -ms-overflow-style: none !important;
+}
+
+/* Oculta la scrollbar secundaria del contenedor modal en Chrome, Edge y Safari para que solo persista la institucional inamovible */
+.modal::-webkit-scrollbar {
+    display: none !important;
+    width: 0 !important;
+    height: 0 !important;
+    background: transparent !important;
+}
+
+.modal::-webkit-scrollbar-thumb,
+.modal::-webkit-scrollbar-track,
+.modal::-webkit-scrollbar-corner {
+    display: none !important;
+    background: transparent !important;
+    border: none !important;
 }
 
 /* Blur y color oscuro para enfocar modal */
@@ -625,7 +1039,6 @@ body {
     box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
     overflow: hidden;
 }
-
 #modalPinSupremo.modal-static .modal-dialog {
     transform: none !important;
 }
@@ -684,7 +1097,6 @@ body {
     text-transform: uppercase;
     letter-spacing: 0.5px;
 }
-
 #modalPinSupremo label[for="pinSupremo"] {
     display: block !important;
     width: 100%;
@@ -693,7 +1105,7 @@ body {
 
 /* Cápsula informativa accesible WCAG: diseño tipo píldora que contrasta claramente sin sombreado */
 .register-info-badge {
-    background-color: var(--blanco);
+    background-color: #ffffff;
     color: var(--azul-oscuro);
     border: 1px solid #dce6f0;
     border-radius: 50px;
@@ -712,6 +1124,7 @@ body {
     border-radius: 8px;
     padding: 0.55rem 0.85rem;
     font-size: 0.9rem;
+    line-height: normal;
     color: var(--oscuro);
     background-color: var(--blanco);
     transition: border-color .2s;
@@ -879,7 +1292,7 @@ body {
     box-shadow: none !important;
 }
 
-/* Botones principales de registro, inicio de sesión y verificación PIN: celeste institucional en reposo */
+/* Botones Crear mi cuenta (#btnRegister) e Ingresar (#btnLogin): Fondo celeste institucional en reposo, estáticos */
 #modalRegister #btnRegister,
 #modalLogin #btnLogin,
 #modalPinSupremo #btnConfirmarPinSupremo {
@@ -990,6 +1403,7 @@ body {
 .modal-body .form-check-label {
     color: #5a6e82 !important;
 }
+
 
 /* ========================================================
    COMPONENTE DESPLEGABLE PERSONALIZADO (CUSTOM SELECT)
@@ -1221,7 +1635,7 @@ body {
    ======================================================== */
 *, *::before, *::after { box-sizing: border-box; }
 
-html, body { max-width: 100%; overflow-x: hidden; }
+html, body { max-width: 100%; overflow-x: clip; }
 img, svg, video, canvas { max-width: 100%; height: auto; }
 button, input, select, textarea { max-width: 100%; }
 button, .btn, a { touch-action: manipulation; }
@@ -1235,14 +1649,29 @@ button, .btn, a { touch-action: manipulation; }
 #navbar-principal .navbar-brand > span { min-width: 0; }
 #navbar-principal .navbar-brand .marca-nombre,
 #navbar-principal .navbar-brand .marca-sac { overflow-wrap: anywhere; }
-#navbar-principal #navbar-botones { flex-wrap: wrap; justify-content: center; }
-#navbar-principal #navbar-botones .btn { min-height: 38px; }
-
 .table-responsive { width: 100%; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
-.table-responsive > table { min-width: 620px; }
 
-.modal-dialog { width: calc(100% - 2rem); max-width: 560px; margin-left: auto; margin-right: auto; }
-.modal-dialog.modal-lg { max-width: 900px; }
+@media (min-width: 576px) {
+    .modal-dialog:not(.modal-lg):not(.modal-xl):not(.modal-sm):not(.modal-confirmacion) {
+        --bs-modal-width: 560px;
+    }
+}
+
+#modalLogin .modal-dialog,
+#modalPinSupremo .modal-dialog {
+    max-width: min(550px, calc(100vw - 2rem));
+}
+
+#modalRegister .modal-dialog,
+#modalEditarDatos .modal-dialog {
+    max-width: min(50rem, calc(100vw - 2rem));
+}
+
+#pinSupremo {
+    text-align: center;
+    padding-left: 67px !important;
+}
+
 .modal-body, .modal-header, .modal-footer { min-width: 0; }
 .modal-body { overflow-wrap: anywhere; }
 .modal-body .row > * { min-width: 0; }
@@ -1296,4 +1725,399 @@ button, .btn, a { touch-action: manipulation; }
 .custom-select-wrapper.is-invalid ~ .invalid-feedback {
     display: block !important;
 }
+
+@media (max-width: 1199.98px) {
+    #navbar-principal .navbar-collapse {
+        padding-bottom: .75rem;
+    }
+
+    #navbar-principal .navbar-nav {
+        align-items: stretch;
+    }
+
+    #navbar-principal .navbar-nav .nav-link {
+        min-height: 42px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+    }
+
+    #navbar-principal #navbar-botones {
+        align-items: stretch;
+    }
+
+    #navbar-principal #navbar-botones .btn {
+        width: 100%;
+    }
+}
+
+@media (max-width: 767.98px) {
+    html,
+    body {
+        max-width: 100%;
+        overflow-x: clip;
+    }
+
+    img,
+    svg,
+    video,
+    canvas {
+        max-width: 100%;
+    }
+
+    button,
+    input,
+    select,
+    textarea {
+        max-width: 100%;
+    }
+
+    button,
+    .btn,
+    a {
+        touch-action: manipulation;
+    }
+
+    .container,
+    .container-fluid {
+        width: 100%;
+    }
+
+    .row > * {
+        min-width: 0;
+    }
+
+    [class*="text-nowrap"] {
+        max-width: 100%;
+    }
+
+    #navbar-principal .container,
+    #navbar-principal .navbar-brand,
+    #navbar-principal .navbar-brand > span {
+        min-width: 0;
+    }
+
+    #navbar-principal .navbar-brand .marca-nombre,
+    #navbar-principal .navbar-brand .marca-sac {
+        overflow-wrap: anywhere;
+    }
+
+    #navbar-principal #navbar-botones {
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+
+    #navbar-principal #navbar-botones .btn {
+        min-height: 44px;
+    }
+
+    #navbar-principal .navbar-toggler {
+        width: 44px;
+        height: 44px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex: 0 0 44px;
+        border-radius: 8px;
+    }
+
+    #navbar-principal .navbar-collapse {
+        max-height: calc(100dvh - 62px);
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        scrollbar-width: thin;
+    }
+
+    #navbar-principal #menuNav {
+        margin-top: .5rem;
+        padding: .75rem;
+        border-radius: 10px;
+    }
+
+    #navbar-principal .navbar-nav {
+        gap: .25rem !important;
+    }
+
+    #navbar-principal .navbar-nav .nav-link,
+    #navbar-principal #navbar-botones .btn {
+        min-height: 44px;
+        padding: .65rem .85rem !important;
+        white-space: normal;
+        overflow-wrap: break-word;
+    }
+
+    .table-responsive {
+        position: relative;
+        width: 100%;
+        max-width: 100%;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        border-radius: 8px;
+        scrollbar-width: thin;
+        scrollbar-color: var(--celeste) #e8eef5;
+        background:
+            linear-gradient(90deg, rgba(232, 238, 245, .85), transparent 18px) left center / 18px 100% no-repeat,
+            linear-gradient(270deg, rgba(232, 238, 245, .85), transparent 18px) right center / 18px 100% no-repeat;
+    }
+
+    .table-responsive::after {
+        content: 'Desliza para ver más';
+        display: block;
+        width: max-content;
+        margin: .35rem auto 0;
+        color: #7a8fa6;
+        font-size: .68rem;
+        letter-spacing: .02em;
+    }
+
+    .table-responsive > table {
+        min-width: 620px;
+        margin-bottom: 0;
+    }
+
+    .table-responsive th,
+    .table-responsive td {
+        vertical-align: middle;
+        overflow-wrap: normal;
+        word-break: normal;
+        hyphens: none;
+    }
+
+    .table-responsive th {
+        white-space: nowrap;
+    }
+
+    .table-responsive td {
+        line-height: 1.35;
+    }
+
+    .table-responsive td:last-child,
+    .table-responsive td .btn,
+    .table-responsive td select {
+        white-space: nowrap;
+    }
+
+    .modal-dialog,
+    .modal-dialog.modal-lg {
+        width: calc(100% - 1rem);
+        max-width: none;
+        margin: .5rem auto;
+    }
+
+    .modal-content {
+        max-height: calc(100dvh - 1rem);
+    }
+
+    .modal-body {
+        min-width: 0;
+        padding: 1rem !important;
+        overflow-x: hidden;
+        overflow-y: auto;
+        overflow-wrap: anywhere;
+    }
+
+    .modal-header,
+    .modal-footer,
+    .modal-body .row > * {
+        min-width: 0;
+    }
+
+    .modal-header {
+        padding: 1rem !important;
+    }
+
+    .modal-title {
+        font-size: 1rem;
+        padding-right: 2rem;
+        overflow-wrap: anywhere;
+    }
+
+    .modal-footer {
+        flex-wrap: wrap;
+        gap: .5rem;
+    }
+
+    .modal-footer > .btn {
+        flex: 1 1 140px;
+        min-height: 42px;
+    }
+
+    .custom-select-menu,
+    .custom-select-menu-portal {
+        max-width: calc(100vw - 2rem);
+    }
+
+    .container,
+    .container-fluid {
+        padding-left: 1rem;
+        padding-right: 1rem;
+    }
+
+    .row {
+        --bs-gutter-x: 1rem;
+    }
+
+    .titulo-slide {
+        font-size: clamp(1.5rem, 7vw, 2.25rem);
+    }
+
+    .subtitulo-slide {
+        font-size: .94rem;
+        line-height: 1.55;
+    }
+
+    .img-carrusel {
+        height: clamp(220px, 58vw, 320px);
+    }
+
+    .badge-top {
+        right: 0;
+    }
+
+    .badge-bottom {
+        left: 0;
+    }
+
+    .footer-body {
+        padding-top: 2rem;
+    }
+
+    .footer-desc {
+        text-align: left;
+    }
+
+    .footer-bottom .row {
+        text-align: center;
+    }
+
+    .footer-bottom .row > * {
+        justify-content: center !important;
+    }
+}
+
+@media (max-width: 420px) {
+    .container,
+    .container-fluid {
+        padding-left: .75rem;
+        padding-right: .75rem;
+    }
+
+    #navbar-principal {
+        padding-top: .35rem;
+        padding-bottom: .35rem;
+    }
+
+    .marca-icono {
+        width: 34px;
+        height: 34px;
+    }
+
+    .marca-nombre {
+        font-size: .92rem;
+    }
+
+    .marca-sac {
+        font-size: .53rem;
+    }
+
+    .form-control,
+    .form-select,
+    .btn {
+        font-size: .9rem;
+    }
+
+    .modal-footer > .btn {
+        flex-basis: 100%;
+    }
+}
+
+@media (max-width: 1199.98px) {
+    #navbar-principal #navbar-botones .btn {
+        min-height: 38px;
+        padding: .25rem .5rem !important;
+    }
+}
+
+/* Opciones visuales del modal de selección de método de pago (compartido entre productos y servicios) */
+#opcionesPago .pago-opcion {
+    --pago-color: #64748b;
+    --pago-fondo: #f1f5f9;
+    justify-content: flex-start;
+    min-height: 44px;
+    padding: 0.45rem 0.65rem;
+    color: #334155;
+    background-color: #fff;
+    border: 1px solid var(--pago-color);
+    text-align: left;
+    transition: color 0.18s ease, background-color 0.18s ease, border-color 0.18s ease;
+}
+
+#opcionesPago .pago-opcion:hover,
+#opcionesPago .pago-opcion:focus-visible {
+    color: #1e293b;
+    background-color: var(--pago-fondo);
+    border-color: var(--pago-color);
+}
+
+#opcionesPago .pago-opcion:focus-visible {
+    outline: 2px solid var(--pago-color);
+    outline-offset: 2px;
+}
+
+#opcionesPago .pago-opcion.active {
+    color: #fff;
+    background-color: var(--pago-color);
+    border-color: var(--pago-color);
+}
+
+#opcionesPago .pago-opcion-efectivo {
+    --pago-color: #16824b;
+    --pago-fondo: #e8f5ed;
+}
+
+#opcionesPago .pago-opcion-bcp {
+    --pago-color: #07529a;
+    --pago-fondo: #eaf2fc;
+}
+
+#opcionesPago .pago-opcion-interbank {
+    --pago-color: #087a43;
+    --pago-fondo: #e8f5ed;
+}
+
+#opcionesPago .pago-opcion-bbva {
+    --pago-color: #007fa8;
+    --pago-fondo: #e5f6fb;
+}
+
+#opcionesPago .pago-opcion-yape {
+    --pago-color: #702082;
+    --pago-fondo: #f4eaf8;
+}
+
+#opcionesPago .pago-opcion-plin {
+    --pago-color: #008b85;
+    --pago-fondo: #e5f7f5;
+}
+
+#opcionesPago .pago-opcion-logo-wrap {
+    display: inline-flex;
+    flex: 0 0 42px;
+    align-items: center;
+    justify-content: center;
+    width: 42px;
+    height: 32px;
+    border-radius: 6px;
+    padding: 2px;
+    background-color: #fff;
+}
+
+#opcionesPago .pago-opcion-logo {
+    display: block;
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+}
+
 

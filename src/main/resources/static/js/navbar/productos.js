@@ -7,11 +7,86 @@ let _productosDB = [];
 let _categoriasDB = [];
 let metodoPagoSeleccionado = null;
 
-// Inicialización: Carga categorías y productos al cargar la página
+// Inicialización: Restaura carrito cacheado, carga categorías, productos y abre modal si viene de inicio
 document.addEventListener('DOMContentLoaded', async () => {
+    carrito = cargarCarritoDesdeCache();
+    actualizarBadgeCarrito();
     await cargarCategoriasFiltro();
     await cargarProductosDesdeDB();
+    abrirProductoDesdeNavegacion();
 });
+
+// Lee el carrito persistido en caché del navegador para el usuario autenticado
+function cargarCarritoDesdeCache() {
+    const clave = typeof obtenerClaveCarritoUsuario === 'function' ? obtenerClaveCarritoUsuario() : null;
+    if (!clave) return [];
+    let raw = null;
+    try {
+        raw = localStorage.getItem(clave);
+    } catch (e) { /* ignore */ }
+    if (!raw) {
+        try {
+            raw = sessionStorage.getItem(clave);
+        } catch (e) { /* ignore */ }
+    }
+    if (!raw) return [];
+    try {
+        const parsed = JSON.parse(raw);
+        if (!Array.isArray(parsed)) return [];
+        return parsed
+            .filter(i => i && i.id != null && typeof i.nombre === 'string' && Number.isFinite(Number(i.precio)))
+            .map(i => ({
+                id: Number(i.id),
+                nombre: i.nombre,
+                precio: Number(i.precio),
+                cantidad: Math.max(1, parseInt(i.cantidad, 10) || 1),
+                imagen: typeof i.imagen === 'string' ? i.imagen : ''
+            }));
+    } catch (e) {
+        return [];
+    }
+}
+
+// Persiste el carrito en caché del navegador (localStorage con respaldo en sessionStorage)
+function guardarCarritoEnCache(lista = carrito) {
+    const clave = typeof obtenerClaveCarritoUsuario === 'function' ? obtenerClaveCarritoUsuario() : null;
+    if (!clave) return;
+    if (!Array.isArray(lista) || lista.length === 0) {
+        if (typeof limpiarCarritoEnCache === 'function') {
+            limpiarCarritoEnCache();
+        }
+        return;
+    }
+    const payload = JSON.stringify(lista.map(i => ({
+        id: Number(i.id),
+        nombre: i.nombre,
+        precio: Number(i.precio),
+        cantidad: Math.max(1, parseInt(i.cantidad, 10) || 1),
+        imagen: i.imagen || ''
+    })));
+    try { localStorage.setItem(clave, payload); } catch (e) { /* ignore */ }
+    try { sessionStorage.setItem(clave, payload); } catch (e) { /* ignore */ }
+}
+
+// Sincroniza los precios, nombres e inventario de los ítems en caché con el catálogo activo ya cargado
+function sincronizarCarritoConCatalogo() {
+    if (!Array.isArray(_productosDB) || _productosDB.length === 0 || carrito.length === 0) return;
+    const ajustado = [];
+    for (const item of carrito) {
+        const prod = _productosDB.find(p => Number(p.id) === Number(item.id));
+        if (!prod || prod.stock <= 0) continue;
+        ajustado.push({
+            id: prod.id,
+            nombre: prod.nombre,
+            precio: Number(prod.precio),
+            cantidad: Math.max(1, Math.min(prod.stock, parseInt(item.cantidad, 10) || 1)),
+            imagen: prod.imagen || ''
+        });
+    }
+    carrito = ajustado;
+    guardarCarritoEnCache(carrito);
+    actualizarBadgeCarrito();
+}
 
 // Solicita las categorías al backend y renderiza los botones de filtro
 async function cargarCategoriasFiltro() {
@@ -55,6 +130,7 @@ async function cargarProductosDesdeDB() {
             return;
         }
         renderizarProductos(_productosDB);
+        sincronizarCarritoConCatalogo();
     } catch (e) {
         console.error('Error cargando productos:', e);
         grid.innerHTML = `<div class="col-12 text-center py-5 text-muted"><i class="bi bi-wifi-off display-4 d-block mb-3 text-danger"></i><p class="fw-semibold">Error de conexión al cargar productos.</p><button class="btn btn-primary mt-2" onclick="cargarProductosDesdeDB()"><i class="bi bi-arrow-clockwise me-1"></i>Reintentar</button></div>`;
@@ -161,6 +237,49 @@ function verDetalle(idDB, nombre, precio, cat, img, desc) {
     document.getElementById('detWhatsapp').href = `https://wa.me/51955052062?text=Hola, me interesa: ${encodeURIComponent(nombre)} (${precio})`;
 }
 
+// Ubica el producto recibido desde inicio, centra su card y abre automáticamente su modal de detalle
+function abrirProductoDesdeNavegacion() {
+    const params = new URLSearchParams(window.location.search);
+    const idQuery = params.get('producto');
+    let idPendiente = idQuery;
+    try {
+        if (!idPendiente) {
+            idPendiente = sessionStorage.getItem('productoDetallePendiente');
+        }
+        sessionStorage.removeItem('productoDetallePendiente');
+    } catch (e) { /* ignore */ }
+
+    if (idQuery !== null) {
+        params.delete('producto');
+        const nuevaQuery = params.toString();
+        const nuevaUrl = `${window.location.pathname}${nuevaQuery ? `?${nuevaQuery}` : ''}${window.location.hash}`;
+        try {
+            window.history.replaceState(window.history.state, '', nuevaUrl);
+        } catch (e) { /* ignore */ }
+    }
+
+    if (!idPendiente) return;
+    const prod = _productosDB.find(p => String(p.id) === String(idPendiente).trim());
+    if (!prod) return;
+
+    const tarjeta = document.querySelector(`.prod-item[data-id="${prod.id}"]`);
+    if (tarjeta) {
+        tarjeta.scrollIntoView({ behavior: 'instant', block: 'center' });
+    } else {
+        document.getElementById('productos')?.scrollIntoView({ behavior: 'instant', block: 'start' });
+    }
+
+    const precio = `S/ ${Number(prod.precio).toFixed(2)}`;
+    const catNombre = prod.categoria?.nombre || 'Sin categoría';
+    const desc = prod.descripcion || 'Sin descripción disponible.';
+    verDetalle(prod.id, prod.nombre, precio, catNombre, prod.imagen || '', desc);
+
+    const modalEl = document.getElementById('modalProductoDetalle');
+    if (modalEl && typeof bootstrap !== 'undefined') {
+        bootstrap.Modal.getOrCreateInstance(modalEl).show();
+    }
+}
+
 // Cambia la cantidad a seleccionar en el modal de detalle, respetando stock
 function cambiarCant(delta) {
     const prod = _productosDB.find(p => p.id === productoActualId);
@@ -203,7 +322,8 @@ function agregarAlCarrito() {
         return;
     }
     const cant = parseInt(document.getElementById('cantValor').textContent) || 1;
-    const existente = carrito.find(i => i.id === productoActualId);
+    carrito = cargarCarritoDesdeCache();
+    const existente = carrito.find(i => Number(i.id) === Number(productoActualId));
     if (existente) {
         const nuevoTotal = existente.cantidad + cant;
         if (nuevoTotal > prod.stock) {
@@ -212,8 +332,9 @@ function agregarAlCarrito() {
         }
         existente.cantidad = nuevoTotal;
     } else {
-        carrito.push({ id: prod.id, nombre: prod.nombre, precio: prod.precio, cantidad: cant, imagen: prod.imagen || '' });
+        carrito.push({ id: prod.id, nombre: prod.nombre, precio: Number(prod.precio), cantidad: cant, imagen: prod.imagen || '' });
     }
+    guardarCarritoEnCache(carrito);
     bootstrap.Modal.getInstance(document.getElementById('modalProductoDetalle'))?.hide();
     actualizarBadgeCarrito();
     mostrarToastCarrito(prod.nombre, cant, (prod.precio * cant).toFixed(2));
@@ -261,6 +382,8 @@ function abrirCarrito() {
         mostrarModalNoPermitido();
         return;
     }
+    carrito = cargarCarritoDesdeCache();
+    actualizarBadgeCarrito();
     renderCarritoModal();
     abrirModal('modalCarrito');
 }
@@ -307,9 +430,11 @@ function renderCarritoModal() {
 // Cambia cantidad de un item dentro del carrito
 function cambiarCantCarrito(index, delta) {
     const item = carrito[index];
-    const prod = _productosDB.find(p => p.id === item.id);
+    if (!item) return;
+    const prod = _productosDB.find(p => Number(p.id) === Number(item.id));
     const maxStock = prod ? prod.stock : 99;
     item.cantidad = Math.max(1, Math.min(maxStock, item.cantidad + delta));
+    guardarCarritoEnCache(carrito);
     renderCarritoModal();
     actualizarBadgeCarrito();
 }
@@ -317,6 +442,7 @@ function cambiarCantCarrito(index, delta) {
 // Elimina elemento del carrito
 function eliminarDelCarrito(index) {
     carrito.splice(index, 1);
+    guardarCarritoEnCache(carrito);
     renderCarritoModal();
     actualizarBadgeCarrito();
 }
@@ -328,94 +454,50 @@ function confirmarCompra() {
     abrirModalMetodoPago();
 }
 
-// Crea o abre el modal de selección de método de pago y configura handlers internos
+// Abre el modal compartido de selección de método de pago para finalizar la compra del carrito
 function abrirModalMetodoPago() {
-    let modal = document.getElementById('modalMetodoPago');
-    if (!modal) {
-        document.body.insertAdjacentHTML('beforeend', `
-        <div class="modal fade" id="modalMetodoPago" tabindex="-1" aria-hidden="true">
-            <div class="modal-dialog modal-dialog-centered">
-                <div class="modal-content">
-                    <div class="modal-header" style="background:var(--azul-oscuro,#0d1b2a);">
-                        <h5 class="modal-title text-white fw-bold"><i class="bi bi-credit-card me-2"></i>Selecciona tu método de pago</h5>
-                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
-                    </div>
-                    <div class="modal-body">
-                        <p class="text-muted small mb-3">Total a pagar: <strong id="pagoTotalMostrado">S/ 0.00</strong></p>
-                        <div class="d-flex flex-column gap-2" id="opcionesPago">
-                            <button class="btn btn-outline-primary text-start d-flex align-items-center gap-2" data-metodo="Efectivo"><i class="bi bi-cash-coin fs-5"></i> Efectivo (al recoger)</button>
-                            <button class="btn btn-outline-primary text-start d-flex align-items-center gap-2" data-metodo="Tarjeta BCP"><i class="bi bi-credit-card fs-5"></i> Tarjeta BCP</button>
-                            <button class="btn btn-outline-primary text-start d-flex align-items-center gap-2" data-metodo="Tarjeta Interbank"><i class="bi bi-credit-card fs-5"></i> Tarjeta Interbank</button>
-                            <button class="btn btn-outline-primary text-start d-flex align-items-center gap-2" data-metodo="Tarjeta BBVA"><i class="bi bi-credit-card fs-5"></i> Tarjeta BBVA</button>
-                            <button class="btn btn-outline-primary text-start d-flex align-items-center gap-2" data-metodo="Yape"><i class="bi bi-phone fs-5"></i> Yape</button>
-                            <button class="btn btn-outline-primary text-start d-flex align-items-center gap-2" data-metodo="Plin"><i class="bi bi-phone fs-5"></i> Plin</button>
-                        </div>
-                        <div id="metodoPagoError" class="alert alert-danger py-2 text-center mt-3 d-none">Selecciona un método de pago para continuar.</div>
-                    </div>
-                    <div class="modal-footer border-0 justify-content-between">
-                        <button type="button" class="btn btn-outline-secondary" id="btnVolverCarrito"><i class="bi bi-arrow-left me-1"></i>Volver al carrito</button>
-                        <button type="button" class="btn btn-primary fw-semibold" id="btnFinalizarPago"><i class="bi bi-check-circle me-2"></i>Confirmar pago</button>
-                    </div>
-                </div>
-            </div>
-        </div>`);
-        modal = document.getElementById('modalMetodoPago');
-        // Configura los botones de selección de método dentro del modal
-        modal.querySelectorAll('#opcionesPago button').forEach(btn => {
-            btn.addEventListener('click', function () {
-                modal.querySelectorAll('#opcionesPago button').forEach(b => b.classList.remove('active', 'btn-primary'));
-                modal.querySelectorAll('#opcionesPago button').forEach(b => b.classList.add('btn-outline-primary'));
-                this.classList.remove('btn-outline-primary');
-                this.classList.add('active', 'btn-primary');
-                metodoPagoSeleccionado = this.dataset.metodo;
-                document.getElementById('metodoPagoError')?.classList.add('d-none');
-            });
-        });
-        // Volver al carrito desde el modal de pago
-        document.getElementById('btnVolverCarrito')?.addEventListener('click', () => {
-            bootstrap.Modal.getInstance(modal)?.hide();
-            modal.addEventListener('hidden.bs.modal', function handler() {
-                abrirModal('modalCarrito');
-                modal.removeEventListener('hidden.bs.modal', handler);
-            }, { once: true });
-        });
-        // Confirmar pago: invoca la función que procesa compra y pago
-        document.getElementById('btnFinalizarPago')?.addEventListener('click', procesarPagoYCompra);
-    }
     const totalVal = carrito.reduce((acc, i) => acc + i.precio * i.cantidad, 0);
-    document.getElementById('pagoTotalMostrado').textContent = `S/ ${totalVal.toFixed(2)}`;
     metodoPagoSeleccionado = null;
-    modal.querySelectorAll('#opcionesPago button').forEach(b => {
-        b.classList.remove('active', 'btn-primary');
-        b.classList.add('btn-outline-primary');
-    });
-    document.getElementById('metodoPagoError')?.classList.add('d-none');
-    // Si venimos del modal carrito, lo cerramos y abrimos modalMetodoPago al ocultarse
-    bootstrap.Modal.getInstance(document.getElementById('modalCarrito'))?.hide();
-    document.getElementById('modalCarrito').addEventListener('hidden.bs.modal', function handler() {
-        abrirModal('modalMetodoPago');
-        document.getElementById('modalCarrito').removeEventListener('hidden.bs.modal', handler);
-    }, { once: true });
+    const modalCarritoEl = document.getElementById('modalCarrito');
+    const instanciaCarrito = modalCarritoEl ? bootstrap.Modal.getInstance(modalCarritoEl) : null;
+    const abrirPago = () => {
+        abrirModalMetodoPagoCompartido({
+            total: totalVal,
+            textoEfectivo: 'Efectivo (al recoger)',
+            textoVolver: 'Volver al carrito',
+            onVolver: () => abrirModal('modalCarrito'),
+            onConfirmar: procesarPagoYCompra
+        });
+    };
+    if (instanciaCarrito && modalCarritoEl.classList.contains('show')) {
+        modalCarritoEl.addEventListener('hidden.bs.modal', abrirPago, { once: true });
+        instanciaCarrito.hide();
+    } else {
+        abrirPago();
+    }
 }
 
 // Procesa el pago y crea la compra en el backend, mostrando estados y feedback al usuario
-async function procesarPagoYCompra() {
+async function procesarPagoYCompra(metodoElegido, ui) {
     const sesion = obtenerSesion();
     if (!sesion || carrito.length === 0) return;
+    metodoPagoSeleccionado = metodoElegido || obtenerMetodoPagoModalSeleccionado();
     if (!metodoPagoSeleccionado) {
-        document.getElementById('metodoPagoError')?.classList.remove('d-none');
+        ui?.mostrarError?.('Selecciona un método de pago para continuar.');
         return;
     }
-    const btn = document.getElementById('btnFinalizarPago');
-    btn.disabled = true;
-    btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Procesando pago...';
+    const btn = ui?.btnConfirmar || document.getElementById('btnFinalizarPago');
+    if (btn) {
+        btn.disabled = true;
+        btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Procesando pago...';
+    }
     try {
         const items = carrito.map(item => ({ idProducto: item.id, cantidad: item.cantidad }));
         const resp = await fetch('/api/compras', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ idUsuario: sesion.id, items, metodoPago: metodoPagoSeleccionado }) });
         if (resp.status === 400) {
             const err = await resp.json();
             mostrarAlertaCompra(err.error || 'Error al procesar la compra', 'danger');
-            bootstrap.Modal.getInstance(document.getElementById('modalMetodoPago'))?.hide();
+            ui?.cerrar?.();
             return;
         }
         if (!resp.ok) throw new Error('Error del servidor');
@@ -423,23 +505,25 @@ async function procesarPagoYCompra() {
         // Actualiza caché de productos tras compra y limpia carrito local
         fetch('/api/productos/activos').then(r => r.json()).then(p => { _productosDB = p.filter(prod => !prod.estado || prod.estado === 'Activo'); }).catch(() => { });
         carrito = [];
+        guardarCarritoEnCache(carrito);
         actualizarBadgeCarrito();
-        bootstrap.Modal.getInstance(document.getElementById('modalMetodoPago'))?.hide();
         // Al cerrarse el modal, mostrar toast de éxito con resumen
-        document.getElementById('modalMetodoPago').addEventListener('hidden.bs.modal', function handler() {
+        document.getElementById('modalMetodoPago')?.addEventListener('hidden.bs.modal', function handler() {
             mostrarToastCarrito('Compra realizada', 0, '0');
             const toastBody = document.getElementById('toastCarritoBody');
             if (toastBody) {
                 toastBody.innerHTML = `<i class="bi bi-check-circle-fill me-1"></i>Compra exitosa. Total: S/ ${data.total?.toFixed(2) || '—'} (${metodoPagoSeleccionado})`;
             }
-            document.getElementById('modalMetodoPago').removeEventListener('hidden.bs.modal', handler);
         }, { once: true });
+        ui?.cerrar?.();
     } catch (e) {
         console.error(e);
         mostrarAlertaCompra('Error de conexión. Intenta de nuevo.', 'danger');
     } finally {
-        btn.disabled = false;
-        btn.innerHTML = '<i class="bi bi-check-circle me-2"></i>Confirmar pago';
+        if (btn) {
+            btn.disabled = false;
+            btn.innerHTML = '<i class="bi bi-check-circle me-2"></i>Confirmar pago';
+        }
     }
 }
 

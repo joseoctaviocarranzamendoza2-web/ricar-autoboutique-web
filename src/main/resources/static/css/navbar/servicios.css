@@ -332,9 +332,8 @@
     color: var(--azul-oscuro, #0a3d6b);
 }
 
-/* Botón de agendar: Reposo celeste de marca con texto blanco, Hover/Click azul oscuro del sidebar */
-.btn-serv,
-.btn-agendar-serv {
+/* Botón de agendar de las tarjetas de servicio */
+.btn-serv {
     background-color: var(--celeste) !important;
     border: 1.5px solid var(--celeste) !important;
     color: #ffffff !important;
@@ -353,10 +352,7 @@
 
 .btn-serv:hover,
 .btn-serv:focus,
-.btn-serv:active,
-.btn-agendar-serv:hover,
-.btn-agendar-serv:focus,
-.btn-agendar-serv:active {
+.btn-serv:active {
     background-color: var(--azul-oscuro) !important;
     border-color: var(--azul-oscuro) !important;
     color: #ffffff !important;
@@ -922,6 +918,7 @@
     border: 1.5px solid #dce6f0;
     border-radius: 8px;
     font-size: 0.9rem;
+    line-height: normal;
     color: var(--oscuro, #1a2332);
     background-color: #ffffff;
     transition: border-color 0.2s ease;
@@ -1053,7 +1050,19 @@
 }
 
 @media (max-width: 767.98px) {
-    .servicio-card, .card-servicio, .detalle-dato-card { min-width: 0; }
-    .servicio-card img, .card-servicio img { max-height: 240px; object-fit: cover; }
-    .modal-custom-serv .modal-body { overflow-wrap: anywhere; }
+    .servicio-card,
+    .card-servicio,
+    .detalle-dato-card {
+        min-width: 0;
+    }
+
+    .servicio-card img,
+    .card-servicio img {
+        max-height: 240px;
+        object-fit: cover;
+    }
+
+    .modal-custom-serv .modal-body {
+        overflow-wrap: anywhere;
+    }
 }

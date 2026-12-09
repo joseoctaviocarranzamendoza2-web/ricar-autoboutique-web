@@ -14,9 +14,9 @@
                     </div>
                     <!-- Columna de Bootstrap que organiza los botones en una columna en móviles y en fila en pantallas grandes, alineándolos a la derecha -->
                     <div class="col-12 col-lg-5 d-flex flex-column flex-lg-row justify-content-lg-end gap-2">
-                        <!-- CTA del footer: Acciones directas para agendar o escribir por WhatsApp -->
+                        <!-- CTA del footer: Acciones directas para agendar o explorar productos -->
                         <button class="btn btn-celeste-outline" onclick="manejarBtnAgendar()"><i class="bi bi-calendar-check me-2"></i>Agendar Cita</button>
-                        <a href="https://api.whatsapp.com/send/?phone=51949833092&text&type=phone_number&app_absent=0" target="_blank" rel="noopener noreferrer" class="btn btn-celeste-outline"><i class="bi bi-whatsapp me-2"></i>Escribir por WhatsApp</a>
+                        <a href="#" onclick="event.preventDefault(); navegarConParametro('/productos');" class="btn btn-celeste-outline"><i class="bi bi-box-seam me-2"></i>Comprar Productos</a>
                     </div>
                 </div>
             </div>
@@ -27,24 +27,33 @@
                     <!-- Columna de Bootstrap que organiza el bloque de marca y redes sociales en pantallas pequeñas, medianas y grandes -->
                     <div class="col-12 col-sm-6 col-lg-4">
                         <!-- Bloque principal de marca y redes sociales: Refuerza imagen corporativa y enlaces externos -->
-                        <a th:href="@{/inicio}" class="d-flex align-items-center justify-content-center justify-content-sm-start gap-2 text-decoration-none mb-3">
+                        <div class="footer-marca d-flex align-items-center justify-content-center justify-content-sm-start gap-2 mb-3">
                             <div class="marca-icono">
                                 <i class="bi bi-tools"></i>
                             </div>
-                            <div>
+                            <div class="footer-marca-texto">
                                 <span class="marca-nombre">RICAR AUTOBOUTIQUE</span>
                                 <span class="marca-sac">S.A.C.</span>
                             </div>
-                        </a>
+                        </div>
                         <p class="footer-desc" style="text-align: justify;">
                             Soluciones automotrices, repuestos y accesorios para tu vehículo. En Ricar Autoboutique combinamos experiencia, calidad e innovación para ofrecerte productos y servicios pensados para tu seguridad, comodidad y estilo.
                         </p>
-                        <div class="d-flex gap-2 mt-3">
-                            <!-- Enlaces a redes sociales: Acceso directo a las páginas oficiales de la marca (fb - ig - tt - wsp) -->
-                            <a href="https://www.facebook.com/gruporicar/" target="_blank" rel="noopener noreferrer" class="footer-social" aria-label="Facebook"><i class="bi bi-facebook"></i></a>
-                            <a href="https://www.instagram.com/ricar_peru/?hl=es" target="_blank" rel="noopener noreferrer" class="footer-social" aria-label="Instagram"><i class="bi bi-instagram"></i></a>
-                            <a href="https://www.tiktok.com/@ricarperu" target="_blank" rel="noopener noreferrer" class="footer-social" aria-label="TikTok"><i class="bi bi-tiktok"></i></a>
-                            <a href="https://api.whatsapp.com/send/?phone=51949833092&text&type=phone_number&app_absent=0" target="_blank" rel="noopener noreferrer" class="footer-social" aria-label="WhatsApp"><i class="bi bi-whatsapp"></i></a>
+                        <div class="footer-redes-btn mt-3" role="region" aria-label="Explora nuestras redes sociales" tabindex="0">
+                            <span class="footer-redes-label">
+                                <i class="bi bi-share-fill me-2" aria-hidden="true"></i>Explora nuestras redes sociales
+                            </span>
+                            <div class="footer-redes-lista">
+                                <!-- Enlaces a redes sociales: Acceso directo a las páginas oficiales de la marca (fb - ig - tt - wsp) -->
+                                <a href="https://www.facebook.com/gruporicar/" target="_blank" rel="noopener noreferrer" class="footer-social footer-social-fb" aria-label="Facebook">
+                                    <svg viewBox="0 0 384 512" fill="currentColor" xmlns="http://www.w3.org/2000/svg" class="footer-social-svg-fb" aria-hidden="true">
+                                        <path d="M80 299.3V512H196V299.3h86.5l18-97.8H196V166.9c0-51.7 20.3-71.5 72.7-71.5c16.3 0 29.4 .4 37 1.2V7.9C291.4 4 256.4 0 236.2 0C129.3 0 80 50.5 80 159.4v42.1H14v97.8H80z"></path>
+                                    </svg>
+                                </a>
+                                <a href="https://www.instagram.com/ricar_peru/?hl=es" target="_blank" rel="noopener noreferrer" class="footer-social footer-social-ig" aria-label="Instagram"><i class="bi bi-instagram"></i></a>
+                                <a href="https://www.tiktok.com/@ricarperu" target="_blank" rel="noopener noreferrer" class="footer-social footer-social-tt" aria-label="TikTok"><i class="bi bi-tiktok"></i></a>
+                                <a href="https://api.whatsapp.com/send/?phone=51949833092&text&type=phone_number&app_absent=0" target="_blank" rel="noopener noreferrer" class="footer-social footer-social-wsp" aria-label="WhatsApp"><i class="bi bi-whatsapp"></i></a>
+                            </div>
                         </div>
                     </div>
                     <!-- Columna de Bootstrap que organiza el bloque de servicios en pantallas pequeñas, medianas y grandes -->
@@ -76,9 +85,9 @@
                         <!-- Datos de contacto principales: Dirección, teléfono, correo y horario del taller -->
                         <h6 class="footer-titulo-col">Contacto</h6>
                         <ul class="footer-contacto">
-                            <li><span class="footer-contacto-icono"><i class="bi bi-geo-alt-fill"></i></span><span>Av. Húsares de Junín 336 - Urb. La Merced</span></li>
+                            <li><span class="footer-contacto-icono"><i class="bi bi-geo-alt-fill"></i></span><a href="https://www.google.com/maps/search/?api=1&amp;query=Av.+H%C3%BAsares+de+Jun%C3%ADn+336%2C+Urb.+La+Merced%2C+Trujillo%2C+Per%C3%BA" target="_blank" rel="noopener noreferrer">Av. Húsares de Junín 336 - Urb. La Merced</a></li>
                             <li><span class="footer-contacto-icono"><i class="bi bi-telephone-fill"></i></span><a href="https://api.whatsapp.com/send/?phone=51949833092&text&type=phone_number&app_absent=0" target="_blank" rel="noopener noreferrer">+51 949 833 092</a></li>
-                            <li><span class="footer-contacto-icono"><i class="bi bi-envelope-fill"></i></span><a href="mailto:publicidad.tru@ricar.pe">publicidad.tru@ricar.pe</a></li>
+                            <li><span class="footer-contacto-icono"><i class="bi bi-envelope-fill"></i></span><a href="mailto:trujillo@ricar.pe">trujillo@ricar.pe</a></li>
                             <li><span class="footer-contacto-icono"><i class="bi bi-clock-fill"></i></span><span>Lun - Sáb: 8:30 a.m. - 6:00 p.m.</span></li>
                         </ul>
                     </div>
@@ -91,13 +100,13 @@
                 <div class="row align-items-center g-2">
                     <!-- Columna de Bootstrap que ocupa la mitad del ancho en pantallas medianas y grandes y alinea el texto a la izquierda -->
                     <div class="col-12 col-md-6 text-center text-md-start">
-                        <p class="mb-0">© 2026 <strong>RICAR AUTOBOUTIQUE S.A.C.</strong> - Todos los derechos reservados.</p>
+                        <p class="mb-0 footer-copyright">© 2026 <strong>RICAR AUTOBOUTIQUE S.A.C.</strong> - Todos los derechos reservados.</p>
                     </div>
                     <!-- Columna de Bootstrap que ocupa la mitad del ancho en pantallas medianas y grandes y alinea el texto a la derecha -->
                     <div class="col-12 col-md-6 text-center text-md-end">
                         <p class="mb-0 d-flex justify-content-center justify-content-md-end gap-4">
-                            <a href="#">Términos y condiciones</a>
-                            <a href="#">Política de privacidad</a>
+                            <a th:href="@{/terminos-y-condiciones}" data-ruta-sesion="/terminos-y-condiciones" onclick="event.preventDefault(); irATerminosYCondiciones();">Términos y condiciones</a>
+                            <a th:href="@{/politica-de-privacidad}" data-ruta-sesion="/politica-de-privacidad" onclick="event.preventDefault(); irAPoliticaPrivacidad();">Política de privacidad</a>
                         </p>
                     </div>
                 </div>

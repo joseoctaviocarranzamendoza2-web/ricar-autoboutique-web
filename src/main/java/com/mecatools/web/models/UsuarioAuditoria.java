@@ -71,4 +71,12 @@ public class UsuarioAuditoria {
     // Fecha y hora en la que se habilitó la cuenta
     @Column(name = "fecha_habilitacion")
     private LocalDateTime fechaHabilitacion;
+
+    // Contador persistente de intentos fallidos de PIN 2FA (Gerente Supremo)
+    @Column(name = "intentos_fallidos_2fa")
+    private Integer intentosFallidos2fa;
+
+    // Fecha y hora hasta la cual el inicio de sesión queda bloqueado por exceder intentos de PIN 2FA
+    @Column(name = "bloqueo_hasta_2fa")
+    private LocalDateTime bloqueoHasta2fa;
 }

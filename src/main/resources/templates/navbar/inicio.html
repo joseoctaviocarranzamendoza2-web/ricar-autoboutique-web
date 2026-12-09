@@ -11,9 +11,9 @@
     <!-- Bootstrap Icons 1.11.3 CDN: Colección de iconos SVG usada en el sitio público -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
     <!-- global.css: Estilos compartidos entre todas las páginas públicas; incluye variables de color y utilidades -->
-    <link th:href="@{/css/global.css(v='2.3')}" rel="stylesheet">
+    <link th:href="@{/css/global.css(v='6.48')}" rel="stylesheet">
     <!-- inicio.css: Estilos específicos de la página inicio (hero, carrusel, badges) -->
-    <link th:href="@{/css/navbar/inicio.css}" rel="stylesheet">
+    <link th:href="@{/css/navbar/inicio.css(v='1.73')}" rel="stylesheet">
     <!-- Favicon del sitio -->
     <link rel="icon" th:href="@{/img/icono/icon.png}" type="image/png">
 </head>
@@ -47,7 +47,7 @@
                         </p>
                         <!-- CTA hero: Dirección rápida a agendar cita o ir al catálogo de productos -->
                         <div class="d-flex flex-wrap justify-content-center justify-content-lg-start gap-3">
-                            <button class="btn btn-light fw-bold px-4 text-primary" id="btn-agendar-hero" onclick="manejarBtnAgendar()">
+                            <button class="btn btn-light fw-bold px-4 text-primary" id="btn-agendar-hero">
                                 <i class="bi bi-calendar-check me-2"></i>Agendar Cita
                             </button>
                             <a th:href="@{/productos}" class="btn btn-outline-light fw-bold px-4">
@@ -72,10 +72,10 @@
                         <div class="img-carrusel-box">
                             <img src="/img/carrusel/Ricarr1.webp" alt="Taller mecánico RICAR AUTOBOUTIQUE" class="img-carrusel">
                             <div class="badge-flotante badge-top">
-                                <i class="bi bi-shield-check text-primary me-1"></i><span>Garantía incluida</span>
+                                <i class="bi bi-car-front-fill texto-celeste me-1"></i><span>Todo para tu vehículo</span>
                             </div>
                             <div class="badge-flotante badge-bottom">
-                                <i class="bi bi-clock text-primary me-1"></i><span>Atención rápida</span>
+                                <i class="bi bi-tools texto-celeste me-1"></i><span>Taller y tienda</span>
                             </div>
                         </div>
                     </div>
@@ -96,22 +96,22 @@
             <div class="row g-3 text-center">
                 <div class="col-6 col-md-3">
                     <div class="d-flex align-items-center justify-content-center gap-2">
-                        <i class="bi bi-truck text-primary fs-5"></i><span class="small fw-semibold">Entregas en Trujillo</span>
+                        <i class="bi bi-truck texto-celeste fs-5"></i><span class="small fw-semibold">Entregas en Trujillo</span>
                     </div>
                 </div>
                 <div class="col-6 col-md-3">
                     <div class="d-flex align-items-center justify-content-center gap-2">
-                        <i class="bi bi-headset text-primary fs-5"></i><span class="small fw-semibold">Soporte 24/7</span>
+                        <i class="bi bi-headset texto-celeste fs-5"></i><span class="small fw-semibold">Soporte 24/7</span>
                     </div>
                 </div>
                 <div class="col-6 col-md-3">
                     <div class="d-flex align-items-center justify-content-center gap-2">
-                        <i class="bi bi-patch-check text-primary fs-5"></i><span class="small fw-semibold">Garantía 1 año</span>
+                        <i class="bi bi-patch-check texto-celeste fs-5"></i><span class="small fw-semibold">Garantía 1 año</span>
                     </div>
                 </div>
                 <div class="col-6 col-md-3">
                     <div class="d-flex align-items-center justify-content-center gap-2">
-                        <i class="bi bi-credit-card text-primary fs-5"></i><span class="small fw-semibold">Pago seguro</span>
+                        <i class="bi bi-credit-card texto-celeste fs-5"></i><span class="small fw-semibold">Pago seguro</span>
                     </div>
                 </div>
             </div>
@@ -122,60 +122,14 @@
         <section class="seccion-servicios py-5 bg-white">
             <div class="container">
                 <div class="text-center mb-5">
-                    <span class="etiqueta-seccion">¿Qué ofrecemos?</span>
-                    <h2 class="titulo-seccion mt-2">Nuestros <span class="texto-celeste">Servicios</span></h2>
+                    <span class="etiqueta-seccion etiqueta-seccion-destacada">¿Qué ofrecemos?</span>
+                    <h2 class="titulo-seccion titulo-seccion-animado mt-2">Nuestros Servicios</h2>
                     <p class="subtitulo-seccion">Soluciones completas para el mantenimiento y reparación de tu vehículo</p>
                 </div>
-                <!-- Sección de servicios destacados: Descripción rápida de ofertas para guiar al usuario hacia servicios clave -->
-                <div class="row g-4">
-                    <div class="col-sm-6 col-lg-4">
-                        <div class="card-servicio h-100">
-                            <div class="card-servicio-icono"><i class="bi bi-droplet-fill"></i></div>
-                            <h5>Cambio de Aceite</h5>
-                            <p>Aceites sintéticos, semisintéticos y minerales para todo tipo de motor. Rápido y con garantía.</p>
-                            <a th:href="@{/servicios}" class="btn-link-servicio">Ver más <i class="bi bi-arrow-right"></i></a>
-                        </div>
-                    </div>
-                    <div class="col-sm-6 col-lg-4">
-                        <div class="card-servicio h-100">
-                            <div class="card-servicio-icono"><i class="bi bi-battery-charging"></i></div>
-                            <h5>Sistema Eléctrico</h5>
-                            <p>Diagnóstico y reparación del sistema eléctrico, batería, alternador y luces del vehículo.</p>
-                            <a th:href="@{/servicios}" class="btn-link-servicio">Ver más <i class="bi bi-arrow-right"></i></a>
-                        </div>
-                    </div>
-                    <div class="col-sm-6 col-lg-4">
-                        <div class="card-servicio h-100">
-                            <div class="card-servicio-icono"><i class="bi bi-gear-fill"></i></div>
-                            <h5>Mantenimiento General</h5>
-                            <p>Revisión completa de frenos, suspensión, filtros y correas. Tu auto en perfectas condiciones.</p>
-                            <a th:href="@{/servicios}" class="btn-link-servicio">Ver más <i class="bi bi-arrow-right"></i></a>
-                        </div>
-                    </div>
-                    <div class="col-sm-6 col-lg-4">
-                        <div class="card-servicio h-100">
-                            <div class="card-servicio-icono"><i class="bi bi-speedometer2"></i></div>
-                            <h5>Diagnóstico Computarizado</h5>
-                            <p>Escáner OBD para detectar fallas en el sistema electrónico con equipos de última generación.</p>
-                            <a th:href="@{/servicios}" class="btn-link-servicio">Ver más <i class="bi bi-arrow-right"></i></a>
-                        </div>
-                    </div>
-                    <div class="col-sm-6 col-lg-4">
-                        <div class="card-servicio h-100">
-                            <div class="card-servicio-icono"><i class="bi bi-arrows-angle-expand"></i></div>
-                            <h5>Alineación y Balanceo</h5>
-                            <p>Mayor estabilidad, seguridad y ahorro de combustible. Servicio preciso con tecnología digital.</p>
-                            <a th:href="@{/servicios}" class="btn-link-servicio">Ver más <i class="bi bi-arrow-right"></i></a>
-                        </div>
-                    </div>
-                    <div class="col-sm-6 col-lg-4">
-                        <div
-                            class="card-servicio card-servicio-cta h-100 d-flex flex-column align-items-center justify-content-center text-center">
-                            <i class="bi bi-calendar-check-fill fs-1 mb-3" style="color: var(--celeste);"></i>
-                            <h5 class="text-white">¿Necesitas otro servicio?</h5>
-                            <p style="color: rgba(255,255,255,0.75);">Contáctanos y encontraremos la mejor solución para tu vehículo.</p>
-                            <a th:href="@{/contacto}" class="btn btn-light fw-bold px-4 mt-2" style="color: var(--azul-oscuro);"><i class="bi bi-whatsapp me-2 text-success"></i>Contáctanos</a>
-                        </div>
+                <!-- Servicios más usados: Renderizados dinámicamente desde la BD vía inicio.js + tarjeta Personalizado -->
+                <div class="row g-4" id="gridServiciosDestacados">
+                    <div class="col-12 text-center py-4 text-muted">
+                        <div class="spinner-border spinner-border-sm text-primary me-2"></div>Cargando servicios destacados...
                     </div>
                 </div>
             </div>
@@ -184,62 +138,79 @@
         <section class="seccion-productos py-5" style="background-color: var(--color-fondo-suave);">
             <div class="container">
                 <div class="text-center mb-5">
-                    <span class="etiqueta-seccion">Ferretería especializada</span>
-                    <h2 class="titulo-seccion mt-2">Productos <span class="texto-celeste">Destacados</span></h2>
+                    <span class="etiqueta-seccion etiqueta-seccion-destacada">Ferretería especializada</span>
+                    <h2 class="titulo-seccion titulo-seccion-animado mt-2">Productos Destacados</h2>
                     <p class="subtitulo-seccion">Repuestos, herramientas y lubricantes de las mejores marcas</p>
                 </div>
-                <!-- Productos destacados: Renderizados dinámicamente desde la BD vía inicio.js -->
+                <!-- Productos más vendidos: Renderizados dinámicamente desde la BD vía inicio.js -->
                 <div class="row g-4" id="gridProductosDestacados">
                     <div class="col-12 text-center py-4 text-muted">
                         <div class="spinner-border spinner-border-sm text-primary me-2"></div>Cargando productos destacados...
                     </div>
                 </div>
                 <div class="text-center mt-5">
-                    <a th:href="@{/productos}" class="btn btn-primary px-5 py-2 fw-semibold"><i class="bi bi-grid me-2"></i>Ver todos los productos</a>
+                    <a th:href="@{/productos}" class="btn btn-primary btn-ver-todos-productos btn-gooey-celeste px-5 py-2 fw-semibold">
+                        <span class="btn-gooey-celeste-contenido"><i class="bi bi-grid" aria-hidden="true"></i>Ver todos los productos</span>
+                        <span class="btn-gooey-celeste-blobs" aria-hidden="true"><span></span><span></span><span></span></span>
+                    </a>
                 </div>
             </div>
+            <svg class="filtro-goo-ver-productos" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                    <filter id="goo-ver-productos">
+                        <feGaussianBlur in="SourceGraphic" stdDeviation="10" result="blur"></feGaussianBlur>
+                        <feColorMatrix in="blur" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 18 -7" result="goo"></feColorMatrix>
+                        <feBlend in="SourceGraphic" in2="goo"></feBlend>
+                    </filter>
+                </defs>
+            </svg>
         </section>
         <!-- Sección de diferenciadores de RICAR AUTOBOUTIQUE -->
         <section class="seccion-porque py-5 bg-white">
             <div class="container">
-                <div class="row align-items-center g-5">
-                    <div class="col-lg-5">
-                        <span class="etiqueta-seccion">Nuestra diferencia</span>
-                        <h2 class="titulo-seccion mt-2">¿POR QUÉ ELEGIR <span class="texto-celeste">RICAR AUTOBOUTIQUE?</span>
+                <div class="row align-items-stretch g-5">
+                    <div class="col-lg-5 d-flex flex-column">
+                        <span class="etiqueta-seccion etiqueta-seccion-destacada">Nuestra diferencia</span>
+                        <h2 class="titulo-seccion titulo-seccion-animado mt-2">¿POR QUÉ ELEGIR RICAR AUTOBOUTIQUE?
                         </h2>
-                        <p class="text-muted mt-3" style="line-height:1.8; text-align: justify;">
+                        <p class="text-muted descripcion-porque">
                             Somos un taller certificado con más de 23 años de experiencia en Trujillo.
                             Desde nuestros inicios, nos hemos dedicado a brindar soluciones para vehículos a través de la comercialización de repuestos, autopartes, accesorios y equipamiento automotriz.
                             Nuestra propuesta integra productos y soluciones orientadas a mejorar la seguridad, comodidad, tecnología y estilo de los vehículos.
                         </p>
-                        <a th:href="@{/nosotros}" class="btn btn-primary mt-3 px-4 fw-semibold"><i class="bi bi-people me-2"></i>Conoce nuestro equipo</a>
+                        <div class="d-flex justify-content-center mt-auto">
+                            <a th:href="@{/nosotros}" class="btn btn-primary btn-gooey-celeste px-4 fw-semibold">
+                                <span class="btn-gooey-celeste-contenido"><i class="bi bi-people" aria-hidden="true"></i>Conoce nuestro equipo</span>
+                                <span class="btn-gooey-celeste-blobs" aria-hidden="true"><span></span><span></span><span></span></span>
+                            </a>
+                        </div>
                     </div>
                     <div class="col-lg-7">
                         <div class="row g-3">
                             <div class="col-sm-6">
                                 <div class="card-porque">
-                                    <div class="card-porque-num">01</div>
+                                    <div class="card-porque-corner" aria-hidden="true"><span class="card-porque-num">01</span></div>
                                     <h6>Personal Capacitado</h6>
                                     <p style="text-align: justify;">Contamos con personal capacitado para brindar atención técnica y profesional en soluciones automotrices.</p>
                                 </div>
                             </div>
                             <div class="col-sm-6">
                                 <div class="card-porque">
-                                    <div class="card-porque-num">02</div>
+                                    <div class="card-porque-corner" aria-hidden="true"><span class="card-porque-num">02</span></div>
                                     <h6>Equipamiento Especializado</h6>
                                     <p style="text-align: justify;">Disponemos de maquinaria y herramientas para realizar trabajos de equipamiento y servicios automotrices.</p>
                                 </div>
                             </div>
                             <div class="col-sm-6">
                                 <div class="card-porque">
-                                    <div class="card-porque-num">03</div>
+                                    <div class="card-porque-corner" aria-hidden="true"><span class="card-porque-num">03</span></div>
                                     <h6>Asesoría Personalizada</h6>
                                     <p style="text-align: justify;">Te orientamos para elegir los productos y servicios más adecuados para tu vehículo y tus necesidades.</p>
                                 </div>
                             </div>
                             <div class="col-sm-6">
                                 <div class="card-porque">
-                                    <div class="card-porque-num">04</div>
+                                    <div class="card-porque-corner" aria-hidden="true"><span class="card-porque-num">04</span></div>
                                     <h6>Soluciones para tu Vehículo</h6>
                                     <p style="text-align: justify;">Encuentra autopartes, accesorios, equipamiento, car audio, iluminación y soluciones de personalización automotriz.</p>
                                 </div>
@@ -249,69 +220,75 @@
                 </div>
             </div>
         </section>
-        <!-- Sección de testimonios: Muestra opiniones reales de clientes y refuerza la confianza en la marca -->
+        <!-- Sección de testimonios: Carrusel 2D continuo de opiniones reales de clientes con bordes desvanecidos -->
         <section class="seccion-testimonios py-5" style="background-color: var(--color-fondo-suave);">
             <div class="container">
                 <div class="text-center mb-5">
-                    <span class="etiqueta-seccion">Lo que dicen nuestros clientes</span>
-                    <h2 class="titulo-seccion mt-2">Testimonios <span class="texto-celeste">reales</span></h2>
+                    <span class="etiqueta-seccion etiqueta-seccion-destacada">Lo que dicen nuestros clientes</span>
+                    <h2 class="titulo-seccion titulo-seccion-animado mt-2">Testimonios reales</h2>
                 </div>
-                <div class="row g-4" id="gridTestimonios">
-                    <div class="col-md-4">
-                        <div class="card-testimonio h-100">
-                            <div class="estrellas mb-3">
-                                <i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i>
-                                <i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i>
-                                <i class="bi bi-star-fill"></i>
+                <div class="carrusel-comentarios-wrapper" id="carruselComentariosWrapper" aria-label="Carrusel de testimonios de clientes (mantén presionado con el clic para pausar)">
+                    <div class="carrusel-comentarios-pista" id="carruselComentariosPista">
+                        <div class="carrusel-comentarios-grupo" id="gridTestimonios">
+                            <div class="carrusel-comentario-item">
+                                <div class="card-testimonio h-100" style="--color-card: 86, 174, 232;">
+                                    <div class="estrellas mb-3">
+                                        <i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i>
+                                        <i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i>
+                                        <i class="bi bi-star-fill"></i>
+                                    </div>
+                                    <p style="text-align: justify;">"Excelente atención. Llevé mi Corolla para cambio de aceite y me revisaron los frenos sin costo adicional. Muy profesionales."</p>
+                                    <div class="testimonio-autor">
+                                        <div class="testimonio-avatar">CR</div>
+                                        <div>
+                                            <strong>Carlos Ríos</strong>
+                                            <span class="d-block text-muted" style="font-size:.78rem;">Toyota Corolla 2019</span>
+                                        </div>
+                                    </div>
+                                </div>
                             </div>
-                            <p style="text-align: justify;">"Excelente atención. Llevé mi Corolla para cambio de aceite y me revisaron los frenos sin costo adicional. Muy profesionales."</p>
-                            <div class="testimonio-autor">
-                                <div class="testimonio-avatar">CR</div>
-                                <div>
-                                    <strong>Carlos Ríos</strong>
-                                    <span class="d-block text-muted" style="font-size:.78rem;">Toyota Corolla 2019</span>
+                            <div class="carrusel-comentario-item">
+                                <div class="card-testimonio h-100" style="--color-card: 21, 101, 192;">
+                                    <div class="estrellas mb-3">
+                                        <i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i>
+                                        <i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i>
+                                        <i class="bi bi-star-fill"></i>
+                                    </div>
+                                    <p style="text-align: justify;">"Muy buen servicio, me diagnosticaron un problema eléctrico que en otro taller no encontraron. Rápido y con garantía."</p>
+                                    <div class="testimonio-autor">
+                                        <div class="testimonio-avatar">MT</div>
+                                        <div>
+                                            <strong>María Torres</strong>
+                                            <span class="d-block text-muted" style="font-size:.78rem;">Hyundai Tucson 2021</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="carrusel-comentario-item">
+                                <div class="card-testimonio h-100" style="--color-card: 14, 165, 233;">
+                                    <div class="estrellas mb-3">
+                                        <i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i>
+                                        <i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i>
+                                        <i class="bi bi-star-half"></i>
+                                    </div>
+                                    <p style="text-align: justify;">"Compré herramientas y repuestos aquí. Tienen todo a buen precio y el personal sabe mucho de lo que vende. Recomendado."</p>
+                                    <div class="testimonio-autor">
+                                        <div class="testimonio-avatar">JH</div>
+                                        <div>
+                                            <strong>Jorge Huanca</strong>
+                                            <span class="d-block text-muted" style="font-size:.78rem;">Nissan Sentra 2020</span>
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
                         </div>
-                    </div>
-                    <div class="col-md-4">
-                        <div class="card-testimonio h-100">
-                            <div class="estrellas mb-3">
-                                <i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i>
-                                <i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i>
-                                <i class="bi bi-star-fill"></i>
-                            </div>
-                            <p style="text-align: justify;">"Muy buen servicio, me diagnosticaron un problema eléctrico que en otro taller no encontraron. Rápido y con garantía."</p>
-                            <div class="testimonio-autor">
-                                <div class="testimonio-avatar">MT</div>
-                                <div>
-                                    <strong>María Torres</strong>
-                                    <span class="d-block text-muted" style="font-size:.78rem;">Hyundai Tucson 2021</span>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col-md-4">
-                        <div class="card-testimonio h-100">
-                            <div class="estrellas mb-3">
-                                <i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i>
-                                <i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i>
-                                <i class="bi bi-star-half"></i>
-                            </div>
-                            <p style="text-align: justify;">"Compré herramientas y repuestos aquí. Tienen todo a buen precio y el personal sabe mucho de lo que vende. Recomendado."</p>
-                            <div class="testimonio-autor">
-                                <div class="testimonio-avatar">JH</div>
-                                <div>
-                                    <strong>Jorge Huanca</strong>
-                                    <span class="d-block text-muted" style="font-size:.78rem;">Nissan Sentra 2020</span>
-                                </div>
-                            </div>
-                        </div>
+                        <div class="carrusel-comentarios-grupo" id="gridTestimoniosClon" aria-hidden="true"></div>
                     </div>
                 </div>
                 <div class="text-center mt-5">
-                    <button class="btn btn-primary px-5 py-2 fw-semibold" id="btnAbrirComentario">
-                        <i class="bi bi-chat-left-text me-2"></i>Dejar mi comentario
+                    <button type="button" class="btn btn-primary btn-gooey-celeste px-5 py-2 fw-semibold" id="btnAbrirComentario">
+                        <span class="btn-gooey-celeste-contenido"><i class="bi bi-chat-left-text" aria-hidden="true"></i>Dejar mi comentario</span>
+                        <span class="btn-gooey-celeste-blobs" aria-hidden="true"><span></span><span></span><span></span></span>
                     </button>
                 </div>
             </div>
@@ -376,8 +353,8 @@
     <!-- Bootstrap 5.3.3 JS Bundle CDN: Habilita modales, dropdowns y tooltips usados en la navegación pública -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <!-- global.js: Scripts compartidos de interacción general, validación de formularios y comportamientos de navbar -->
-    <script th:src="@{/js/global.js(v='2.8')}"></script>
+    <script th:src="@{/js/global.js(v='5.4')}"></script>
     <!-- inicio.js: Lógica de comportamiento específica de la página de inicio -->
-    <script th:src="@{/js/navbar/inicio.js}"></script>
+    <script th:src="@{/js/navbar/inicio.js(v='2.1')}"></script>
 </body>
 </html>

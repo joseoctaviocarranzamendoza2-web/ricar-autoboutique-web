@@ -4,6 +4,7 @@ const JWT_KEY = 'mecatools_access_token';
 const REFRESH_KEY = 'mecatools_refresh_token';
 const ACTIVIDAD_KEY = 'mecatools_ultima_actividad';
 const TOKEN_TIMESTAMP_KEY = 'mecatools_token_timestamp';
+const CARRITO_KEY_PREFIX = 'mecatools_carrito_';
 
 // Helper para leer el valor de una cookie por nombre
 function obtenerCookie(nombre) {
@@ -30,7 +31,7 @@ function registrarActividadUsuario() {
         _ultimaActividadLocal = ahora;
         try {
             localStorage.setItem(ACTIVIDAD_KEY, String(ahora));
-        } catch (e) {}
+        } catch (e) { }
     }
 }
 ['mousedown', 'keydown', 'scroll', 'touchstart', 'mousemove', 'click'].forEach(evt => {
@@ -64,7 +65,7 @@ async function renovarTokenJWT() {
                 console.warn('Renovación de token rechazada por el servidor:', resp.status);
                 if (resp.status === 401 || resp.status === 403) {
                     sessionStorage.removeItem(REFRESH_KEY);
-                    try { localStorage.removeItem(REFRESH_KEY); } catch (e) {}
+                    try { localStorage.removeItem(REFRESH_KEY); } catch (e) { }
                 }
                 return null;
             }
@@ -78,7 +79,7 @@ async function renovarTokenJWT() {
 
                 if (data.refreshToken) {
                     sessionStorage.setItem(REFRESH_KEY, data.refreshToken);
-                    try { localStorage.setItem(REFRESH_KEY, data.refreshToken); } catch (e) {}
+                    try { localStorage.setItem(REFRESH_KEY, data.refreshToken); } catch (e) { }
                     document.cookie = `refresh_token=${data.refreshToken}; path=/; max-age=${7 * 24 * 60 * 60}; SameSite=Lax`;
                 }
 
@@ -115,7 +116,7 @@ window.fetch = async (input, init = {}) => {
     const headers = new Headers(init.headers || (input instanceof Request ? input.headers : undefined));
     let token = sessionStorage.getItem(JWT_KEY) || (typeof obtenerCookie === 'function' ? obtenerCookie('access_token') : null);
     if (token && !sessionStorage.getItem(JWT_KEY)) {
-        try { sessionStorage.setItem(JWT_KEY, token); } catch (e) {}
+        try { sessionStorage.setItem(JWT_KEY, token); } catch (e) { }
     }
     const method = String(init.method || (input instanceof Request ? input.method : 'GET')).toUpperCase();
     const esLecturaPublica = method === 'GET'
@@ -169,7 +170,7 @@ function guardarSesion(usuario) {
     }
     if (refreshToken) {
         sessionStorage.setItem(REFRESH_KEY, refreshToken);
-        try { localStorage.setItem(REFRESH_KEY, refreshToken); } catch (e) {}
+        try { localStorage.setItem(REFRESH_KEY, refreshToken); } catch (e) { }
         document.cookie = `refresh_token=${refreshToken}; path=/; max-age=${7 * 24 * 60 * 60}; SameSite=Lax`;
         delete datosSesion.refreshToken;
     }
@@ -179,8 +180,21 @@ function guardarSesion(usuario) {
     sessionStorage.setItem(SESION_KEY, JSON.stringify(datosSesion));
 }
 
+function obtenerClaveCarritoUsuario(sesionParam = null) {
+    const sesion = sesionParam || obtenerSesion();
+    return (sesion && sesion.id != null) ? `${CARRITO_KEY_PREFIX}${sesion.id}` : null;
+}
+
+function limpiarCarritoEnCache(sesionParam = null) {
+    const clave = obtenerClaveCarritoUsuario(sesionParam);
+    if (!clave) return;
+    try { localStorage.removeItem(clave); } catch (e) { }
+    try { sessionStorage.removeItem(clave); } catch (e) { }
+}
+
 // Elimina la sesión del cliente, limpia cookies y redirige al inicio
 async function cerrarSesion() {
+    limpiarCarritoEnCache(obtenerSesion());
     sessionStorage.removeItem(SESION_KEY);
     sessionStorage.removeItem(JWT_KEY);
     sessionStorage.removeItem(REFRESH_KEY);
@@ -188,7 +202,7 @@ async function cerrarSesion() {
     try {
         localStorage.removeItem(REFRESH_KEY);
         localStorage.removeItem(ACTIVIDAD_KEY);
-    } catch (e) {}
+    } catch (e) { }
     document.cookie = 'access_token=; path=/; max-age=0; SameSite=Lax';
     document.cookie = 'jwt_token=; path=/; max-age=0; SameSite=Lax';
     document.cookie = 'refresh_token=; path=/; max-age=0; SameSite=Lax';
@@ -209,7 +223,21 @@ function getNombreParam() {
 
 // Actualiza visualmente los botones de la barra de navegación según la sesión y la ruta
 function actualizarNavbar() {
+    const rutaBruta = window.location.pathname.replace(/\/+$/, '') || '/';
+    const rutaActual = rutaBruta === '/' ? '/inicio' : rutaBruta;
+    document.querySelectorAll('#navbar-principal .nav-link[data-nav-route]').forEach(enlace => {
+        const ruta = enlace.dataset.navRoute;
+        const activo = rutaActual === ruta || rutaActual.startsWith(`${ruta}/`);
+        enlace.classList.toggle('active', activo);
+        if (activo) {
+            enlace.setAttribute('aria-current', 'page');
+        } else {
+            enlace.removeAttribute('aria-current');
+        }
+    });
+
     const sesion = obtenerSesion();
+    actualizarEnlacesContextoSesion(sesion);
     const btns = { registrarse: document.getElementById('btn-registrarse'), login: document.getElementById('btn-login'), perfil: document.getElementById('btn-perfil'), administracion: document.getElementById('btn-administracion'), gestion: document.getElementById('btn-gestion'), regresar: document.getElementById('btn-regresar'), cerrarSesion: document.getElementById('btn-cerrar-sesion') };
     const ruta = window.location.pathname;
     const esPanel = ruta.includes('/cliente') || ruta.includes('/administrador') || ruta.includes('/gerente');
@@ -280,12 +308,22 @@ function irAGestion() {
     }
 }
 
-function navegarConParametro(url) {
+// Actualiza el href de enlaces legales/navegación según haya sesión activa (ej. Términos y Condiciones o Política de Privacidad)
+function actualizarEnlacesContextoSesion(sesion) {
+    document.querySelectorAll('a[data-ruta-sesion]').forEach(enlace => {
+        const rutaBase = enlace.dataset.rutaSesion;
+        if (!rutaBase) return;
+        enlace.setAttribute('href', (sesion && sesion.rol && sesion.id) ? `${rutaBase}/${sesion.rol}/${sesion.id}` : rutaBase);
+    });
+}
+
+function navegarConParametro(url, query = '') {
     const sesion = obtenerSesion();
-    if (sesion) {
-        window.location.href = `${url}/${sesion.rol}/${sesion.id}`;
+    const sufijo = query ? (query.startsWith('?') ? query : `?${query}`) : '';
+    if (sesion && sesion.rol && sesion.id != null) {
+        window.location.href = `${url}/${sesion.rol}/${sesion.id}${sufijo}`;
     } else {
-        window.location.href = url;
+        window.location.href = `${url}${sufijo}`;
     }
 }
 
@@ -305,8 +343,85 @@ function irANosotros() {
 function irAContacto() {
     navegarConParametro('/contacto');
 }
+function irATerminosYCondiciones() {
+    navegarConParametro('/terminos-y-condiciones');
+}
+function irAPoliticaPrivacidad() {
+    navegarConParametro('/politica-de-privacidad');
+}
 
-// Maneja la acción del botón "Agendar": Valida sesión y rol, muestra modal o redirige según corresponda
+const SECCIONES_CARRUSEL = {
+    '/servicios': { catalogo: 'catalogo-servicios' },
+    '/productos': { catalogo: 'productos' },
+    '/nosotros': { trayectoria: 'trayectoria' },
+    '/contacto': { canales: 'canales' }
+};
+
+function navbarEsFijoEnViewport(navbar) {
+    if (!navbar || navbar.classList.contains('navbar-sticky-oculta')) return false;
+    const pos = window.getComputedStyle(navbar).position;
+    if (pos === 'fixed') return true;
+    if (pos !== 'sticky') return false;
+    // Un ancestro con overflow hidden/scroll/auto (como overflow-x: hidden en html/body) anula position: sticky
+    for (let el = navbar.parentElement; el; el = el.parentElement) {
+        const st = window.getComputedStyle(el);
+        if ([st.overflow, st.overflowX, st.overflowY].some(v => v === 'hidden' || v === 'scroll' || v === 'auto')) {
+            return false;
+        }
+    }
+    return true;
+}
+
+function desplazarASeccionCarrusel(ruta, seccion, intentosRestantes = 0) {
+    const idSeccion = SECCIONES_CARRUSEL[ruta]?.[seccion];
+    const elemento = idSeccion ? document.getElementById(idSeccion) : null;
+    if (!elemento) return;
+
+    const navbar = document.getElementById('navbar-principal');
+    const altoNavbar = navbarEsFijoEnViewport(navbar) ? navbar.getBoundingClientRect().height : 0;
+    const posicion = Math.max(0, Math.ceil(elemento.getBoundingClientRect().top + window.scrollY - altoNavbar));
+    const scrollMaximo = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+    if (posicion > scrollMaximo && intentosRestantes > 0) {
+        window.setTimeout(() => desplazarASeccionCarrusel(ruta, seccion, intentosRestantes - 1), 150);
+        return;
+    }
+    window.scrollTo({ top: posicion, behavior: 'smooth' });
+}
+
+function inicializarNavegacionSeccionesCarrusel() {
+    document.querySelectorAll('[data-ruta-carrusel][data-seccion-carrusel]').forEach(enlace => {
+        enlace.addEventListener('click', event => {
+            const ruta = enlace.dataset.rutaCarrusel;
+            const seccion = enlace.dataset.seccionCarrusel;
+            if (!SECCIONES_CARRUSEL[ruta]?.[seccion]) return;
+
+            event.preventDefault();
+            const sesion = obtenerSesion();
+            const contexto = sesion && sesion.rol && sesion.id != null
+                ? `/${encodeURIComponent(sesion.rol)}/${encodeURIComponent(sesion.id)}`
+                : '';
+            const destino = `${ruta}${contexto}/${seccion}`;
+
+            if (window.location.pathname !== destino) {
+                window.history.pushState(
+                    { ...(window.history.state || {}), seccionCarrusel: seccion },
+                    '',
+                    destino
+                );
+            }
+            desplazarASeccionCarrusel(ruta, seccion);
+        });
+    });
+
+    const segmentos = window.location.pathname.split('/').filter(Boolean);
+    const ruta = segmentos.length ? `/${segmentos[0]}` : '';
+    const seccion = segmentos[segmentos.length - 1];
+    if (SECCIONES_CARRUSEL[ruta]?.[seccion]) {
+        requestAnimationFrame(() => desplazarASeccionCarrusel(ruta, seccion, 20));
+    }
+}
+
+// El CTA de agendar solo abre el acceso para visitantes o dirige a servicios si ya hay sesión
 function manejarBtnAgendar() {
     const sesion = obtenerSesion();
     if (!sesion) {
@@ -319,11 +434,7 @@ function manejarBtnAgendar() {
         abrirModal('modalLogin');
         return;
     }
-    if (sesion.rol === 'cliente' || (Array.isArray(sesion.roles) && sesion.roles.includes('cliente'))) {
-        navegarConParametro('/servicios');
-        return;
-    }
-    mostrarModalNoPermitido();
+    navegarConParametro('/servicios');
 }
 
 // Crea y muestra un modal informativo cuando el rol no puede realizar la acción solicitada
@@ -411,9 +522,13 @@ function abrirModal(id) {
     instancia.show();
 }
 
-// Sufijo de URL asociado a cada modal de autenticación (ej: /inicio/login, /servicios/register)
-const SUFIJOS_MODAL_AUTH = { modalLogin: 'login', modalRegister: 'register' };
-const REGEX_SUFIJO_AUTH = /\/(login|register)\/?$/;
+// Sufijo de URL asociado a cada modal de autenticación (ej: /inicio/login, /inicio/login/identity, /servicios/register)
+const SUFIJOS_MODAL_AUTH = {
+    modalLogin: 'login',
+    modalRegister: 'register',
+    modalPinSupremo: 'login/identity'
+};
+const REGEX_SUFIJO_AUTH = /\/(login\/identity|login|register)\/?$/;
 
 // Modal de autenticación que actualmente "posee" la URL (evita que el modal que se cierra pise la URL del que se abre)
 let modalAuthActivo = null;
@@ -439,28 +554,71 @@ function actualizarUrlModalAuth(idModal) {
     const vieneDeOtroModal = esUrlDeModalAuth();
     modalAuthActivo = idModal;
     if (window.location.pathname === rutaDestino) return;
-    const estado = { ...(window.history.state || {}), modalAuth: idModal };
-    if (vieneDeOtroModal) {
-        // Cambio entre login <-> registro: se reemplaza la entrada para no acumular historial
-        window.history.replaceState(estado, '', rutaDestino);
-    } else {
-        extraUrlPreviaAuth = `${window.location.search}${window.location.hash}`;
-        window.history.pushState(estado, '', rutaDestino);
-    }
+    try {
+        const estado = { ...(window.history.state || {}), modalAuth: idModal };
+        if (vieneDeOtroModal) {
+            // Cambio entre login <-> registro: se reemplaza la entrada para no acumular historial
+            window.history.replaceState(estado, '', rutaDestino);
+        } else {
+            extraUrlPreviaAuth = `${window.location.search}${window.location.hash}`;
+            window.history.pushState(estado, '', rutaDestino);
+        }
+    } catch (e) { }
 }
 
-// Restaura la URL base al cerrar un modal, solo si sigue siendo el modal activo
+// Restaura la URL base al cerrar un modal, solo si sigue siendo el modal activo y no está en transición a otro modal
 function restaurarUrlModalAuth(idModal) {
-    if (modalAuthActivo !== idModal) return;
+    if (_cambiandoModalesAuth || modalAuthActivo !== idModal) return;
     modalAuthActivo = null;
     if (!esUrlDeModalAuth()) return;
-    const { modalAuth, ...estadoSinModal } = window.history.state || {};
-    window.history.replaceState(estadoSinModal, '', `${obtenerRutaBaseAuth()}${extraUrlPreviaAuth}`);
+    try {
+        const { modalAuth, ...estadoSinModal } = window.history.state || {};
+        window.history.replaceState(estadoSinModal, '', `${obtenerRutaBaseAuth()}${extraUrlPreviaAuth}`);
+    } catch (e) { }
     extraUrlPreviaAuth = '';
+}
+
+let _cambiandoModalesAuth = false;
+
+// Transición limpia e inmediata entre modales de autenticación sin conflictos de backdrops ni scrollbars
+function cambiarEntreModalesAuth(idOrigen, idDestino) {
+    const modalOrigen = document.getElementById(idOrigen);
+    const modalDestino = document.getElementById(idDestino);
+    if (!modalDestino) return;
+
+    if (modalOrigen) {
+        const instOrigen = bootstrap.Modal.getInstance(modalOrigen);
+        if (instOrigen && modalOrigen.classList.contains('show')) {
+            _cambiandoModalesAuth = true;
+
+            modalOrigen.addEventListener('hidden.bs.modal', function onHidden() {
+                modalOrigen.removeEventListener('hidden.bs.modal', onHidden);
+                document.body.classList.add('modal-open');
+
+                const instDestino = bootstrap.Modal.getOrCreateInstance(modalDestino);
+                instDestino.show();
+
+                modalDestino.addEventListener('shown.bs.modal', function onShown() {
+                    modalDestino.removeEventListener('shown.bs.modal', onShown);
+                    _cambiandoModalesAuth = false;
+                }, { once: true });
+
+                setTimeout(() => {
+                    _cambiandoModalesAuth = false;
+                }, 1000);
+            }, { once: true });
+
+            instOrigen.hide();
+            return;
+        }
+    }
+    document.body.classList.add('modal-open');
+    bootstrap.Modal.getOrCreateInstance(modalDestino).show();
 }
 
 // Limpia fondos (backdrops) sobrantes de modales para evitar problemas de scroll/overlay
 function limpiarBackdropsSobrantes() {
+    if (_cambiandoModalesAuth) return;
     const modalesAbiertos = document.querySelectorAll('.modal.show');
     if (modalesAbiertos.length === 0) {
         document.querySelectorAll('.modal-backdrop').forEach(b => b.remove());
@@ -468,6 +626,7 @@ function limpiarBackdropsSobrantes() {
         document.body.style.removeProperty('overflow');
         document.body.style.removeProperty('padding-right');
     } else {
+        document.body.classList.add('modal-open');
         const backdrops = document.querySelectorAll('.modal-backdrop');
         if (backdrops.length > modalesAbiertos.length) {
             for (let i = 0; i < backdrops.length - modalesAbiertos.length; i++) {
@@ -507,37 +666,225 @@ function limpiarBackdropsSobrantes() {
     iniciarAuto();
 })();
 
-// Cambia la clase del navbar cuando la página se desplaza para ajustar estilos
-window.addEventListener('scroll', () => {
-    document.getElementById('navbar-principal')?.classList.toggle('navbar-scrolled', window.scrollY > 50);
-});
+// Controla el navbar inteligente: al bajar sale normalmente de su sitio y al subir reaparece arriba
+(function inicializarNavbarInteligente() {
+    let ultimoScrollY = Math.max(0, window.scrollY || 0);
+    let ticking = false;
+
+    function actualizarEstadoNavbar() {
+        ticking = false;
+        const navbar = document.getElementById('navbar-principal');
+        if (!navbar) return;
+
+        const scrollActual = Math.max(0, window.scrollY || 0);
+        const alturaNavbar = navbar.offsetHeight || 64;
+        const menuNav = document.getElementById('menuNav');
+        const menuAbierto = menuNav?.classList.contains('show') || menuNav?.classList.contains('collapsing');
+
+        navbar.classList.toggle('navbar-scrolled', scrollActual > 50);
+
+        if (menuAbierto) {
+            if (scrollActual > alturaNavbar) {
+                navbar.classList.remove('navbar-sticky-oculta');
+                navbar.classList.add('navbar-sticky-animar', 'navbar-sticky-visible');
+            }
+            ultimoScrollY = scrollActual;
+            return;
+        }
+
+        // En la parte superior vuelve limpiamente a su flujo normal
+        if (scrollActual <= 2) {
+            navbar.classList.remove('navbar-sticky-oculta', 'navbar-sticky-visible', 'navbar-sticky-animar', 'navbar-scrolled');
+            ultimoScrollY = scrollActual;
+            return;
+        }
+
+        const delta = scrollActual - ultimoScrollY;
+        const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+        const enReboteInferior = maxScroll > alturaNavbar && scrollActual >= maxScroll - 8;
+
+        // Al bajar desde arriba sin haber activado sticky, sale de pantalla de forma natural con la página
+        if (scrollActual <= alturaNavbar && !navbar.classList.contains('navbar-sticky-visible')) {
+            navbar.classList.remove('navbar-sticky-oculta', 'navbar-sticky-visible', 'navbar-sticky-animar');
+            ultimoScrollY = scrollActual;
+            return;
+        }
+
+        if (Math.abs(delta) < 6) return;
+
+        if (delta > 0) {
+            if (navbar.classList.contains('navbar-sticky-visible')) {
+                navbar.classList.add('navbar-sticky-animar');
+            } else {
+                navbar.classList.remove('navbar-sticky-animar');
+            }
+            navbar.classList.remove('navbar-sticky-visible');
+            navbar.classList.add('navbar-sticky-oculta');
+        } else if (!enReboteInferior) {
+            if (!navbar.classList.contains('navbar-sticky-oculta') && !navbar.classList.contains('navbar-sticky-visible')) {
+                navbar.classList.remove('navbar-sticky-animar');
+                navbar.classList.add('navbar-sticky-oculta');
+                void navbar.offsetHeight;
+            }
+            navbar.classList.add('navbar-sticky-animar', 'navbar-sticky-visible');
+            navbar.classList.remove('navbar-sticky-oculta');
+        }
+
+        ultimoScrollY = scrollActual;
+    }
+
+    window.addEventListener('scroll', () => {
+        if (!ticking) {
+            ticking = true;
+            window.requestAnimationFrame(actualizarEstadoNavbar);
+        }
+    }, { passive: true });
+})();
 
 // Manejo del 2FA (PIN de 8 dígitos) para la cuenta del Gerente Supremo
 let _credencialesPendientesSupremo = null;
+let _bloqueo2FAActivo = false;
+let _timerBloqueo2FA = null;
+let _timerBloqueoLogin = null;
+
+function formatearTiempoBloqueo2FA(segundosTotales) {
+    const seg = Math.max(1, Math.floor(segundosTotales));
+    const horas = Math.floor(seg / 3600);
+    const minutos = Math.floor((seg % 3600) / 60);
+    const segundos = seg % 60;
+    const pad = n => String(n).padStart(2, '0');
+    if (horas > 0) return `${horas} h ${pad(minutos)} min ${pad(segundos)} s`;
+    if (minutos > 0) return `${minutos} min ${pad(segundos)} s`;
+    return `${segundos} s`;
+}
+
+function construirHtmlIntentoFallidoPin(intentosFallidos, intentosMaximos = 5) {
+    const fallos = Math.max(1, Number(intentosFallidos) || 1);
+    const max = Math.max(1, Number(intentosMaximos) || 5);
+    const restantes = Math.max(0, max - fallos);
+    const textoRestantes = restantes === 1 ? 'Te queda 1 intento' : `Te quedan ${restantes} intentos`;
+    return `<i class="bi bi-exclamation-triangle-fill me-2"></i><span id="pinSupremoErrorMsg">Intento fallido (${fallos}/${max}).<br>${textoRestantes} antes del bloqueo temporal de 2 horas.</span>`;
+}
+
+function detenerTemporizadorBloqueoLogin() {
+    if (_timerBloqueoLogin) {
+        clearInterval(_timerBloqueoLogin);
+        _timerBloqueoLogin = null;
+    }
+}
+
+function renderizarMensajeBloqueoLogin(segundosRestantes, intentosMaximos = 5) {
+    const divError = document.getElementById('loginError');
+    if (!divError) return;
+    divError.className = 'alert alert-danger small text-center py-2 mb-3';
+    divError.innerHTML = `<i class="bi bi-shield-lock-fill me-2"></i>Has superado el límite de ${intentosMaximos} intentos fallidos de PIN.<br>Tu inicio de sesión está bloqueado temporalmente por 2 horas<br>(disponible en <strong>${formatearTiempoBloqueo2FA(segundosRestantes)}</strong>).`;
+    divError.classList.remove('d-none');
+}
+
+function activarBloqueoTemporalLogin(segundosRestantes, intentosMaximos = 5) {
+    detenerTemporizadorBloqueoLogin();
+    let restantes = Math.max(1, Number(segundosRestantes) || 7200);
+    renderizarMensajeBloqueoLogin(restantes, intentosMaximos);
+    _timerBloqueoLogin = setInterval(() => {
+        restantes -= 1;
+        if (restantes <= 0) {
+            detenerTemporizadorBloqueoLogin();
+            document.getElementById('loginError')?.classList.add('d-none');
+            return;
+        }
+        renderizarMensajeBloqueoLogin(restantes, intentosMaximos);
+    }, 1000);
+}
+
+function detenerBloqueoTemporizadorPinSupremo() {
+    if (_timerBloqueo2FA) {
+        clearInterval(_timerBloqueo2FA);
+        _timerBloqueo2FA = null;
+    }
+    _bloqueo2FAActivo = false;
+    const inputPin = document.getElementById('pinSupremo');
+    const btn = document.getElementById('btnConfirmarPinSupremo');
+    if (inputPin) inputPin.disabled = false;
+    if (btn) {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="bi bi-check-lg me-2"></i>Verificar e ingresar';
+    }
+}
+
+function renderizarMensajeBloqueoPinSupremo(segundosRestantes, intentosMaximos = 5) {
+    const err = document.getElementById('pinSupremoError');
+    if (!err) return;
+    err.className = 'alert alert-danger small text-center py-2 mb-3';
+    err.innerHTML = `<i class="bi bi-shield-lock-fill me-2"></i><span>Límite de ${intentosMaximos} intentos fallidos alcanzado.<br>Inicio de sesión bloqueado temporalmente por 2 horas<br>(disponible en <strong>${formatearTiempoBloqueo2FA(segundosRestantes)}</strong>).</span>`;
+    err.classList.remove('d-none');
+}
+
+function activarBloqueoTemporalPinSupremo(segundosRestantes, intentosMaximos = 5) {
+    detenerBloqueoTemporizadorPinSupremo();
+    _bloqueo2FAActivo = true;
+    const inputPin = document.getElementById('pinSupremo');
+    const btn = document.getElementById('btnConfirmarPinSupremo');
+    if (inputPin) inputPin.disabled = true;
+    if (btn) {
+        btn.disabled = true;
+        btn.innerHTML = '<i class="bi bi-lock-fill me-2"></i>Inicio de sesión bloqueado';
+    }
+
+    let restantes = Math.max(1, Number(segundosRestantes) || 7200);
+    renderizarMensajeBloqueoPinSupremo(restantes, intentosMaximos);
+
+    _timerBloqueo2FA = setInterval(() => {
+        restantes -= 1;
+        if (restantes <= 0) {
+            detenerBloqueoTemporizadorPinSupremo();
+            const err = document.getElementById('pinSupremoError');
+            err?.classList.add('d-none');
+            const fb = document.getElementById('pinSupremoFeedback');
+            if (fb) {
+                fb.textContent = '';
+                fb.style.display = '';
+            }
+            if (inputPin) {
+                inputPin.classList.remove('is-invalid', 'is-valid');
+                inputPin.focus();
+            }
+            return;
+        }
+        renderizarMensajeBloqueoPinSupremo(restantes, intentosMaximos);
+    }, 1000);
+}
 
 // Prepara y abre el modal de verificación en 2 pasos cuando se detectan las credenciales del Gerente Supremo
-function abrirModalPinSupremo(email, password) {
+function abrirModalPinSupremo(email, password, info2FA = null) {
+    detenerBloqueoTemporizadorPinSupremo();
     _credencialesPendientesSupremo = { email, password };
     const inputPin = document.getElementById('pinSupremo');
     const err = document.getElementById('pinSupremoError');
     const fb = document.getElementById('pinSupremoFeedback');
     if (inputPin) {
         inputPin.value = '';
-        inputPin.classList.remove('is-invalid');
+        inputPin.type = 'password';
+        inputPin.classList.remove('is-invalid', 'is-valid');
+        const icon = inputPin.parentElement?.querySelector('.btn-toggle-password i');
+        if (icon) icon.className = 'bi bi-eye-slash';
     }
-    if (err) err.classList.add('d-none');
+    if (err) {
+        const fallosPrevios = Number(info2FA?.intentosFallidos || 0);
+        const maxIntentos = Number(info2FA?.intentosMaximos || 5);
+        if (fallosPrevios > 0) {
+            err.className = 'alert alert-danger small text-center py-2 mb-3';
+            err.innerHTML = construirHtmlIntentoFallidoPin(fallosPrevios, maxIntentos);
+        } else {
+            err.className = 'alert alert-danger text-center py-2 mb-3 d-none';
+            err.innerHTML = '<i class="bi bi-x-circle me-2"></i><span id="pinSupremoErrorMsg">PIN incorrecto.</span>';
+        }
+    }
     if (fb) {
         fb.textContent = '';
         fb.style.display = '';
     }
 
-    const modalLogin = document.getElementById('modalLogin');
-    modalLogin?.addEventListener('hidden.bs.modal', function handler() {
-        abrirModal('modalPinSupremo');
-        modalLogin.removeEventListener('hidden.bs.modal', handler);
-        setTimeout(() => document.getElementById('pinSupremo')?.focus(), 250);
-    }, { once: true });
-    bootstrap.Modal.getInstance(modalLogin)?.hide();
+    cambiarEntreModalesAuth('modalLogin', 'modalPinSupremo');
 }
 
 // Envía el PIN de verificación adicional del Gerente Supremo para completar el login
@@ -545,12 +892,10 @@ async function confirmarPinSupremo() {
     const inputPin = document.getElementById('pinSupremo');
     const btn = document.getElementById('btnConfirmarPinSupremo');
     const err = document.getElementById('pinSupremoError');
-    const msgErr = document.getElementById('pinSupremoErrorMsg');
 
-    if (btn?.disabled) return;
+    if (_bloqueo2FAActivo || btn?.disabled) return;
     btn?.blur();
     err?.classList.add('d-none');
-    inputPin?.classList.remove('is-invalid', 'is-valid');
     const feedback = document.getElementById('pinSupremoFeedback');
     if (feedback) {
         feedback.textContent = '';
@@ -559,6 +904,10 @@ async function confirmarPinSupremo() {
     const pin = (inputPin?.value || '').trim();
     if (!pin || !/^\d{8}$/.test(pin)) {
         if (inputPin) marcarInvalido(inputPin, 'El PIN debe contener exactamente 8 dígitos numéricos');
+        return;
+    }
+    if (!_credencialesPendientesSupremo) {
+        cambiarEntreModalesAuth('modalPinSupremo', 'modalLogin');
         return;
     }
 
@@ -580,18 +929,34 @@ async function confirmarPinSupremo() {
 
         if (!resp.ok) {
             const dataErr = await resp.json().catch(() => ({}));
-            const mensaje = dataErr.error || 'PIN de verificación incorrecto. Intenta de nuevo.';
-            if (inputPin) marcarInvalido(inputPin, mensaje);
-            if (msgErr) msgErr.textContent = mensaje;
-            err?.classList.remove('d-none');
+            const msgCampo = dataErr.error || 'PIN de verificación incorrecto. Acceso denegado.';
+            if (inputPin) marcarInvalido(inputPin, msgCampo);
+
+            if (dataErr.bloqueadoTemporalmente === true) {
+                activarBloqueoTemporalPinSupremo(dataErr.segundosRestantes, dataErr.intentosMaximos || 5);
+                return;
+            }
+
+            if (err) {
+                if (dataErr.intentosFallidos != null) {
+                    err.className = 'alert alert-danger small text-center py-2 mb-3';
+                    err.innerHTML = construirHtmlIntentoFallidoPin(dataErr.intentosFallidos, dataErr.intentosMaximos || 5);
+                } else {
+                    const msgAlerta = escapeHtml(dataErr.message || msgCampo).replace(/\n/g, '<br>');
+                    err.className = 'alert alert-danger small text-center py-2 mb-3';
+                    err.innerHTML = `<i class="bi bi-exclamation-triangle-fill me-2"></i><span id="pinSupremoErrorMsg">${msgAlerta}</span>`;
+                }
+                err.classList.remove('d-none');
+            }
             return;
         }
 
         const usuario = await resp.json();
+        if (inputPin) marcarValido(inputPin);
         guardarSesion(usuario);
         if (err) {
             err.innerHTML = '<i class="bi bi-check-circle me-2"></i>¡Verificación exitosa!';
-            err.className = 'alert alert-success text-center py-2';
+            err.className = 'alert alert-success text-center py-2 mb-3';
             err.classList.remove('d-none');
         }
 
@@ -602,10 +967,13 @@ async function confirmarPinSupremo() {
         }, 800);
     } catch (e) {
         console.error('Error al verificar PIN supremo:', e);
-        if (msgErr) msgErr.textContent = 'Error de conexión al verificar PIN.';
-        err?.classList.remove('d-none');
+        if (err) {
+            err.className = 'alert alert-danger text-center py-2 mb-3';
+            err.innerHTML = '<i class="bi bi-wifi-off me-2"></i><span id="pinSupremoErrorMsg">Error de conexión al verificar PIN.</span>';
+            err.classList.remove('d-none');
+        }
     } finally {
-        if (btn) {
+        if (btn && !_bloqueo2FAActivo) {
             btn.disabled = false;
             btn.innerHTML = '<i class="bi bi-check-lg me-2"></i>Verificar e ingresar';
             btn.blur();
@@ -613,21 +981,8 @@ async function confirmarPinSupremo() {
     }
 }
 
-// Inicializa tooltips de Bootstrap con soporte para teclado (hover focus) cumpliendo WCAG 1.4.13 y 2.1.1
-function inicializarTooltips(contenedor = document) {
-    if (typeof bootstrap === 'undefined' || !bootstrap.Tooltip) return;
-    const raiz = contenedor || document;
-    raiz.querySelectorAll('[data-bs-toggle="tooltip"]').forEach(el => {
-        const previa = bootstrap.Tooltip.getInstance(el);
-        if (previa) previa.dispose();
-        new bootstrap.Tooltip(el, { trigger: 'hover focus', container: 'body' });
-    });
-}
-window.inicializarTooltips = inicializarTooltips;
-
 // Inicializaciones y bindings que deben ejecutarse cuando el DOM está listo
 document.addEventListener('DOMContentLoaded', () => {
-    inicializarTooltips();
     // Garantiza que la cookie access_token de 20m, refresh_token y rol_activo estén activas si ya existen en sessionStorage
     const tokenActivo = sessionStorage.getItem(JWT_KEY);
     if (tokenActivo && !document.cookie.includes('access_token=')) {
@@ -645,26 +1000,94 @@ document.addEventListener('DOMContentLoaded', () => {
         document.cookie = `rol_activo=${sesionActiva.rol}; path=/; max-age=${20 * 60}; SameSite=Lax`;
     }
     actualizarNavbar();
-    document.addEventListener('hidden.bs.modal', limpiarBackdropsSobrantes);
-    document.addEventListener('shown.bs.modal', (e) => {
+    inicializarNavegacionSeccionesCarrusel();
+    // Control de desplazamiento y foco al abrir/cerrar modales
+    let _posicionScrollAlCerrarModal = null;
+    let _ignorarScrollEnFocus = false;
+    const _origFocusElemento = HTMLElement.prototype.focus;
+    HTMLElement.prototype.focus = function (options) {
+        if (_ignorarScrollEnFocus) {
+            return _origFocusElemento.call(this, { ...(options || {}), preventScroll: true });
+        }
+        return _origFocusElemento.apply(this, arguments);
+    };
+
+    document.addEventListener('show.bs.modal', () => {
+        document.body.classList.add('modal-open');
+    });
+
+    document.addEventListener('hide.bs.modal', (e) => {
+        // Guarda la posición exacta del scroll donde el usuario se encuentra actualmente
+        _posicionScrollAlCerrarModal = window.scrollY || document.documentElement.scrollTop;
+        _ignorarScrollEnFocus = true;
+
+        // Intercepta también el foco del botón disparador por si Bootstrap invoca directamente
         const modalEl = e.target;
-        if (!modalEl) return;
-        const enfocado = document.activeElement;
-        if (!enfocado || !modalEl.contains(enfocado)) {
-            const primerCampo = modalEl.querySelector('input:not([type="hidden"]):not([disabled]):not([readonly]), select:not([disabled]), textarea:not([disabled]), button:not([disabled])');
-            if (primerCampo) primerCampo.focus({ preventScroll: true });
+        if (modalEl && typeof bootstrap !== 'undefined') {
+            const inst = bootstrap.Modal.getInstance(modalEl);
+            if (inst && inst._triggerElement) {
+                const origFocus = inst._triggerElement.focus;
+                inst._triggerElement.focus = function (options) {
+                    return origFocus.call(this, { ...(options || {}), preventScroll: true });
+                };
+            }
+        }
+    });
+
+    document.addEventListener('hidden.bs.modal', (e) => {
+        limpiarBackdropsSobrantes();
+
+        // Mantiene al usuario exactamente donde se movió con el scroll mientras el modal estaba abierto
+        if (_posicionScrollAlCerrarModal !== null) {
+            const pos = _posicionScrollAlCerrarModal;
+
+            // Restaura de inmediato la posición
+            window.scrollTo({ top: pos, behavior: 'instant' });
+
+            // Mantiene el scroll y desenfoca si el disparador quedó fuera de la vista
+            setTimeout(() => {
+                window.scrollTo({ top: pos, behavior: 'instant' });
+                if (document.activeElement && typeof document.activeElement.blur === 'function') {
+                    const rect = document.activeElement.getBoundingClientRect();
+                    if (rect.top < 0 || rect.bottom > window.innerHeight) {
+                        document.activeElement.blur();
+                    }
+                }
+                _ignorarScrollEnFocus = false;
+                _posicionScrollAlCerrarModal = null;
+            }, 100);
+        } else {
+            _ignorarScrollEnFocus = false;
         }
     });
     const modalLogin = document.getElementById('modalLogin');
     const modalRegister = document.getElementById('modalRegister');
+    const modalPinSupremo = document.getElementById('modalPinSupremo');
     modalLogin?.addEventListener('show.bs.modal', () => actualizarUrlModalAuth('modalLogin'));
-    modalLogin?.addEventListener('hidden.bs.modal', () => restaurarUrlModalAuth('modalLogin'));
+    modalLogin?.addEventListener('hidden.bs.modal', () => {
+        detenerTemporizadorBloqueoLogin();
+        restaurarUrlModalAuth('modalLogin');
+    });
     modalRegister?.addEventListener('show.bs.modal', () => actualizarUrlModalAuth('modalRegister'));
     modalRegister?.addEventListener('hidden.bs.modal', () => restaurarUrlModalAuth('modalRegister'));
+    modalPinSupremo?.addEventListener('show.bs.modal', () => actualizarUrlModalAuth('modalPinSupremo'));
+    modalPinSupremo?.addEventListener('shown.bs.modal', () => document.getElementById('pinSupremo')?.focus());
+    modalPinSupremo?.addEventListener('hidden.bs.modal', () => {
+        detenerBloqueoTemporizadorPinSupremo();
+        _credencialesPendientesSupremo = null;
+        restaurarUrlModalAuth('modalPinSupremo');
+    });
     // Sincroniza el modal visible con la URL (carga directa y botones atrás/adelante del navegador)
     const sincronizarModalesConUrl = () => {
-        const ruta = window.location.pathname.replace(/\/+$/, '');
-        [[modalLogin, '/login'], [modalRegister, '/register']].forEach(([modal, sufijo]) => {
+        let ruta = window.location.pathname.replace(/\/+$/, '');
+        if (ruta.endsWith('/login/identity') && !_credencialesPendientesSupremo) {
+            const rutaLogin = `${obtenerRutaBaseAuth()}/login`;
+            try {
+                window.history.replaceState({ ...(window.history.state || {}), modalAuth: 'modalLogin' }, '', `${rutaLogin}${window.location.search}${window.location.hash}`);
+            } catch (e) { }
+            ruta = rutaLogin;
+        }
+        [[modalLogin, '/login'], [modalRegister, '/register'], [modalPinSupremo, '/login/identity']].forEach(([modal, sufijo]) => {
             if (!modal) return;
             const instancia = bootstrap.Modal.getOrCreateInstance(modal);
             const debeEstarAbierto = ruta.endsWith(sufijo);
@@ -729,11 +1152,13 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         });
     });
-    document.getElementById('aceptaTerminos')?.addEventListener('change', e => {
-        if (e.target.checked) {
-            marcarValido(e.target);
-        }
-        e.target.blur();
+    ['aceptaTerminos', 'aceptaPrivacidad'].forEach(id => {
+        document.getElementById(id)?.addEventListener('change', e => {
+            if (e.target.checked) {
+                marcarValido(e.target);
+            }
+            e.target.blur();
+        });
     });
     document.getElementById('btnLogin')?.addEventListener('click', manejarLogin);
     document.getElementById('btnRegister')?.addEventListener('click', manejarRegister);
@@ -747,8 +1172,8 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('pinSupremo')?.addEventListener('input', e => {
         const input = e.target;
         input.value = input.value.replace(/\D/g, '').slice(0, 8);
-        if (input.classList.contains('is-invalid')) {
-            input.classList.remove('is-invalid');
+        if (input.classList.contains('is-invalid') || input.classList.contains('is-valid')) {
+            input.classList.remove('is-invalid', 'is-valid');
             const feedback = document.getElementById('pinSupremoFeedback');
             if (feedback) {
                 feedback.textContent = '';
@@ -770,7 +1195,7 @@ setInterval(async () => {
     try {
         const actStore = Number(localStorage.getItem(ACTIVIDAD_KEY) || '0');
         if (actStore > ultimaActividad) ultimaActividad = actStore;
-    } catch (e) {}
+    } catch (e) { }
 
     const tiempoInactivo = ahora - ultimaActividad;
     // Si el usuario tuvo interacción en los últimos 20 minutos
@@ -791,6 +1216,7 @@ async function manejarLogin() {
     const divError = document.getElementById('loginError');
     const btnLogin = document.getElementById('btnLogin');
     btnLogin?.blur();
+    detenerTemporizadorBloqueoLogin();
     divExito?.classList.add('d-none');
     divError?.classList.add('d-none');
     const emailValido = validarEmail(emailInput);
@@ -810,6 +1236,24 @@ async function manejarLogin() {
         const resp = await fetch('/login', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: formData });
         if (!resp.ok) {
             const errData = await resp.json().catch(() => ({}));
+
+            // Si la cuenta se encuentra bloqueada temporalmente por intentos fallidos de PIN 2FA
+            if (errData.bloqueadoTemporalmente === true) {
+                emailInput.classList.remove('is-invalid');
+                passwordInput.classList.remove('is-invalid');
+                const fbEmail = emailInput.parentElement?.querySelector('.invalid-feedback') || emailInput.closest('.mb-3')?.querySelector('.invalid-feedback');
+                if (fbEmail) fbEmail.textContent = '';
+                const fbPass = passwordInput.parentElement?.querySelector('.invalid-feedback') || passwordInput.closest('.mb-3')?.querySelector('.invalid-feedback');
+                if (fbPass) fbPass.textContent = '';
+                if (errData.segundosRestantes != null) {
+                    activarBloqueoTemporalLogin(errData.segundosRestantes, errData.intentosMaximos || 5);
+                } else if (divError) {
+                    divError.className = 'alert alert-danger small text-center py-2 mb-3';
+                    divError.innerHTML = `<i class="bi bi-shield-lock-fill me-2"></i>${escapeHtml(errData.message || 'Inicio de sesión bloqueado temporalmente por 2 horas.').replace(/\n/g, '<br>')}`;
+                    divError.classList.remove('d-none');
+                }
+                return;
+            }
 
             // Si la cuenta se encuentra inhabilitada y las credenciales fueron correctas
             if (errData.inhabilitado === true) {
@@ -838,7 +1282,7 @@ async function manejarLogin() {
         const usuario = await resp.json();
         // Si la cuenta requiere verificación de dos pasos (Gerente Supremo)
         if (usuario && usuario.requiere2FA === true) {
-            abrirModalPinSupremo(emailInput.value.trim(), passwordInput.value);
+            abrirModalPinSupremo(emailInput.value.trim(), passwordInput.value, usuario);
             return;
         }
         guardarSesion(usuario);
@@ -1213,7 +1657,8 @@ async function manejarRegister() {
         tel: document.getElementById('regTel'),
         password: document.getElementById('regPassword'),
         confirm: document.getElementById('regConfirm'),
-        checkbox: document.getElementById('aceptaTerminos')
+        checkbox: document.getElementById('aceptaTerminos'),
+        privacidad: document.getElementById('aceptaPrivacidad')
     };
     const divExito = document.getElementById('registerExito');
     const divError = document.getElementById('registerError');
@@ -1222,12 +1667,13 @@ async function manejarRegister() {
 
     // Validación local del formulario (aprovecha recursos del cliente, sin peticiones innecesarias al servidor)
     const valido = validarTexto(campos.nombres, 'El nombre es obligatorio') &
-                   validarTexto(campos.apellidos, 'El apellido es obligatorio') &
-                   validarEmail(campos.email) &
-                   validarTel(campos.tel) &
-                   validarPassword(campos.password) &
-                   validarConfirm(campos.password, campos.confirm) &
-                   validarCheckbox(campos.checkbox);
+        validarTexto(campos.apellidos, 'El apellido es obligatorio') &
+        validarEmail(campos.email) &
+        validarTel(campos.tel) &
+        validarPassword(campos.password) &
+        validarConfirm(campos.password, campos.confirm) &
+        validarCheckbox(campos.checkbox, 'Debes aceptar nuestros términos y condiciones') &
+        validarCheckbox(campos.privacidad, 'Debes aceptar nuestra política de privacidad');
     if (!valido) return;
 
     // Enviar registro como cuenta cliente estándar exclusivamente
@@ -1429,10 +1875,10 @@ function validarConfirm(passCampo, confirmCampo) {
     return true;
 }
 
-// Validación para la casilla de aceptación de términos y condiciones
-function validarCheckbox(checkbox) {
-    if (!checkbox.checked) {
-        marcarInvalido(checkbox, 'Debes aceptar nuestros términos y condiciones');
+// Validación para casillas de aceptación obligatorias (términos y política de privacidad)
+function validarCheckbox(checkbox, mensaje = 'Debes aceptar nuestros términos y condiciones') {
+    if (!checkbox || !checkbox.checked) {
+        if (checkbox) marcarInvalido(checkbox, mensaje);
         return false;
     }
     marcarValido(checkbox);
@@ -1476,6 +1922,49 @@ function marcarValido(campo) {
     }
 }
 
+function limpiarErroresCamposPerfil() {
+    ['Nombres', 'Apellidos', 'Telefono', 'Ciudad'].forEach(campo => {
+        const input = document.getElementById(`edit${campo}`);
+        const error = document.getElementById(`edit${campo}Error`);
+        input?.classList.remove('is-invalid', 'is-valid');
+        input?.setAttribute('aria-invalid', 'false');
+        if (error) {
+            error.textContent = '';
+            error.style.display = '';
+        }
+    });
+}
+
+function mostrarErroresCamposPerfil(errores) {
+    const orden = ['nombres', 'apellidos', 'telefono', 'ciudad'];
+    orden.forEach(campo => {
+        const mensaje = errores[campo];
+        if (!mensaje) return;
+        const id = campo.charAt(0).toUpperCase() + campo.slice(1);
+        const input = document.getElementById(`edit${id}`);
+        if (!input) return;
+        marcarInvalido(input, mensaje);
+        input.setAttribute('aria-invalid', 'true');
+    });
+    const primerCampo = orden.find(campo => errores[campo]);
+    if (primerCampo) {
+        document.getElementById(`edit${primerCampo.charAt(0).toUpperCase() + primerCampo.slice(1)}`)?.focus();
+    }
+}
+
+// Restablece las casillas de aceptación y mensajes de error dentro de un modal
+function limpiarCheckboxesModal(modalId) {
+    document.querySelectorAll(`#${modalId} .form-check-input`).forEach(checkbox => {
+        checkbox.checked = false;
+        checkbox.classList.remove('is-invalid', 'is-valid');
+        const fb = checkbox.parentNode.querySelector('.invalid-feedback') || checkbox.closest('.col-12')?.querySelector('.invalid-feedback');
+        if (fb) {
+            fb.textContent = '';
+            fb.style.display = '';
+        }
+    });
+}
+
 // Limpia los campos y estados de un modal específico (inputs, feedback, checkboxes, ojitos)
 function limpiarModal(modalId) {
     document.querySelectorAll(`#${modalId} .form-control`).forEach(campo => {
@@ -1491,13 +1980,7 @@ function limpiarModal(modalId) {
     document.querySelectorAll(`#${modalId} .btn-toggle-password i`).forEach(icon => {
         icon.className = 'bi bi-eye-slash';
     });
-    const checkbox = document.getElementById('aceptaTerminos');
-    if (checkbox) {
-        checkbox.checked = false;
-        checkbox.classList.remove('is-invalid', 'is-valid');
-        const fb = checkbox.parentNode.querySelector('.invalid-feedback') || checkbox.closest('.col-12')?.querySelector('.invalid-feedback');
-        if (fb) fb.textContent = '';
-    }
+    limpiarCheckboxesModal(modalId);
     document.getElementById('registerExito')?.classList.add('d-none');
     document.getElementById('registerError')?.classList.add('d-none');
     document.getElementById('loginExito')?.classList.add('d-none');
@@ -1522,11 +2005,7 @@ function limpiarCamposRegister() {
     document.querySelectorAll('#modalRegister .btn-toggle-password i').forEach(icon => {
         icon.className = 'bi bi-eye-slash';
     });
-    const checkbox = document.getElementById('aceptaTerminos');
-    if (checkbox) {
-        checkbox.checked = false;
-        checkbox.classList.remove('is-valid', 'is-invalid');
-    }
+    limpiarCheckboxesModal('modalRegister');
 }
 
 // ========================================================
@@ -1706,4 +2185,209 @@ function iniciarSelectPersonalizado(selectTarget, opciones = {}) {
             }
         }, true);
     }
+}
+
+// Estado y helpers compartidos para el modal de selección de método de pago (productos y citas)
+let _metodoPagoModalSeleccionado = null;
+let _accionCierreModalMetodoPago = 'cerrar';
+let _timerCierreModalMetodoPago = null;
+let _handlersModalMetodoPago = { onVolver: null, onConfirmar: null, onCerrar: null };
+
+function obtenerMetodoPagoModalSeleccionado() {
+    return _metodoPagoModalSeleccionado;
+}
+
+function asegurarModalMetodoPago() {
+    let modal = document.getElementById('modalMetodoPago');
+    if (modal) return modal;
+
+    const opciones = [
+        { metodo: 'Efectivo', clase: 'pago-opcion-efectivo', logo: '/img/pago/Efectivo_logo.png', texto: 'Efectivo (al recoger)', idTexto: 'pagoTextoEfectivo' },
+        { metodo: 'Tarjeta BCP', clase: 'pago-opcion-bcp', logo: '/img/pago/BCP_logo.png', texto: 'Tarjeta BCP' },
+        { metodo: 'Tarjeta Interbank', clase: 'pago-opcion-interbank', logo: '/img/pago/Interbank_logo.svg.webp', texto: 'Tarjeta Interbank' },
+        { metodo: 'Tarjeta BBVA', clase: 'pago-opcion-bbva', logo: '/img/pago/BBVA_logo.svg.webp', texto: 'Tarjeta BBVA' },
+        { metodo: 'Yape', clase: 'pago-opcion-yape', logo: '/img/pago/yape_logo.svg', texto: 'Yape' },
+        { metodo: 'Plin', clase: 'pago-opcion-plin', logo: '/img/pago/Plin_logo.webp', texto: 'Plin' }
+    ];
+
+    const botonesHtml = opciones.map(op => `
+        <button type="button" class="btn pago-opcion ${op.clase} d-flex align-items-center gap-2" data-metodo="${op.metodo}" aria-pressed="false">
+            <span class="pago-opcion-logo-wrap" aria-hidden="true"><img class="pago-opcion-logo" src="${op.logo}" alt=""></span><span${op.idTexto ? ` id="${op.idTexto}"` : ''}>${op.texto}</span>
+        </button>`).join('');
+
+    document.body.insertAdjacentHTML('beforeend', `
+    <div class="modal fade" id="modalMetodoPago" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header" style="background:var(--azul-oscuro,#0d1b2a);">
+                    <h5 class="modal-title text-white fw-bold"><i class="bi bi-credit-card me-2"></i>Selecciona tu método de pago</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                </div>
+                <div class="modal-body">
+                    <p class="text-muted small mb-3">Total a pagar: <strong id="pagoTotalMostrado">S/ 0.00</strong></p>
+                    <div class="d-flex flex-column gap-2" id="opcionesPago">
+                        ${botonesHtml}
+                    </div>
+                    <div id="metodoPagoError" class="alert alert-danger py-2 text-center mt-3 mb-0 d-none">Selecciona un método de pago para continuar.</div>
+                    <div id="metodoPagoExito" class="alert alert-success py-3 text-center mt-3 mb-0 d-none">
+                        <i class="bi bi-check-circle-fill me-2 fs-5"></i>
+                        <strong id="metodoPagoExitoTitulo">¡Confirmado!</strong><br>
+                        <span id="metodoPagoExitoMsg"></span>
+                    </div>
+                </div>
+                <div class="modal-footer border-0 justify-content-between">
+                    <button type="button" class="btn btn-outline-secondary" id="btnVolverCarrito"><i class="bi bi-arrow-left me-1"></i><span id="textoBtnVolverPago">Volver al carrito</span></button>
+                    <button type="button" class="btn btn-primary fw-semibold" id="btnFinalizarPago"><i class="bi bi-check-circle me-2"></i>Confirmar pago</button>
+                </div>
+            </div>
+        </div>
+    </div>`);
+
+    modal = document.getElementById('modalMetodoPago');
+
+    modal.querySelectorAll('#opcionesPago button').forEach(btn => {
+        btn.addEventListener('click', function () {
+            if (this.disabled) return;
+            modal.querySelectorAll('#opcionesPago button').forEach(b => {
+                b.classList.remove('active');
+                b.setAttribute('aria-pressed', 'false');
+            });
+            this.classList.add('active');
+            this.setAttribute('aria-pressed', 'true');
+            _metodoPagoModalSeleccionado = this.dataset.metodo;
+            document.getElementById('metodoPagoError')?.classList.add('d-none');
+        });
+    });
+
+    document.getElementById('btnVolverCarrito')?.addEventListener('click', () => {
+        _accionCierreModalMetodoPago = 'volver';
+        bootstrap.Modal.getInstance(modal)?.hide();
+    });
+
+    document.getElementById('btnFinalizarPago')?.addEventListener('click', async () => {
+        const errorEl = document.getElementById('metodoPagoError');
+        if (!_metodoPagoModalSeleccionado) {
+            if (errorEl) {
+                errorEl.textContent = 'Selecciona un método de pago para continuar.';
+                errorEl.classList.remove('d-none');
+            }
+            return;
+        }
+        const btnConfirmar = document.getElementById('btnFinalizarPago');
+        const btnVolver = document.getElementById('btnVolverCarrito');
+        const exitoEl = document.getElementById('metodoPagoExito');
+        const instancia = bootstrap.Modal.getInstance(modal);
+
+        const controles = {
+            btnConfirmar,
+            btnVolver,
+            errorEl,
+            exitoEl,
+            mostrarError: (msg) => {
+                if (errorEl) {
+                    errorEl.textContent = msg;
+                    errorEl.classList.remove('d-none');
+                }
+            },
+            mostrarExito: (titulo, msg) => {
+                modal.querySelectorAll('#opcionesPago button').forEach(b => { b.disabled = true; });
+                if (btnVolver) btnVolver.disabled = true;
+                if (btnConfirmar) {
+                    btnConfirmar.disabled = true;
+                    btnConfirmar.innerHTML = '<i class="bi bi-check2-circle me-2"></i>Pago confirmado';
+                }
+                const titEl = document.getElementById('metodoPagoExitoTitulo');
+                const msgEl = document.getElementById('metodoPagoExitoMsg');
+                if (titEl) titEl.textContent = titulo;
+                if (msgEl) msgEl.textContent = msg;
+                exitoEl?.classList.remove('d-none');
+            },
+            cerrar: () => {
+                _accionCierreModalMetodoPago = 'cerrar';
+                instancia?.hide();
+            },
+            volver: () => {
+                _accionCierreModalMetodoPago = 'volver';
+                instancia?.hide();
+            },
+            programarCierre: (delayMs = 2600) => {
+                if (_timerCierreModalMetodoPago) clearTimeout(_timerCierreModalMetodoPago);
+                _timerCierreModalMetodoPago = setTimeout(() => {
+                    _accionCierreModalMetodoPago = 'cerrar';
+                    instancia?.hide();
+                }, delayMs);
+            }
+        };
+
+        if (typeof _handlersModalMetodoPago.onConfirmar === 'function') {
+            await _handlersModalMetodoPago.onConfirmar(_metodoPagoModalSeleccionado, controles);
+        }
+    });
+
+    modal.addEventListener('hidden.bs.modal', () => {
+        if (_timerCierreModalMetodoPago) {
+            clearTimeout(_timerCierreModalMetodoPago);
+            _timerCierreModalMetodoPago = null;
+        }
+        const accion = _accionCierreModalMetodoPago;
+        _accionCierreModalMetodoPago = 'cerrar';
+        if (accion === 'volver') {
+            _handlersModalMetodoPago.onVolver?.();
+        } else {
+            _handlersModalMetodoPago.onCerrar?.();
+        }
+    });
+
+    return modal;
+}
+
+function abrirModalMetodoPagoCompartido({
+    total = 0,
+    textoEfectivo = 'Efectivo (al recoger)',
+    textoVolver = 'Volver al carrito',
+    onVolver = null,
+    onConfirmar = null,
+    onCerrar = null
+} = {}) {
+    const modal = asegurarModalMetodoPago();
+    if (_timerCierreModalMetodoPago) {
+        clearTimeout(_timerCierreModalMetodoPago);
+        _timerCierreModalMetodoPago = null;
+    }
+    _metodoPagoModalSeleccionado = null;
+    _accionCierreModalMetodoPago = 'cerrar';
+    _handlersModalMetodoPago = { onVolver, onConfirmar, onCerrar };
+
+    const totalEl = document.getElementById('pagoTotalMostrado');
+    if (totalEl) totalEl.textContent = `S/ ${Number(total || 0).toFixed(2)}`;
+
+    const efectivoEl = document.getElementById('pagoTextoEfectivo');
+    if (efectivoEl) efectivoEl.textContent = textoEfectivo;
+
+    const volverTextEl = document.getElementById('textoBtnVolverPago');
+    if (volverTextEl) volverTextEl.textContent = textoVolver;
+
+    modal.querySelectorAll('#opcionesPago button').forEach(b => {
+        b.disabled = false;
+        b.classList.remove('active');
+        b.setAttribute('aria-pressed', 'false');
+    });
+
+    const errEl = document.getElementById('metodoPagoError');
+    if (errEl) {
+        errEl.textContent = 'Selecciona un método de pago para continuar.';
+        errEl.classList.add('d-none');
+    }
+    document.getElementById('metodoPagoExito')?.classList.add('d-none');
+
+    const btnVolver = document.getElementById('btnVolverCarrito');
+    if (btnVolver) btnVolver.disabled = false;
+
+    const btnConfirmar = document.getElementById('btnFinalizarPago');
+    if (btnConfirmar) {
+        btnConfirmar.disabled = false;
+        btnConfirmar.innerHTML = '<i class="bi bi-check-circle me-2"></i>Confirmar pago';
+    }
+
+    abrirModal('modalMetodoPago');
 }

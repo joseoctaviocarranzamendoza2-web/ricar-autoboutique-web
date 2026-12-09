@@ -28,28 +28,40 @@ public class PaginaAdministradorController {
         return "navbar/inicio";
     }
 
-    @GetMapping("/servicios/administrador/{id}")
+    @GetMapping({"/servicios/administrador/{id}", "/servicios/administrador/{id}/catalogo"})
     public String servicios(@PathVariable Long id, Authentication auth) {
         sesionValidator.validarAcceso(auth, ROL, id);
         return "navbar/servicios";
     }
 
-    @GetMapping("/productos/administrador/{id}")
+    @GetMapping({"/productos/administrador/{id}", "/productos/administrador/{id}/catalogo"})
     public String productos(@PathVariable Long id, Authentication auth) {
         sesionValidator.validarAcceso(auth, ROL, id);
         return "navbar/productos";
     }
 
-    @GetMapping("/nosotros/administrador/{id}")
+    @GetMapping({"/nosotros/administrador/{id}", "/nosotros/administrador/{id}/trayectoria"})
     public String nosotros(@PathVariable Long id, Authentication auth) {
         sesionValidator.validarAcceso(auth, ROL, id);
         return "navbar/nosotros";
     }
 
-    @GetMapping("/contacto/administrador/{id}")
+    @GetMapping({"/contacto/administrador/{id}", "/contacto/administrador/{id}/canales"})
     public String contacto(@PathVariable Long id, Authentication auth) {
         sesionValidator.validarAcceso(auth, ROL, id);
         return "navbar/contacto";
+    }
+
+    @GetMapping("/terminos-y-condiciones/administrador/{id}")
+    public String terminosYCondiciones(@PathVariable Long id, Authentication auth) {
+        sesionValidator.validarAcceso(auth, ROL, id);
+        return "navbar/terminos";
+    }
+
+    @GetMapping("/politica-de-privacidad/administrador/{id}")
+    public String politicaDePrivacidad(@PathVariable Long id, Authentication auth) {
+        sesionValidator.validarAcceso(auth, ROL, id);
+        return "navbar/privacidad";
     }
 
     // ---- Sidebar: panel del administrador ----

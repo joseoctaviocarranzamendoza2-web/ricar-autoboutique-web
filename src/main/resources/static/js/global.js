@@ -445,7 +445,7 @@ function mostrarModalNoPermitido() {
         <div class="modal fade" id="modalNoPermitido" tabindex="-1" aria-hidden="true">
             <div class="modal-dialog modal-dialog-centered">
                 <div class="modal-content">
-                    <div class="modal-header justify-content-center" style="background:var(--azul-oscuro,#0d1b2a);">
+                    <div class="modal-header justify-content-center" style="background:var(--azul,#0d1b2a);">
                         <h6 class="modal-title text-white fw-bold">
                             <i class="bi bi-shield-exclamation me-2"></i>Acción no disponible
                         </h6>
@@ -1607,7 +1607,7 @@ function abrirModalVerRespuestaAdmin() {
             btnAccion.innerHTML = '<i class="bi bi-box-arrow-in-right me-1"></i>Iniciar Sesión';
         }
     } else {
-        if (header) header.style.background = 'var(--azul-oscuro, #0a3d6b)';
+        if (header) header.style.background = 'var(--azul, #0a3d6b)';
         if (icono) {
             icono.style.background = '#fee2e2';
             icono.style.color = '#dc3545';
@@ -2119,6 +2119,7 @@ function iniciarSelectPersonalizado(selectTarget, opciones = {}) {
     trigger.setAttribute('aria-haspopup', 'listbox');
     trigger.setAttribute('aria-expanded', 'false');
     trigger.innerHTML = '<span class="custom-select-label"></span><i class="bi bi-chevron-down custom-select-arrow"></i>';
+    if (select.title) trigger.title = select.title;
 
     const menu = document.createElement('ul');
     menu.className = `custom-select-menu${usarPortal ? ' custom-select-menu-portal' : ''}`;
@@ -2219,7 +2220,7 @@ function asegurarModalMetodoPago() {
     <div class="modal fade" id="modalMetodoPago" tabindex="-1" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content">
-                <div class="modal-header" style="background:var(--azul-oscuro,#0d1b2a);">
+                <div class="modal-header" style="background:var(--azul,#0d1b2a);">
                     <h5 class="modal-title text-white fw-bold"><i class="bi bi-credit-card me-2"></i>Selecciona tu método de pago</h5>
                     <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
                 </div>

@@ -17,11 +17,62 @@
     border: 1px solid rgba(86, 174, 232, 0.3);
 }
 
+.etiqueta-seccion-destacada {
+    font-size: 0.825rem;
+    letter-spacing: 1.65px;
+}
+
 /* Título grande y responsive */
 .titulo-seccion {
     font-size: clamp(1.5rem, 3vw, 2rem);
     font-weight: 800;
     color: var(--oscuro);
+}
+
+.titulo-seccion-animado {
+    color: var(--celeste);
+    background-image: linear-gradient(
+        90deg,
+        var(--oscuro) 0%,
+        var(--oscuro) 40%,
+        var(--celeste) 50%,
+        var(--oscuro) 60%,
+        var(--oscuro) 100%
+    );
+    background-size: 220% 100%;
+    background-position: 100% 0;
+    background-clip: text;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: titulo-seccion-color-sweep 4s linear infinite;
+}
+
+.descripcion-porque {
+    margin: 0.75rem 0 1.25rem;
+    line-height: 1.8;
+    text-align: justify;
+    transition: color 0.2s ease;
+}
+
+.descripcion-porque:hover {
+    color: var(--oscuro) !important;
+}
+
+@keyframes titulo-seccion-color-sweep {
+    from {
+        background-position: 100% 0;
+    }
+
+    to {
+        background-position: -120% 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .titulo-seccion-animado {
+        animation: none;
+        background-position: 50% 0;
+    }
 }
 
 /* Texto secundario centrado */
@@ -30,6 +81,11 @@
     font-size: 0.95rem;
     max-width: 520px;
     margin: 0 auto;
+    transition: color 0.2s ease;
+}
+
+.subtitulo-seccion:hover {
+    color: var(--oscuro) !important;
 }
 
 /* Contenedor hero interior (cover y padding) */

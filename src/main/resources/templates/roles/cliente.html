@@ -11,9 +11,9 @@
     <!-- Bootstrap Icons 1.11.3 CDN: Iconos SVG usados en tarjetas, botones y badges del dashboard de cliente -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
     <!-- global.css: Estilos compartidos entre todas las páginas del sitio -->
-    <link rel="stylesheet" th:href="@{/css/global.css(v='6.53')}">
+    <link rel="stylesheet" th:href="@{/css/global.css(v='6.56')}">
     <!-- cliente.css se carga después de global.css para anular estilos compartidos y definir el layout del perfil, tarjetas de compras y timeline del cliente -->
-    <link rel="stylesheet" th:href="@{/css/roles/cliente.css(v='2.5')}">
+    <link rel="stylesheet" th:href="@{/css/roles/cliente.css(v='2.6')}">
     <!-- Favicon del sitio -->
     <link rel="icon" th:href="@{/img/icono/icon.png}" type="image/png">
 </head>
@@ -217,7 +217,7 @@
                 <!-- Pestaña de servicios: Tarjetas filtrables por estado y accionables mediante botones de JavaScript -->
                 <div class="tab-pane fade" id="tab-servicios" role="tabpanel">
                     <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
-                        <h5 class="fw-bold mb-0" style="color:var(--azul-oscuro)">
+                        <h5 class="fw-bold mb-0" style="color:var(--azul)">
                             <i class="bi bi-calendar-check me-2" style="color:var(--celeste)"></i>Mis Citas y Servicios
                         </h5>
                         <!-- Filtros de estado para servicios; secuencia: Todos - Pendientes - Confirmadas - Completadas - Canceladas -->
@@ -302,7 +302,7 @@
                     <div class="d-inline-flex align-items-center justify-content-center mb-3" style="width: 56px; height: 56px; border-radius: 50%; background-color: #fee2e2; color: #dc2626; font-size: 1.6rem;">
                         <i class="bi bi-calendar-x"></i>
                     </div>
-                    <h5 class="fw-bold mb-2" id="tituloModalCancelarCitaCliente" style="color: var(--azul-oscuro);">¿Cancelar cita?</h5>
+                    <h5 class="fw-bold mb-2" id="tituloModalCancelarCitaCliente" style="color: var(--azul);">¿Cancelar cita?</h5>
                     <p class="text-muted small mb-4" id="mensajeModalCancelarCitaCliente">¿Estás seguro de que deseas cancelar esta cita? Esta acción no se puede deshacer.</p>
                     <div class="d-flex justify-content-center gap-2">
                         <button type="button" class="btn btn-outline-secondary px-4 fw-semibold" data-bs-dismiss="modal" style="border-radius: 8px;">Volver</button>
@@ -317,7 +317,7 @@
     <div class="modal fade" id="modalMotivoCancelacionCliente" tabindex="-1" aria-labelledby="tituloModalMotivoCancelacion" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered modal-lg modal-dialog-scrollable">
             <div class="modal-content border-0" style="border-radius: 16px; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.12);">
-                <div class="modal-header d-flex align-items-center justify-content-between px-4 py-3" style="background: var(--azul-oscuro); color: #fff;">
+                <div class="modal-header d-flex align-items-center justify-content-between px-4 py-3" style="background: var(--azul); color: #fff;">
                     <div class="d-flex align-items-center gap-3">
                         <div class="d-flex align-items-center justify-content-center" style="width: 40px; height: 40px; border-radius: 10px; background: rgba(239,68,68,0.2); color: #ef4444; font-size: 1.3rem;">
                             <i class="bi bi-calendar-x-fill"></i>
@@ -337,7 +337,7 @@
                         <div class="col-sm-6">
                             <div class="p-3 rounded-3" style="background: #f8fafc; border: 1px solid #e2e8f0;">
                                 <span class="d-block text-muted small fw-semibold mb-1"><i class="bi bi-person-badge me-1"></i>Cancelado por</span>
-                                <span class="fw-bold" style="color: var(--azul-oscuro);" id="motivoCitaAutor">—</span>
+                                <span class="fw-bold" style="color: var(--azul);" id="motivoCitaAutor">—</span>
                             </div>
                         </div>
                         <div class="col-sm-6">
@@ -376,9 +376,9 @@
     <!-- Bootstrap 5.3.3 JS Bundle CDN: Incluye Popper integrado y es requerido para el funcionamiento de los componentes Bootstrap usados en esta vista -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <!-- global.js: Utilidades compartidas entre roles, maneja sesión, actualiza navbar y controla comportamiento general del frontend -->
-    <script th:src="@{/js/global.js(v='5.4')}"></script>
+    <script th:src="@{/js/global.js(v='5.6')}"></script>
     <!-- cliente.js: Lógica específica del panel de cliente; carga datos de perfil, compras y servicios, gestiona pestañas y acciones del usuario sin recargar la página -->
-    <script th:src="@{/js/roles/cliente.js(v='2.2')}"></script>
+    <script th:src="@{/js/roles/cliente.js(v='2.3')}"></script>
     <!-- Activa la pestaña correspondiente según la URL solicitada al servidor (panel/cliente/{id}/perfil|compras|servicios|historial|mensajes) -->
     <script th:inline="javascript">
         /*<![CDATA[*/

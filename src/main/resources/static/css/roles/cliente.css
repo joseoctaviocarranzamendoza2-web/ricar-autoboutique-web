@@ -40,7 +40,7 @@ body {
 /* Hero de perfil: Banda superior con degradado de marca y efectos decorativos */
 .perfil-hero {
     position: relative;
-    background: linear-gradient(135deg, var(--azul-oscuro) 0%, var(--azul-medio) 60%, var(--celeste) 100%);
+    background: linear-gradient(135deg, var(--azul) 0%, var(--azul-medio) 60%, var(--celeste) 100%);
     overflow: hidden;
 }
 
@@ -223,7 +223,7 @@ body {
 /* Estilo secundario: Acciones alternativas */
 .btn-cita.secundario {
     background: #f0f4f8;
-    color: var(--azul-oscuro);
+    color: var(--azul);
     border: 1px solid #dce6f0;
 }
 
@@ -253,8 +253,8 @@ body {
 
 /* Filtro activo: Estilo seleccionado con fondo oscuro y texto blanco */
 .u-filtro.activo {
-    background: var(--azul-oscuro);
-    border-color: var(--azul-oscuro);
+    background: var(--azul);
+    border-color: var(--azul);
     color: #fff;
 }
 
@@ -293,7 +293,7 @@ body {
 
 /* Variantes de color del marcador según tipo de evento del timeline */
 .u-tl-marker.azul {
-    background: linear-gradient(135deg, var(--azul-oscuro), var(--azul-medio));
+    background: linear-gradient(135deg, var(--azul), var(--azul-medio));
 }
 
 /* Marcador verde: Evento completado o exitoso */
@@ -446,12 +446,12 @@ body {
 /* Hover de pestaña: Fondo claro y color de texto para indicar foco */
 .perfil-tab-btn:hover {
     background: #f0f4f8;
-    color: var(--azul-oscuro);
+    color: var(--azul);
 }
 
 /* Pestaña activa: Fondo de marca y texto blanco para estado seleccionado */
 .perfil-tab-btn.active {
-    background: var(--azul-oscuro);
+    background: var(--azul);
     color: #fff;
 }
 
@@ -474,7 +474,7 @@ body {
     align-items: center;
     font-size: 0.92rem;
     font-weight: 700;
-    color: var(--azul-oscuro);
+    color: var(--azul);
     padding: 1rem 1.5rem;
     border-bottom: 2px solid var(--celeste);
     background: #fff;
@@ -631,7 +631,7 @@ body {
 
 /* Variante azul para icono KPI */
 .u-kpi-icono.azul {
-    background: linear-gradient(135deg, var(--azul-oscuro), var(--azul-medio));
+    background: linear-gradient(135deg, var(--azul), var(--azul-medio));
 }
 
 /* Icono KPI verde: Estado positivo o métrica favorable */
@@ -672,7 +672,7 @@ body {
 /* Cabeceras de tabla: Fondo claro y texto uppercase */
 .u-table thead th {
     background: #f4f7fb;
-    color: var(--azul-oscuro);
+    color: var(--azul);
     font-size: 0.75rem;
     font-weight: 700;
     text-transform: uppercase;
@@ -934,7 +934,7 @@ body {
 /* Estilo secundario de acción en citas */
 .btn-cita.secundario {
     background: #f0f4f8;
-    color: var(--azul-oscuro);
+    color: var(--azul);
     border: 1px solid #dce6f0;
 }
 
@@ -980,8 +980,8 @@ body {
 
 /* Filtro activo: Estado seleccionado con contraste de marca */
 .u-filtro.activo {
-    background: var(--azul-oscuro);
-    border-color: var(--azul-oscuro);
+    background: var(--azul);
+    border-color: var(--azul);
     color: #fff;
 }
 
@@ -1037,7 +1037,7 @@ body {
 
 /* Variantes de color del marcador según tipo de evento del timeline */
 .u-tl-marker.azul {
-    background: linear-gradient(135deg, var(--azul-oscuro), var(--azul-medio));
+    background: linear-gradient(135deg, var(--azul), var(--azul-medio));
 }
 
 /* Marcador verde: Evento completado o exitoso */

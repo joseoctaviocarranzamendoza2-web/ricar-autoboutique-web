@@ -11,9 +11,9 @@
     <!-- Bootstrap Icons 1.11.3 CDN: Iconos SVG usados en tarjetas y secciones del equipo -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
     <!-- global.css: Estilos compartidos entre páginas públicas -->
-    <link th:href="@{/css/global.css(v='6.53')}" rel="stylesheet">
+    <link th:href="@{/css/global.css(v='6.56')}" rel="stylesheet">
     <!-- nosotros.css: Estilos específicos de la página 'nosotros' (misión, visión, equipo) -->
-    <link th:href="@{/css/navbar/nosotros.css(v='1.2')}" rel="stylesheet">
+    <link th:href="@{/css/navbar/nosotros.css(v='1.4')}" rel="stylesheet">
     <!-- Favicon del sitio -->
     <link rel="icon" th:href="@{/img/icono/icon.png}" type="image/png">
 </head>
@@ -104,9 +104,9 @@
             <div class="container">
                 <div class="row align-items-center g-5">
                     <div class="col-lg-6">
-                        <span class="etiqueta-seccion">Quiénes somos</span>
-                        <h2 class="titulo-seccion mt-2">Más de una década <span class="texto-celeste">de confianza</span></h2>
-                        <p class="text-muted mt-3" style="line-height:1.85; text-align: justify;">
+                        <span class="etiqueta-seccion etiqueta-seccion-destacada">Quiénes somos</span>
+                        <h2 class="titulo-seccion titulo-seccion-animado mt-2">Más de una década de confianza</h2>
+                        <p class="text-muted descripcion-porque">
                             Ricar Autoboutique S.A.C. es una empresa peruana del sector automotriz, especializada en la comercialización de autopartes, accesorios y soluciones de equipamiento para vehículos. Cuenta con presencia en Trujillo, Chiclayo y Piura, ofreciendo productos y servicios orientados a la personalización, seguridad, confort y tecnología automotriz, con asesoría para encontrar la solución adecuada para cada vehículo.
                         </p>
                         <div class="row g-3 mt-2">
@@ -139,8 +139,8 @@
         <section class="py-5" style="background-color: var(--color-fondo-suave);">
             <div class="container">
                 <div class="text-center mb-5">
-                    <span class="etiqueta-seccion">Nuestros pilares</span>
-                    <h2 class="titulo-seccion mt-2">Misión, Visión <span class="texto-celeste">y Valores</span></h2>
+                    <span class="etiqueta-seccion etiqueta-seccion-destacada">Nuestros pilares</span>
+                    <h2 class="titulo-seccion titulo-seccion-animado mt-2">Misión, Visión y Valores</h2>
                 </div>
                 <!-- Tarjetas de misión, visión y valores de RICAR AUTOBOUTIQUE -->
                 <div class="row g-4">
@@ -181,8 +181,8 @@
         <section id="trayectoria" class="py-5 bg-white">
             <div class="container">
                 <div class="text-center mb-5">
-                    <span class="etiqueta-seccion">Nuestra historia</span>
-                    <h2 class="titulo-seccion mt-2">Cómo hemos <span class="texto-celeste">crecido</span></h2>
+                    <span class="etiqueta-seccion etiqueta-seccion-destacada">Nuestra historia</span>
+                    <h2 class="titulo-seccion titulo-seccion-animado mt-2">Cómo hemos crecido</h2>
                 </div>
                 <!-- Timeline de trayectoria: Hitos clave que muestran el crecimiento histórico de la empresa -->
                 <div class="timeline">
@@ -240,8 +240,8 @@
         <section class="py-5" style="background-color: var(--color-fondo-suave);">
             <div class="container">
                 <div class="text-center mb-5">
-                    <span class="etiqueta-seccion">Detrás del proyecto</span>
-                    <h2 class="titulo-seccion mt-2">Equipo <span class="texto-celeste">creador</span></h2>
+                    <span class="etiqueta-seccion etiqueta-seccion-destacada">Detrás del proyecto</span>
+                    <h2 class="titulo-seccion titulo-seccion-animado mt-2">Equipo creador</h2>
                     <p class="subtitulo-seccion">Los desarrolladores que hicieron posible esta plataforma web</p>
                 </div>
                 <!-- Equipo creador: Muestra a los desarrolladores responsables de esta plataforma web -->
@@ -390,6 +390,6 @@
     <!-- Bootstrap 5.3.3 JS Bundle CDN: Habilita modales, dropdowns y tooltips usados en la navegación pública -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <!-- global.js: Scripts compartidos de interacción general, validación de formularios y comportamientos de navbar -->
-    <script th:src="@{/js/global.js(v='5.4')}"></script>
+    <script th:src="@{/js/global.js(v='5.6')}"></script>
 </body>
 </html>

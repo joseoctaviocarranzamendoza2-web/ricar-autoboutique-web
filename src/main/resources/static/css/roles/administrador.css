@@ -2346,8 +2346,8 @@ textarea.form-control {
 .btn-filtro-categoria.active:hover,
 .btn-filtro-categoria.active:focus,
 .btn-filtro-categoria.active:active {
-    background-color: var(--azul-oscuro, #0a3d6b) !important;
-    border-color: var(--azul-oscuro, #0a3d6b) !important;
+    background-color: var(--azul, #0a3d6b) !important;
+    border-color: var(--azul, #0a3d6b) !important;
     color: #ffffff !important;
     box-shadow: none !important;
 }

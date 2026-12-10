@@ -17,11 +17,62 @@
     border: 1px solid rgba(86, 174, 232, 0.3);
 }
 
+.etiqueta-seccion-destacada {
+    font-size: 0.825rem;
+    letter-spacing: 1.65px;
+}
+
 /* Título de sección: Encabezado prominente y responsivo, usado en hero y bloques principales */
 .titulo-seccion {
     font-size: clamp(1.5rem, 3vw, 2rem);
     font-weight: 800;
     color: var(--oscuro);
+}
+
+.titulo-seccion-animado {
+    color: var(--celeste);
+    background-image: linear-gradient(
+        90deg,
+        var(--oscuro) 0%,
+        var(--oscuro) 40%,
+        var(--celeste) 50%,
+        var(--oscuro) 60%,
+        var(--oscuro) 100%
+    );
+    background-size: 220% 100%;
+    background-position: 100% 0;
+    background-clip: text;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: titulo-seccion-color-sweep 4s linear infinite;
+}
+
+.seccion-porque .descripcion-porque {
+    margin: 0.75rem 0 1.25rem;
+    line-height: 1.8;
+    text-align: justify;
+    transition: color 0.2s ease;
+}
+
+.seccion-porque .descripcion-porque:hover {
+    color: var(--oscuro) !important;
+}
+
+@keyframes titulo-seccion-color-sweep {
+    from {
+        background-position: 100% 0;
+    }
+
+    to {
+        background-position: -120% 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .titulo-seccion-animado {
+        animation: none;
+        background-position: 50% 0;
+    }
 }
 
 /* Texto secundario centrado */
@@ -30,6 +81,11 @@
     font-size: 0.95rem;
     max-width: 520px;
     margin: 0 auto;
+    transition: color 0.2s ease;
+}
+
+.subtitulo-seccion:hover {
+    color: var(--oscuro) !important;
 }
 
 /* Hero con imagen y padding vertical */
@@ -105,28 +161,98 @@
     align-items: center;
     gap: 10px;
     background: #fff;
-    border: 1px solid #e2e8f0;
+    border: 1.5px solid var(--azul);
     border-radius: 10px;
     padding: 0.75rem 1rem;
     font-size: 0.85rem;
     font-weight: 600;
     color: var(--oscuro);
+    outline: none;
+    transition: background-color 0.25s ease, border-color 0.25s ease, color 0.25s ease;
 }
 
 /* Icono dentro del mini stat */
 .mini-stat i {
     font-size: 1.1rem;
     flex-shrink: 0;
+    color: var(--celeste) !important;
+    transition: color 0.25s ease;
 }
 
+.mini-stat-salto {
+    display: inline;
+}
+
+.mini-stat:hover {
+    background: var(--azul-oscuro);
+    border-color: var(--azul-oscuro);
+    color: var(--blanco);
+}
+
+.mini-stat:hover i {
+    color: var(--blanco) !important;
+}
+
+/*
+ * From Uiverse.io by Prince4fff - https://uiverse.io/Prince4fff/slippery-baboon-37
+ * MIT License, Copyright (c) Prince4fff (Prince)
+ */
 /* Tarjeta KPI compacta */
 .mini-kpi-card {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
     background: #fff;
     border: 1px solid #e2e8f0;
-    border-top: 3px solid var(--celeste);
+    border-top: 6px solid var(--celeste);
     border-radius: 14px;
     padding: 1.4rem 1rem;
     text-align: center;
+    width: 100%;
+    min-height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    outline: none;
+    transition: border-color 0.25s ease;
+}
+
+.mini-kpi-card::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--celeste);
+    transform: scaleY(0);
+    transform-origin: top;
+    transition: transform 0.25s ease-out;
+}
+
+.mini-kpi-card:hover::before,
+.mini-kpi-card:focus::before,
+.mini-kpi-card:active::before {
+    transform: scaleY(1);
+}
+
+.mini-kpi-card:hover,
+.mini-kpi-card:focus,
+.mini-kpi-card:active {
+    border-color: var(--celeste);
+}
+
+@media (min-width: 992px) {
+    .seccion-porque .row.align-items-center.g-5 {
+        align-items: stretch !important;
+    }
+
+    .seccion-porque .col-lg-6:last-child {
+        display: flex;
+    }
+
+    .seccion-porque .col-lg-6:last-child > .row.g-3 > .col-6 {
+        display: flex;
+    }
 }
 
 /* Número KPI grande */
@@ -134,8 +260,9 @@
     display: block;
     font-size: 2rem;
     font-weight: 900;
-    color: var(--azul-medio);
+    color: var(--azul);
     line-height: 1;
+    transition: color 0.25s ease-out;
 }
 
 /* Etiqueta pequeña para KPI */
@@ -145,6 +272,19 @@
     color: #6c7d8e;
     margin-top: 6px;
     font-weight: 500;
+    transition: color 0.25s ease-out;
+}
+
+.mini-kpi-card:hover .mini-kpi-num,
+.mini-kpi-card:focus .mini-kpi-num,
+.mini-kpi-card:active .mini-kpi-num {
+    color: var(--blanco);
+}
+
+.mini-kpi-card:hover .mini-kpi-label,
+.mini-kpi-card:focus .mini-kpi-label,
+.mini-kpi-card:active .mini-kpi-label {
+    color: rgba(255, 255, 255, 0.78);
 }
 
 /* Tarjeta de servicio genérica */
@@ -167,7 +307,7 @@
 
 /* Cabecera con degradado o imagen de fondo (proporción 1:1, misma distancia vertical que horizontal) */
 .card-serv-header {
-    background: linear-gradient(135deg, var(--azul-oscuro) 0%, #1a5276 100%);
+    background: linear-gradient(135deg, var(--azul) 0%, #1a5276 100%);
     background-size: cover;
     background-position: center;
     background-repeat: no-repeat;
@@ -206,30 +346,27 @@
 
 /* Contenedor icono con fondo oscuro sólido y borde celeste para máxima visibilidad */
 .card-serv-icono {
-    width: 48px;
-    height: 48px;
-    background: #07172c;
-    border: 1.5px solid var(--celeste);
+    width: 46px;
+    height: 46px;
+    background: var(--azul-oscuro);
+    border: 2px solid var(--celeste);
     border-radius: 12px;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 1.4rem;
-    color: #ffffff;
-    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+    font-size: 1.35rem;
+    color: var(--blanco);
 }
 
 /* Etiqueta precio con fondo oscuro sólido y borde celeste nítido sobre cualquier foto */
 .card-serv-precio {
-    font-size: 0.95rem;
+    font-size: 0.92rem;
     font-weight: 800;
-    color: #ffffff;
-    background: #07172c;
-    border: 1.5px solid var(--celeste);
-    padding: 0.45em 1.15em;
-    border-radius: 50px;
-    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
-    letter-spacing: 0.3px;
+    color: var(--blanco);
+    background: var(--azul-oscuro);
+    border: 2px solid var(--celeste);
+    padding: 0.3rem 0.75rem;
+    border-radius: 999px;
 }
 
 /* Cuerpo principal con padding */
@@ -295,28 +432,32 @@
 
 /* Etiqueta de tipo de servicio con fondo celeste suave sin bordes */
 .badge-serv-categoria {
-    display: inline-flex;
+    display: flex;
     align-items: center;
+    gap: 0.45rem;
+    width: 100%;
     background: rgba(86, 174, 232, 0.16);
-    color: var(--azul-oscuro);
-    font-size: 0.78rem;
-    font-weight: 700;
-    padding: 4px 11px;
-    border-radius: 6px;
+    color: var(--azul);
+    font-size: 0.612rem;
+    font-weight: 800;
+    padding: 0.45rem 0.585rem;
+    border-radius: 0.45rem;
     border: none;
-    letter-spacing: 0.2px;
+    text-transform: uppercase;
+    letter-spacing: 0.54px;
 }
 
 .badge-serv-categoria i {
-    color: var(--azul-oscuro);
-    font-size: 0.82rem;
+    color: var(--azul);
+    font-size: inherit;
+    flex: 0 0 auto;
 }
 
 /* Etiqueta de duración con tipografía en negrita, más grande y colores más oscuros */
 .badge-duracion {
     font-size: 0.88rem;
     font-weight: 800;
-    color: var(--azul-oscuro, #0a3d6b);
+    color: var(--azul, #0a3d6b);
     background: #e8f2fa;
     border: 1.5px solid #c8e0f4;
     padding: 0.35rem 0.85rem;
@@ -325,11 +466,12 @@
     align-items: center;
     gap: 0.35rem;
     letter-spacing: 0.2px;
+    height: 2.25rem;
 }
 
 .badge-duracion i {
     font-size: 0.95rem;
-    color: var(--azul-oscuro, #0a3d6b);
+    color: var(--azul, #0a3d6b);
 }
 
 /* Botón de agendar de las tarjetas de servicio */
@@ -345,6 +487,7 @@
     align-items: center;
     justify-content: center;
     gap: 0.35rem;
+    height: 2.25rem;
     box-shadow: none !important;
     outline: none !important;
     transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
@@ -353,8 +496,8 @@
 .btn-serv:hover,
 .btn-serv:focus,
 .btn-serv:active {
-    background-color: var(--azul-oscuro) !important;
-    border-color: var(--azul-oscuro) !important;
+    background-color: var(--azul) !important;
+    border-color: var(--azul) !important;
     color: #ffffff !important;
     box-shadow: none !important;
     outline: none !important;
@@ -423,10 +566,10 @@
 
 /* Botón Detallar mi solicitud: Fondo azul oscuro del sidebar, se aclara/blanquea ligeramente con opacidad en hover/clic sin cambiar de color */
 .btn-custom-serv {
-    background-color: var(--azul-oscuro) !important;
+    background-color: var(--azul) !important;
     background-image: none !important;
     color: #fff !important;
-    border: 1.5px solid var(--azul-oscuro) !important;
+    border: 1.5px solid var(--azul) !important;
     border-radius: 10px;
     font-size: 0.9rem;
     font-weight: 700;
@@ -444,8 +587,8 @@
 .btn-custom-serv:hover,
 .btn-custom-serv:focus,
 .btn-custom-serv:active {
-    background-color: var(--azul-oscuro) !important;
-    border-color: var(--azul-oscuro) !important;
+    background-color: var(--azul) !important;
+    border-color: var(--azul) !important;
     color: #fff !important;
     opacity: 0.84 !important;
     box-shadow: none !important;
@@ -456,14 +599,15 @@
 /* Tarjeta de paso con transición */
 .card-paso {
     background: #fff;
-    border: 1px solid #e2e8f0;
+    border: 1px solid var(--celeste);
     border-radius: 16px;
     padding: 2rem 1.5rem;
-    transition: box-shadow 0.25s, border-color 0.25s;
+    transition: background-color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
 }
 
 /* Sombra y borde al pasar cursor */
 .card-paso:hover {
+    background: var(--celeste);
     box-shadow: 0 8px 28px rgba(21, 101, 192, 0.1);
     border-color: var(--celeste);
 }
@@ -472,23 +616,25 @@
 .paso-num {
     font-size: 3rem;
     font-weight: 900;
-    color: rgba(86, 174, 232, 0.18);
+    color: var(--celeste);
     line-height: 1;
     margin-bottom: 0.5rem;
+    transition: color 0.25s ease;
 }
 
 /* Icono del paso centrado */
 .paso-icono {
     width: 52px;
     height: 52px;
-    background: rgba(86, 174, 232, 0.1);
+    background: var(--azul);
     border-radius: 12px;
     display: flex;
     align-items: center;
     justify-content: center;
     font-size: 1.4rem;
-    color: var(--azul-medio);
+    color: var(--blanco);
     margin: 0 auto 1rem;
+    transition: background-color 0.25s ease, color 0.25s ease;
 }
 
 /* Título del paso */
@@ -497,6 +643,7 @@
     font-size: 0.95rem;
     color: var(--oscuro);
     margin-bottom: 0.5rem;
+    transition: color 0.25s ease;
 }
 
 /* Descripción del paso */
@@ -505,6 +652,21 @@
     color: #6c7d8e;
     line-height: 1.65;
     margin: 0;
+    transition: color 0.25s ease;
+}
+
+.card-paso:hover .paso-num,
+.card-paso:hover h6 {
+    color: var(--blanco);
+}
+
+.card-paso:hover .paso-icono {
+    background: rgba(255, 255, 255, 0.78);
+    color: var(--azul);
+}
+
+.card-paso:hover p {
+    color: rgba(255, 255, 255, 0.78);
 }
 
 /* Modal con bordes redondeados */
@@ -517,8 +679,8 @@
 
 /* Header del modal con color azul oscuro sólido del sidebar */
 .modal-custom-header {
-    background: var(--azul-oscuro) !important;
-    background-color: var(--azul-oscuro) !important;
+    background: var(--azul) !important;
+    background-color: var(--azul) !important;
     background-image: none !important;
     color: #ffffff !important;
     padding: 1.15rem 1.5rem !important;
@@ -529,13 +691,17 @@
     justify-content: center !important;
 }
 
+#modalServicioPersonalizado .modal-dialog.modal-lg {
+    --bs-modal-width: 800px;
+}
+
 /* Icono dentro del header del modal alineado a la izquierda del texto */
 .modal-custom-header-icon {
     width: 44px;
     height: 44px;
     border-radius: 10px;
     background: #ffffff;
-    color: var(--azul-oscuro);
+    color: var(--azul);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -546,8 +712,8 @@
 /* Título principal del modal en blanco */
 .modal-custom-header .modal-title {
     color: #fff !important;
-    font-size: 1.15rem;
-    font-weight: 700 !important;
+    font-size: 1.1rem;
+    font-weight: 500 !important;
     margin-bottom: 0 !important;
 }
 
@@ -563,95 +729,13 @@
     margin-top: 2px;
 }
 
-/* Barra de pasos dentro del modal */
-.modal-pasos {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0;
-    background: #f8fafd;
-    border: 1px solid #e2e8f0;
-    border-radius: 12px;
-    padding: 0.9rem 1.5rem;
-}
-
-/* Item de paso con opacidad por defecto (inactivo) */
-.modal-paso {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 6px;
-    opacity: 0.45;
-    transition: opacity 0.25s ease, transform 0.25s ease;
-}
-
-/* Item de paso activo con opacidad plena */
-.modal-paso.activo {
-    opacity: 1 !important;
-}
-
-/* Círculo numerado para cada paso (inactivo) */
-.modal-paso-num {
-    width: 32px;
-    height: 32px;
-    border-radius: 50%;
-    background: #e2e8f0;
-    color: #64748b;
-    border: 2px solid #cbd5e1;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 0.85rem;
-    font-weight: 700;
-    transition: all 0.25s ease;
-}
-
-/* Cambia el color del círculo numerado cuando está activo */
-.modal-paso.activo .modal-paso-num {
-    background: var(--celeste) !important;
-    border-color: var(--celeste) !important;
-    color: #ffffff !important;
-    box-shadow: 0 2px 8px rgba(86, 174, 232, 0.45) !important;
-    transform: scale(1.05);
-}
-
-/* Label corto del paso (inactivo) */
-.modal-paso span {
-    font-size: 0.76rem;
-    font-weight: 600;
-    color: #64748b;
-    white-space: nowrap;
-    transition: color 0.25s ease, font-weight 0.25s ease;
-}
-
-/* Color del label cuando está activo */
-.modal-paso.activo span {
-    color: var(--azul-oscuro) !important;
-    font-weight: 700 !important;
-}
-
-/* Separador entre pasos */
-.modal-paso-linea {
-    flex: 1;
-    height: 2px;
-    background: #e2e8f0;
-    min-width: 30px;
-    margin: 0 10px 14px 10px;
-    transition: background 0.25s ease;
-}
-
-/* Separador activo */
-.modal-paso-linea.activa {
-    background: var(--celeste) !important;
-}
-
 /* Bloque de título dentro del modal */
 .modal-bloque-titulo {
     font-size: 0.8rem;
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.8px;
-    color: var(--azul-oscuro);
+    color: var(--azul);
     background: var(--color-fondo-suave);
     border-left: 3px solid var(--celeste);
     border-radius: 0 8px 8px 0;
@@ -663,11 +747,11 @@
 
 /* Etiqueta para inputs dentro del modal */
 .modal-label {
-    color: var(--azul-oscuro) !important;
+    color: var(--azul) !important;
     font-size: 0.8rem !important;
     font-weight: 600 !important;
     text-transform: uppercase !important;
-    letter-spacing: 0.4px !important;
+    letter-spacing: 0.5px !important;
     margin-bottom: 0.3rem !important;
 }
 
@@ -675,7 +759,7 @@
 .modal-separador {
     border-color: #e2e8f0;
     opacity: 1;
-    margin: 0.25rem 0;
+    margin: 1rem 0;
 }
 
 /* Contenedor relativo para checkbox custom */
@@ -732,7 +816,7 @@
 .modal-custom-footer {
     background: #ffffff !important;
     border-top: none !important;
-    padding: 1.25rem 1.5rem 1.5rem !important;
+    padding: 1rem 1.5rem !important;
 }
 
 /* Botón Enviar solicitud: Reposo celeste de marca, Hover/Click azul oscuro del sidebar */
@@ -757,8 +841,8 @@
 .btn-custom-enviar:focus,
 .btn-custom-enviar:active,
 .btn-custom-enviar.active {
-    background-color: var(--azul-oscuro) !important;
-    border-color: var(--azul-oscuro) !important;
+    background-color: var(--azul) !important;
+    border-color: var(--azul) !important;
     color: #ffffff !important;
     box-shadow: none !important;
     outline: none !important;
@@ -801,19 +885,51 @@
 }
 
 /* Responsive: Ajustes de la barra de pasos en móviles */
+@media (max-width: 457px) {
+    .modal-cita-subtitulo-etiqueta {
+        display: block;
+    }
+
+    #citaNombreServicio {
+        display: block;
+    }
+
+    #modalServicioPersonalizado .modal-custom-header,
+    #modalCita .modal-cita-header {
+        position: relative;
+    }
+
+    #modalServicioPersonalizado .modal-custom-header > .btn-close,
+    #modalCita .modal-cita-header > .btn-close {
+        top: 0.75rem;
+        right: 0.75rem !important;
+        left: auto !important;
+        bottom: auto;
+        margin: 0 !important;
+        z-index: 5;
+    }
+
+    .seccion-porque .col-lg-6:first-child .etiqueta-seccion {
+        display: block;
+        width: fit-content;
+        margin-inline: auto;
+    }
+
+    .seccion-porque .col-lg-6:first-child .titulo-seccion {
+        text-align: center;
+    }
+
+}
+
 @media (max-width: 575px) {
-    .modal-pasos {
-        padding: 0.7rem 0.75rem;
-        gap: 0;
+    .mini-stat {
+        min-height: 58px;
     }
 
-    .modal-paso span {
-        font-size: 0.62rem;
+    .mini-stat-salto {
+        display: block;
     }
 
-    .modal-paso-linea {
-        min-width: 16px;
-    }
 }
 
 /* ========================================================
@@ -826,10 +942,14 @@
     overflow: hidden;
 }
 
+#modalCita .modal-dialog.modal-lg {
+    --bs-modal-width: 800px;
+}
+
 /* Header con fondo azul oscuro sólido del sidebar (sin degradado) */
 #modalCita .modal-cita-header {
-    background: var(--azul-oscuro) !important;
-    background-color: var(--azul-oscuro) !important;
+    background: var(--azul) !important;
+    background-color: var(--azul) !important;
     background-image: none !important;
     color: #ffffff !important;
     padding: 1.15rem 1.5rem;
@@ -842,7 +962,7 @@
     height: 44px;
     border-radius: 10px;
     background: #ffffff;
-    color: var(--azul-oscuro);
+    color: var(--azul);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -862,9 +982,29 @@
     margin-top: 2px;
 }
 
+.modal-cita-header-texto {
+    position: relative;
+    padding-left: 12px;
+}
+
+.modal-cita-header-texto::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 4px;
+    background: var(--celeste);
+    border-radius: 4px;
+}
+
+#modalCita .modal-cita-header .modal-title::before {
+    display: none;
+}
+
 /* Separación uniforme de los bloques de datos englobados */
 .modal-cita-seccion {
-    margin-top: 1.65rem;
+    margin-top: 1rem;
 }
 
 .modal-cita-seccion:first-child {
@@ -872,22 +1012,22 @@
 }
 
 .modal-cita-seccion-header {
-    margin-bottom: 0.9rem;
+    margin-bottom: 0.5rem;
 }
 
 /* Títulos de sección con el color azul del sidebar */
 .modal-cita-seccion-titulo {
-    color: var(--azul-oscuro) !important;
+    color: var(--azul) !important;
     font-weight: 700;
     font-size: 0.95rem;
     display: flex;
     align-items: center;
     gap: 0.5rem;
-    margin-bottom: 0.45rem;
+    margin-bottom: 0.5rem;
 }
 
 .modal-cita-seccion-titulo i {
-    color: var(--azul-oscuro) !important;
+    color: var(--azul) !important;
     font-size: 1.1rem;
 }
 
@@ -897,26 +1037,56 @@
     width: 100%;
 }
 
-/* Form labels ordenados y limpios */
-#modalCita .form-label,
-#modalServicioPersonalizado .form-label,
-#modalServicioPersonalizado .modal-label {
+#modalCita .modal-cita-seccion .row.g-3 {
+    --bs-gutter-y: 0.5rem;
+}
+
+#modalCita .modal-cita-seccion .form-label {
+    margin-bottom: 0.5rem;
+}
+
+/* Form labels: mismo estilo que el modal Crear Cuenta */
+#modalCita .form-label {
+    color: var(--azul);
     font-size: 0.8rem;
     font-weight: 600;
-    color: #374151;
-    margin-bottom: 0.35rem;
+    margin-bottom: 0.3rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+#modalServicioPersonalizado .form-label,
+#modalServicioPersonalizado .modal-label {
+    color: var(--azul);
+    font-size: 0.8rem;
+    font-weight: 600;
+    margin-bottom: 0.3rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
 }
 
 /* Campos de formulario e inputs */
 #modalCita .form-control,
 #modalCita .form-select,
-#modalCita .custom-select-trigger,
+#modalCita .custom-select-trigger {
+    height: 42px;
+    border: 1.5px solid #dce6f0;
+    border-radius: 8px;
+    padding: 0.55rem 0.85rem;
+    font-size: 0.9rem;
+    line-height: normal;
+    color: var(--oscuro, #1a2332);
+    background-color: var(--blanco);
+    transition: border-color 0.2s ease;
+}
+
 #modalServicioPersonalizado .form-control,
 #modalServicioPersonalizado .form-select,
 #modalServicioPersonalizado .custom-select-trigger {
-    height: 40px;
+    height: 42px;
     border: 1.5px solid #dce6f0;
     border-radius: 8px;
+    padding: 0.55rem 0.85rem;
     font-size: 0.9rem;
     line-height: normal;
     color: var(--oscuro, #1a2332);
@@ -924,7 +1094,78 @@
     transition: border-color 0.2s ease;
 }
 
-#modalCita textarea.form-control,
+#modalServicioPersonalizado .modal-body > .row.g-3 {
+    --bs-gutter-x: 1rem;
+    --bs-gutter-y: 1rem;
+}
+
+#modalServicioPersonalizado #pDescripcion {
+    height: 126px;
+}
+
+#modalServicioPersonalizado .urgencia-opciones {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.5rem;
+}
+
+#modalServicioPersonalizado .urgencia-opciones .btn {
+    width: 100%;
+    height: 42px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.55rem 0.75rem;
+    font-size: 0.82rem;
+    white-space: nowrap;
+}
+
+#modalServicioPersonalizado #pEmail,
+#modalServicioPersonalizado #pContactoPref {
+    margin-bottom: 0;
+}
+
+#modalServicioPersonalizado .personalizado-km-control {
+    display: flex;
+    align-items: stretch;
+    overflow: hidden;
+    height: 42px;
+    border: 1.5px solid #dce6f0;
+    border-radius: 8px;
+    background: var(--blanco);
+    transition: border-color 0.2s ease;
+}
+
+#modalServicioPersonalizado .personalizado-km-control:hover,
+#modalServicioPersonalizado .personalizado-km-control:focus-within {
+    border-color: var(--celeste);
+}
+
+#modalServicioPersonalizado .personalizado-km-control .form-control {
+    flex: 1 1 auto;
+    min-width: 0;
+    height: 42px;
+    border: 0 !important;
+    border-radius: 0 !important;
+    padding-right: 0.85rem !important;
+}
+
+#modalServicioPersonalizado .personalizado-km-unidad {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    min-width: 42px;
+    padding: 0 0.85rem;
+    background: #f8fafc;
+    color: #64748b;
+    font-size: 0.9rem;
+}
+
+#modalCita textarea.form-control {
+    height: 126px;
+}
+
 #modalServicioPersonalizado textarea.form-control {
     height: auto;
 }
@@ -939,10 +1180,64 @@
     transition: border-color 0.2s ease;
 }
 
-#modalCita .input-group .form-control,
+#modalCita .cita-telefono-control {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: stretch;
+    overflow: hidden;
+    border: 1.5px solid #dce6f0 !important;
+    border-radius: 8px;
+    background: var(--blanco);
+    transition: border-color 0.2s ease;
+}
+
+#modalCita .cita-telefono-icono {
+    flex: 0 0 auto;
+    min-width: 42px;
+    height: 42px;
+    padding: 0 0.85rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #f8fafc;
+    color: #64748b;
+    border: 0 !important;
+    border-radius: 0 !important;
+}
+
+#modalCita .cita-telefono-icono i {
+    font-size: 1.05rem;
+    line-height: 1;
+}
+
+#modalCita .cita-telefono-control .form-control,
 #modalServicioPersonalizado .input-group .form-control {
-    border-left: none;
-    border-radius: 0 8px 8px 0;
+    flex: 1 1 auto;
+    min-width: 0;
+    border: 0 !important;
+    border-radius: 0 !important;
+}
+
+#modalCita .input-group .form-control {
+    padding-right: 0.85rem !important;
+}
+
+#modalCita .cita-telefono-icono,
+#modalCita .cita-telefono-control .form-control {
+    height: 42px;
+}
+
+#modalCita .cita-telefono-control:focus-within .cita-telefono-icono,
+#modalCita .cita-telefono-control:focus-within .form-control {
+    border: 0 !important;
+}
+
+#modalCita .cita-telefono-control:focus-within {
+    border: 1.5px solid var(--celeste) !important;
+}
+
+#modalCita .cita-telefono-control:hover {
+    border: 1.5px solid var(--celeste) !important;
 }
 
 /* Borde celeste al dar click (focus) a todos los campos */
@@ -959,8 +1254,8 @@
     outline: none !important;
 }
 
-#modalCita .input-group:focus-within .input-group-text,
-#modalCita .input-group:focus-within .form-control,
+#modalCita .cita-telefono-control:focus-within .cita-telefono-icono,
+#modalCita .cita-telefono-control:focus-within .form-control,
 #modalServicioPersonalizado .input-group:focus-within .input-group-text,
 #modalServicioPersonalizado .input-group:focus-within .form-control {
     border-color: var(--celeste) !important;
@@ -970,8 +1265,7 @@
 
 /* Footer del modal y botones de acción */
 #modalCita .modal-footer {
-    padding-top: 1.25rem;
-    padding-bottom: 1.5rem;
+    padding: 1rem 1.5rem !important;
 }
 
 /* Botón Confirmar cita: Reposo celeste de marca, Hover/Click azul oscuro del sidebar */
@@ -996,8 +1290,8 @@
 .btn-cita-confirmar:focus,
 .btn-cita-confirmar:active,
 .btn-cita-confirmar.active {
-    background-color: var(--azul-oscuro) !important;
-    border-color: var(--azul-oscuro) !important;
+    background-color: var(--azul) !important;
+    border-color: var(--azul) !important;
     color: #ffffff !important;
     box-shadow: none !important;
     outline: none !important;

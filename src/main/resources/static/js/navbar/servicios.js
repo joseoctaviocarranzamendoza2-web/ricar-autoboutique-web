@@ -263,9 +263,6 @@ function abrirModalPersonalizadoConDatos() {
     if (campoTel && sesion.telefono) campoTel.value = sesion.telefono;
     const campoEmail = document.getElementById('pEmail');
     if (campoEmail && sesion.email) campoEmail.value = sesion.email;
-    if (typeof actualizarPasosPersonalizado === 'function') {
-        actualizarPasosPersonalizado();
-    }
     abrirModal('modalServicioPersonalizado');
 }
 
@@ -657,37 +654,7 @@ function iniciarModalCita() {
     });
 }
 
-// Evalúa y actualiza dinámicamente los estados (1, 2, 3) del modal personalizado según los datos completados
-function actualizarPasosPersonalizado() {
-    const marcaVal = document.getElementById('pMarca')?.value?.trim() || '';
-    const modeloVal = document.getElementById('pModelo')?.value?.trim() || '';
-    const anioVal = document.getElementById('pAnio')?.value?.trim() || '';
-    const anioNum = Number(anioVal);
-    const anioValido = anioVal.length === 4 && !isNaN(anioNum) && anioNum >= 1990 && anioNum <= 2026;
-    const paso1Completo = Boolean(marcaVal && modeloVal && anioValido);
-
-    const descVal = document.getElementById('pDescripcion')?.value?.trim() || '';
-    const paso2Completo = descVal.length >= 3;
-
-    const nomVal = document.getElementById('pNombre')?.value?.trim() || '';
-    const telVal = document.getElementById('pTelefono')?.value?.trim() || '';
-    const paso3Completo = nomVal.length >= 3 && /^9[0-9]{8}$/.test(telVal);
-
-    const elPaso1 = document.getElementById('pasoPersonalizado1');
-    const elPaso2 = document.getElementById('pasoPersonalizado2');
-    const elPaso3 = document.getElementById('pasoPersonalizado3');
-    const linea1 = document.getElementById('pasoLinea1');
-    const linea2 = document.getElementById('pasoLinea2');
-
-    if (elPaso1) elPaso1.classList.toggle('activo', paso1Completo);
-    if (elPaso2) elPaso2.classList.toggle('activo', paso2Completo);
-    if (elPaso3) elPaso3.classList.toggle('activo', paso3Completo);
-
-    if (linea1) linea1.classList.toggle('activa', paso1Completo);
-    if (linea2) linea2.classList.toggle('activa', paso1Completo && paso2Completo);
-}
-
-// Configura el modal de servicio personalizado: selectores custom, pasos dinámicos, validaciones y envío
+// Configura el modal de servicio personalizado: selectores custom, validaciones y envío
 function iniciarModalPersonalizado() {
     if (typeof iniciarSelectPersonalizado === 'function') {
         iniciarSelectPersonalizado('pMarca', { portal: true, portalOwner: 'modalServicioPersonalizado' });
@@ -697,10 +664,6 @@ function iniciarModalPersonalizado() {
     }
 
     const modalPers = document.getElementById('modalServicioPersonalizado');
-
-    modalPers?.addEventListener('show.bs.modal', () => {
-        actualizarPasosPersonalizado();
-    });
 
     modalPers?.addEventListener('hidden.bs.modal', () => {
         ['pModelo', 'pAnio', 'pKm', 'pDescripcion', 'pNombre', 'pTelefono', 'pEmail'].forEach(id => {
@@ -732,7 +695,6 @@ function iniciarModalPersonalizado() {
         if (alerta) alerta.classList.add('d-none');
         const contador = document.getElementById('contadorDesc');
         if (contador) contador.textContent = '0 / 500 caracteres';
-        actualizarPasosPersonalizado();
         const btn = document.getElementById('btnEnviarPersonalizado');
         if (btn) {
             btn.disabled = false;
@@ -749,7 +711,6 @@ function iniciarModalPersonalizado() {
             const contCol = this.closest('.col-sm-4, .col-sm-6, .col-12');
             const fb = contCol?.querySelector('.invalid-feedback');
             if (fb) fb.textContent = '';
-            actualizarPasosPersonalizado();
         });
     });
 
@@ -760,24 +721,17 @@ function iniciarModalPersonalizado() {
             const contCol = this.closest('.col-sm-4, .col-sm-6, .col-12');
             const fb = contCol?.querySelector('.invalid-feedback');
             if (fb) fb.textContent = '';
-            actualizarPasosPersonalizado();
         });
-    });
-
-    document.querySelectorAll('#checkAreas .check-area-input, input[name="urgencia"]').forEach(el => {
-        el.addEventListener('change', actualizarPasosPersonalizado);
     });
 
     document.getElementById('pDescripcion')?.addEventListener('input', function () {
         const max = 500;
         if (this.value.length > max) this.value = this.value.slice(0, max);
         document.getElementById('contadorDesc').textContent = `${Math.min(this.value.length, max)} / ${max} caracteres`;
-        actualizarPasosPersonalizado();
     });
 
     document.getElementById('pTelefono')?.addEventListener('input', function () {
         this.value = this.value.replace(/\D/g, '').slice(0, 9);
-        actualizarPasosPersonalizado();
     });
 
     document.getElementById('btnEnviarPersonalizado')?.addEventListener('click', async function () {
@@ -832,7 +786,6 @@ function iniciarModalPersonalizado() {
             }
         });
 
-        actualizarPasosPersonalizado();
         if (!valido) return;
 
         const areas = [];

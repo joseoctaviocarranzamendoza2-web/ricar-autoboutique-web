@@ -608,10 +608,10 @@ async function cargarMisMensajesCliente() {
                     const adminNom = r.administrador ? `${r.administrador.nombres || ''} ${r.administrador.apellidos || ''}`.trim() : 'Administrador';
                     const fechaResp = formatearFechaCliente(r.fechaRespuesta);
                     return `
-                        <div class="mt-3 p-3 rounded" style="background:#f0f7ff; border-left:4px solid var(--azul-oscuro); box-shadow: 0 1px 4px rgba(0,0,0,0.03);">
+                        <div class="mt-3 p-3 rounded" style="background:#f0f7ff; border-left:4px solid var(--azul); box-shadow: 0 1px 4px rgba(0,0,0,0.03);">
                             <div class="d-flex align-items-center justify-content-between mb-2">
                                 <div class="d-flex align-items-center gap-2">
-                                    <span class="badge" style="background:var(--azul-oscuro); color:#fff; font-size:0.75rem;"><i class="bi bi-shield-check me-1"></i>Administrador</span>
+                                    <span class="badge" style="background:var(--azul); color:#fff; font-size:0.75rem;"><i class="bi bi-shield-check me-1"></i>Administrador</span>
                                     <span class="fw-bold text-dark small">${escapeHtml(adminNom)}</span>
                                 </div>
                                 <span class="text-muted small"><i class="bi bi-clock-history me-1"></i>${fechaResp}</span>

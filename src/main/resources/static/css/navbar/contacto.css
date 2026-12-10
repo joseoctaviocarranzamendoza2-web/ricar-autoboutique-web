@@ -17,11 +17,63 @@
     border: 1px solid rgba(86, 174, 232, 0.3);
 }
 
+.etiqueta-seccion-destacada {
+    font-size: 0.825rem;
+    letter-spacing: 1.65px;
+}
+
 /* Título de sección: Tipografía responsiva y peso alto */
 .titulo-seccion {
     font-size: clamp(1.5rem, 3vw, 2rem);
     font-weight: 800;
     color: var(--oscuro);
+}
+
+.titulo-seccion-animado {
+    color: var(--celeste);
+    background-image: linear-gradient(
+        90deg,
+        var(--oscuro) 0%,
+        var(--oscuro) 40%,
+        var(--celeste) 50%,
+        var(--oscuro) 60%,
+        var(--oscuro) 100%
+    );
+    background-size: 220% 100%;
+    background-position: 100% 0;
+    background-clip: text;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: titulo-seccion-color-sweep 4s linear infinite;
+}
+
+.subtitulo-seccion {
+    color: #6c7d8e;
+    font-size: 0.95rem;
+    max-width: 520px;
+    margin: 0 auto;
+    transition: color 0.2s ease;
+}
+
+.subtitulo-seccion:hover {
+    color: var(--oscuro) !important;
+}
+
+@keyframes titulo-seccion-color-sweep {
+    from {
+        background-position: 100% 0;
+    }
+
+    to {
+        background-position: -120% 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .titulo-seccion-animado {
+        animation: none;
+        background-position: 50% 0;
+    }
 }
 
 /* Hero interior: Fondo cover y padding vertical amplio */
@@ -164,7 +216,7 @@
 
 /* Label del formulario: Estilo importante para consistencia */
 .cont-label {
-    color: var(--azul-oscuro) !important;
+    color: var(--azul) !important;
     font-size: 0.78rem !important;
     font-weight: 700 !important;
     text-transform: uppercase !important;
@@ -269,7 +321,7 @@
 .formulario-contacto .custom-select-option:hover,
 .formulario-contacto .custom-select-option.highlighted {
     background-color: rgba(86, 174, 232, 0.12);
-    color: var(--azul-oscuro);
+    color: var(--azul);
 }
 
 .formulario-contacto .custom-select-option.selected {
@@ -280,10 +332,10 @@
 
 /* Botón enviar: Mismo color y diseño CSS que "Detallar mi solicitud" de servicios (azul oscuro sólido del sidebar, sin degradado, aclara/blanquea ligeramente con opacidad en hover/clic) */
 .btn-cont-enviar {
-    background-color: var(--azul-oscuro) !important;
+    background-color: var(--azul) !important;
     background-image: none !important;
     color: #fff !important;
-    border: 1.5px solid var(--azul-oscuro) !important;
+    border: 1.5px solid var(--azul) !important;
     border-radius: 10px;
     font-weight: 700;
     font-size: 0.95rem;
@@ -295,8 +347,8 @@
 .btn-cont-enviar:hover,
 .btn-cont-enviar:focus,
 .btn-cont-enviar:active {
-    background-color: var(--azul-oscuro) !important;
-    border-color: var(--azul-oscuro) !important;
+    background-color: var(--azul) !important;
+    border-color: var(--azul) !important;
     color: #fff !important;
     opacity: 0.84 !important;
     box-shadow: none !important;

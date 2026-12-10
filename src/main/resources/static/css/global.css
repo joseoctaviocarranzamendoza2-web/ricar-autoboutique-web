@@ -1,8 +1,8 @@
 /* Variables CSS - Colores reutilizables */
 :root {
-    --azul-oscuro: #0a3d6b;
-    --azul-oscuro-institucional: #061e36;
+    --azul: #0a3d6b;
     --azul-medio: #1565c0;
+    --azul-oscuro: #061e36;
     --celeste: #56aee8;
     --blanco: #ffffff;
     --oscuro: #1a2332;
@@ -26,7 +26,7 @@ body {
 
 /* Fondo del rail de la scrollbar */
 ::-webkit-scrollbar-track {
-    background: var(--azul-oscuro);
+    background: var(--azul);
 }
 
 /* Elemento arrastrable de la scrollbar (color y radio) */
@@ -46,7 +46,7 @@ body {
     position: relative;
     top: auto;
     z-index: 1030;
-    background-color: var(--azul-oscuro);
+    background-color: var(--azul);
     padding: 0.55rem 0;
     transition: background-color .3s, box-shadow .3s;
 }
@@ -253,7 +253,7 @@ body {
 /* Fondo blanco, texto azul */
 #navbar-principal .btn-navbar-panel:hover {
     background-color: var(--blanco);
-    color: var(--azul-oscuro);
+    color: var(--azul);
     border-color: var(--blanco);
 }
 
@@ -267,7 +267,7 @@ body {
 /* Fondo blanco y texto azul */
 #navbar-principal .btn-navbar-cerrar:hover {
     background-color: var(--blanco);
-    color: var(--azul-oscuro);
+    color: var(--azul);
     border-color: var(--blanco);
 }
 
@@ -312,7 +312,7 @@ body {
     position: relative;
     height: calc(100vh - 58px);
     overflow: hidden;
-    background: linear-gradient(135deg, var(--azul-oscuro) 0%, var(--azul-medio) 100%);
+    background: linear-gradient(135deg, var(--azul) 0%, var(--azul-medio) 100%);
 }
 
 /* Contenedor absoluto para fondos de slides (z-index base) */
@@ -393,7 +393,7 @@ body {
 
 /* Botón principal del carrusel: blanco y azul institucional en reposo */
 #carrusel-principal .carrusel-contenido .btn-light {
-    color: var(--azul-oscuro) !important;
+    color: var(--azul) !important;
     background-color: var(--blanco) !important;
     border-color: var(--blanco) !important;
     transition: color .2s, background-color .2s, border-color .2s;
@@ -539,13 +539,19 @@ body {
     border-radius: 5px;
 }
 
-/* Ajusta alturas y padding del carrusel en pantallas pequeñas y rango móvil Poco X7 Pro (407px ± 50px) */
-@media (max-width: 991px) {
+/* Ajusta alturas y centra verticalmente el contenido del carrusel en pantallas pequeñas y rango móvil Poco X7 Pro (407px ± 50px) */
+@media (max-width: 991.98px) {
     #carrusel-principal {
+        display: flex;
+        flex-direction: column;
         height: auto;
+        min-height: calc(100vh - 58px);
         min-height: calc(100svh - 58px);
     }
     .carrusel-contenido {
+        flex: 1 0 auto;
+        width: 100%;
+        height: auto;
         padding: 2rem 0 3.25rem;
         align-items: center;
     }
@@ -567,7 +573,7 @@ body {
 
 @media (max-width: 457px) {
     #carrusel-principal .carrusel-contenido {
-        padding: 1.75rem 0 3.5rem;
+        padding: 1.5rem 0 3rem;
     }
     #carrusel-principal .carrusel-indicadores {
         bottom: 14px;
@@ -590,7 +596,7 @@ body {
 
 /* Fondo continuo en el footer para evitar costuras subpíxel entre .footer-cta y .footer-body al hacer zoom */
 .footer-principal {
-    background-color: var(--azul-oscuro);
+    background-color: var(--azul);
     border-top: 3px solid var(--celeste);
 }
 
@@ -625,7 +631,7 @@ body {
 /* Botón CTA blanco que en hover pasa a color de marca */
 .btn-celeste-outline {
     border: 1.5px solid var(--blanco);
-    color: var(--azul-oscuro);
+    color: var(--azul);
     background: var(--blanco);
     font-size: 0.85rem;
     font-weight: 600;
@@ -791,7 +797,7 @@ body {
     border: none;
     border-radius: 0;
     background: transparent;
-    color: var(--azul-oscuro);
+    color: var(--azul);
     font-size: 1.15rem;
     transition: color 0.3s ease;
 }
@@ -972,7 +978,7 @@ body {
 
 /* Fondo azul oscuro institucional sin borde superior */
 .footer-bottom {
-    background-color: var(--azul-oscuro-institucional) !important;
+    background-color: var(--azul-oscuro) !important;
     border-top: none !important;
     padding: 0.9rem 0;
 }
@@ -1065,7 +1071,7 @@ body.modal-open {
 
 /* Fondo oscuro, padding y borde inferior de marca */
 .modal-header {
-    background-color: var(--azul-oscuro);
+    background-color: var(--azul);
     padding: 1.2rem 1.5rem !important;
     border-bottom: 3px solid var(--celeste) !important;
 }
@@ -1110,7 +1116,7 @@ body.modal-open {
 
 /* Uppercase y color oscuro */
 .modal-body .form-label {
-    color: var(--azul-oscuro);
+    color: var(--azul);
     font-size: 0.8rem;
     font-weight: 600;
     margin-bottom: 0.3rem;
@@ -1126,7 +1132,7 @@ body.modal-open {
 /* Cápsula informativa accesible WCAG: diseño tipo píldora que contrasta claramente sin sombreado */
 .register-info-badge {
     background-color: #ffffff;
-    color: var(--azul-oscuro);
+    color: var(--azul);
     border: 1px solid #dce6f0;
     border-radius: 50px;
     padding: 0.35rem 1.35rem;
@@ -1231,7 +1237,7 @@ body.modal-open {
 /* Al pasar el cursor o presionar (hover/active) sobre ojo tachado: Cambia temporalmente a azul institucional */
 .modal-body .input-group .btn-toggle-password:hover i.bi-eye-slash,
 .modal-body .input-group .btn-toggle-password:active i.bi-eye-slash {
-    color: var(--azul-oscuro) !important;
+    color: var(--azul) !important;
 }
 
 .modal-body .input-group .btn-toggle-password:focus i.bi-eye-slash {
@@ -1240,7 +1246,7 @@ body.modal-open {
 
 /* Icono del ojito cuando la contraseña está visible en texto (ojo normal sin tachar): Azul institucional en reposo */
 .modal-body .input-group .btn-toggle-password i.bi-eye {
-    color: var(--azul-oscuro) !important;
+    color: var(--azul) !important;
     font-size: 1.05rem;
     transition: color .2s ease;
 }
@@ -1252,7 +1258,7 @@ body.modal-open {
 }
 
 .modal-body .input-group .btn-toggle-password:focus i.bi-eye {
-    color: var(--azul-oscuro) !important;
+    color: var(--azul) !important;
 }
 
 .modal-body .input-group > .invalid-feedback {
@@ -1291,7 +1297,7 @@ body.modal-open {
 /* Hover en checkbox: borde azul institucional */
 #modalRegister .form-check-input:hover,
 #modalRegister .form-check:hover .form-check-input:not(:checked) {
-    border-color: var(--azul-oscuro) !important;
+    border-color: var(--azul) !important;
 }
 
 /* Al desmarcar o recibir focus: elimina sombra y mantiene su borde de reposo sin quedarse pegado */
@@ -1306,8 +1312,8 @@ body.modal-open {
 
 /* Al marcarse (checked): fondo azul institucional y check blanco institucional */
 #modalRegister .form-check-input:checked {
-    background-color: var(--azul-oscuro) !important;
-    border-color: var(--azul-oscuro) !important;
+    background-color: var(--azul) !important;
+    border-color: var(--azul) !important;
     background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3e%3cpath fill='none' stroke='%23ffffff' stroke-linecap='round' stroke-linejoin='round' stroke-width='3' d='m6 10 3 3 6-6'/%3e%3c/svg%3e") !important;
     box-shadow: none !important;
 }
@@ -1333,8 +1339,8 @@ body.modal-open {
 #modalLogin #btnLogin:active,
 #modalPinSupremo #btnConfirmarPinSupremo:hover,
 #modalPinSupremo #btnConfirmarPinSupremo:active {
-    background-color: var(--azul-oscuro) !important;
-    border-color: var(--azul-oscuro) !important;
+    background-color: var(--azul) !important;
+    border-color: var(--azul) !important;
     color: #ffffff !important;
     box-shadow: none !important;
     outline: none !important;
@@ -1557,7 +1563,7 @@ body.modal-open {
 .custom-select-menu-portal:not(:hover) .custom-select-option.selected,
 .custom-select-option:hover,
 .custom-select-option:active {
-    background-color: var(--azul-oscuro, #0a3d6b) !important;
+    background-color: var(--azul, #0a3d6b) !important;
     color: #ffffff !important;
 }
 

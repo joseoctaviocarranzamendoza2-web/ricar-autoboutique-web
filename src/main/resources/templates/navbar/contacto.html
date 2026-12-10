@@ -11,9 +11,9 @@
     <!-- Bootstrap Icons 1.11.3 CDN: Iconos usados en tarjetas y botones de contacto -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
     <!-- global.css: Estilos compartidos entre páginas públicas -->
-    <link th:href="@{/css/global.css(v='6.53')}" rel="stylesheet">
+    <link th:href="@{/css/global.css(v='6.56')}" rel="stylesheet">
     <!-- contacto.css: Estilos específicos del formulario y secciones de canales -->
-    <link th:href="@{/css/navbar/contacto.css(v='1.2')}" rel="stylesheet">
+    <link th:href="@{/css/navbar/contacto.css(v='1.4')}" rel="stylesheet">
     <!-- Favicon del sitio -->
     <link rel="icon" th:href="@{/img/icono/icon.png}" type="image/png">
 </head>
@@ -182,11 +182,9 @@
                 <div class="row g-5 align-items-start">
                     <div class="col-lg-5">
                         <div class="text-center mb-4">
-                            <span class="etiqueta-seccion">Escríbenos</span>
-                            <h2 class="titulo-seccion mt-2 mb-1">
-                                Envíanos un <span class="texto-celeste">mensaje</span>
-                            </h2>
-                            <p class="text-muted small mb-0">Te responderemos en menos de 24 horas hábiles.</p>
+                            <span class="etiqueta-seccion etiqueta-seccion-destacada">Escríbenos</span>
+                            <h2 class="titulo-seccion titulo-seccion-animado mt-2 mb-1">Envíanos un mensaje</h2>
+                            <p class="text-muted subtitulo-seccion mb-0">Te responderemos en menos de 24 horas hábiles.</p>
                         </div>
                         <!-- Contenedor del formulario de contacto: Recoge datos clave para solicitudes y mensajes de soporte -->
                         <div class="formulario-contacto">
@@ -239,9 +237,9 @@
                     </div>
                     <div class="col-lg-7">
                         <div class="text-center mb-4">
-                            <span class="etiqueta-seccion">Encuéntranos</span>
-                            <h2 class="titulo-seccion mt-2 mb-1">Nuestra <span class="texto-celeste">ubicación</span></h2>
-                            <p class="text-muted small mb-0">Visítanos en nuestro taller en Trujillo, La Libertad.</p>
+                            <span class="etiqueta-seccion etiqueta-seccion-destacada">Encuéntranos</span>
+                            <h2 class="titulo-seccion titulo-seccion-animado mt-2 mb-1">Nuestra ubicación</h2>
+                            <p class="text-muted subtitulo-seccion mb-0">Visítanos en nuestro taller en Trujillo, La Libertad.</p>
                         </div>
                         <!-- Mapa embebido: Ubicación del taller para que el usuario pueda ubicarnos rápidamente -->
                         <div class="mapa-wrap mb-4">
@@ -299,7 +297,7 @@
                     <div class="d-inline-flex align-items-center justify-content-center mb-3" style="width: 64px; height: 64px; border-radius: 50%; background: rgba(86, 174, 232, 0.15); color: var(--celeste);">
                         <i class="bi bi-check-circle-fill" style="font-size: 2.2rem;"></i>
                     </div>
-                    <h5 class="fw-bold mb-2" style="color: var(--azul-oscuro);">¡Mensaje Enviado con Éxito!</h5>
+                    <h5 class="fw-bold mb-2" style="color: var(--azul);">¡Mensaje Enviado con Éxito!</h5>
                     <p class="text-muted small mb-4">
                         Tu consulta ha sido registrada exitosamente. El equipo de administración responderá a tu mensaje a la brevedad y podrás revisar la respuesta directamente en tu perfil de cliente.
                     </p>
@@ -317,7 +315,7 @@
     <!-- Bootstrap 5.3.3 JS Bundle CDN: Habilita modales, dropdowns y tooltips usados en la navegación pública -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <!-- global.js: Scripts compartidos de interacción general, validación de formularios y comportamientos de navbar -->
-    <script th:src="@{/js/global.js(v='5.4')}"></script>
+    <script th:src="@{/js/global.js(v='5.6')}"></script>
     <!-- contacto.js: Lógica de comportamiento específica de la página de contacto -->
     <script th:src="@{/js/navbar/contacto.js}"></script>
 </body>

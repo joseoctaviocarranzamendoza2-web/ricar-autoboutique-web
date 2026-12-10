@@ -11,9 +11,9 @@
     <!-- Bootstrap Icons 1.11.3 CDN: Iconos usados en cards, badges y botones -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
     <!-- global.css: Estilos compartidos entre páginas públicas -->
-    <link th:href="@{/css/global.css(v='6.53')}" rel="stylesheet">
+    <link th:href="@{/css/global.css(v='6.56')}" rel="stylesheet">
     <!-- servicios.css: Estilos específicos del listado y grid de servicios -->
-    <link th:href="@{/css/navbar/servicios.css(v='2.4')}" rel="stylesheet">
+    <link th:href="@{/css/navbar/servicios.css(v='6.19')}" rel="stylesheet">
     <!-- Favicon del sitio -->
     <link rel="icon" th:href="@{/img/icono/icon.png}" type="image/png">
 </head>
@@ -109,13 +109,13 @@
     </section>
     <!-- Contenido principal: Textos de confianza, catálogo de servicios y paso a paso del proceso de trabajo -->
     <main class="flex-grow-1">
-        <section class="py-5 bg-white">
+        <section class="seccion-porque py-5 bg-white">
             <div class="container">
                 <div class="row align-items-center g-5">
                     <div class="col-lg-6">
-                        <span class="etiqueta-seccion">¿Por qué elegirnos?</span>
-                        <h2 class="titulo-seccion mt-2">Servicio profesional con <span class="texto-celeste">garantía real</span></h2>
-                        <p class="text-muted mt-3" style="line-height:1.85; text-align: justify;">En RICAR AUTOBOUTIQUE contamos con técnicos
+                        <span class="etiqueta-seccion etiqueta-seccion-destacada">¿Por qué elegirnos?</span>
+                        <h2 class="titulo-seccion titulo-seccion-animado mt-2">Servicio profesional con garantía real</h2>
+                        <p class="text-muted descripcion-porque">En RICAR AUTOBOUTIQUE contamos con técnicos
                             certificados y equipos de diagnóstico de última generación. Cada servicio incluye revisión
                             previa sin costo, cotización transparente y garantía escrita. Atendemos autos, motos y
                             camionetas.</p>
@@ -128,7 +128,7 @@
                             </div>
                             <div class="col-6">
                                 <div class="mini-stat">
-                                    <i class="bi bi-clock-fill text-primary"></i><span>Entrega puntual</span>
+                                    <i class="bi bi-clock-fill text-primary"></i><span>Entrega <span class="mini-stat-salto">puntual</span></span>
                                 </div>
                             </div>
                             <div class="col-6">
@@ -146,22 +146,22 @@
                     <div class="col-lg-6">
                         <div class="row g-3">
                             <div class="col-6">
-                                <div class="mini-kpi-card">
+                                <div class="mini-kpi-card" tabindex="0">
                                     <span class="mini-kpi-num">+20 000</span><span class="mini-kpi-label">Vehículos atendidos</span>
                                 </div>
                             </div>
                             <div class="col-6">
-                                <div class="mini-kpi-card">
+                                <div class="mini-kpi-card" tabindex="0">
                                     <span class="mini-kpi-num">+23</span><span class="mini-kpi-label">Años de experiencia</span>
                                 </div>
                             </div>
                             <div class="col-6">
-                                <div class="mini-kpi-card">
+                                <div class="mini-kpi-card" tabindex="0">
                                     <span class="mini-kpi-num">12</span><span class="mini-kpi-label">Tipos de servicio</span>
                                 </div>
                             </div>
                             <div class="col-6">
-                                <div class="mini-kpi-card">
+                                <div class="mini-kpi-card" tabindex="0">
                                     <span class="mini-kpi-num">98%</span><span class="mini-kpi-label">Clientes satisfechos</span>
                                 </div>
                             </div>
@@ -173,9 +173,9 @@
         <section id="catalogo-servicios" class="py-5" style="background-color: var(--color-fondo-suave);">
             <div class="container">
                 <div class="text-center mb-5">
-                    <span class="etiqueta-seccion">Catálogo completo</span>
-                    <h2 class="titulo-seccion mt-2">Todos nuestros <span class="texto-celeste">servicios</span></h2>
-                    <p class="subtitulo-seccion">Selecciona el servicio que necesitas y agenda tu cita hoy</p>
+                    <span class="etiqueta-seccion etiqueta-seccion-destacada">Catálogo completo</span>
+                    <h2 class="titulo-seccion titulo-seccion-animado mt-2">Todos nuestros servicios</h2>
+                    <p class="subtitulo-seccion">Selecciona el servicio que necesitas y agenda tu cita</p>
                 </div>
                 <!-- Catálogo de servicios dinámico: Servicios renderizados por servicios.js con cards interactivas -->
                 <div class="row g-4" id="grid-servicios-catalogo">
@@ -190,8 +190,8 @@
         <section class="py-5 bg-white">
             <div class="container">
                 <div class="text-center mb-5">
-                    <span class="etiqueta-seccion">Fácil y rápido</span>
-                    <h2 class="titulo-seccion mt-2">¿Cómo funciona <span class="texto-celeste">el proceso?</span></h2>
+                    <span class="etiqueta-seccion etiqueta-seccion-destacada">Fácil y rápido</span>
+                    <h2 class="titulo-seccion titulo-seccion-animado mt-2">¿Cómo funciona el proceso?</h2>
                 </div>
                 <!-- Proceso paso a paso: Explica al usuario cómo funciona el servicio desde agendar hasta entrega con garantía -->
                 <div class="row g-4 justify-content-center">
@@ -241,8 +241,8 @@
                         <div class="modal-custom-header-icon">
                             <i class="bi bi-sliders"></i>
                         </div>
-                        <div class="d-flex flex-column text-start">
-                            <h5 class="modal-title fw-bold text-white mb-0" id="tituloModalPersonalizado">
+                        <div class="d-flex flex-column text-start modal-cita-header-texto">
+                            <h5 class="modal-title text-white mb-0 d-flex align-items-center" id="tituloModalPersonalizado">
                                 Solicitud de Servicio Personalizado
                             </h5>
                             <small class="modal-custom-subtitulo">
@@ -253,19 +253,6 @@
                     <button type="button" class="btn-close btn-close-white position-absolute end-0 me-3" data-bs-dismiss="modal" aria-label="Cerrar" onclick="this.blur();"></button>
                 </div>
                 <div class="modal-body p-4">
-                    <div class="modal-pasos mb-4">
-                        <div class="modal-paso" id="pasoPersonalizado1" data-paso="1">
-                            <div class="modal-paso-num">1</div><span>Datos del vehículo</span>
-                        </div>
-                        <div class="modal-paso-linea" id="pasoLinea1"></div>
-                        <div class="modal-paso" id="pasoPersonalizado2" data-paso="2">
-                            <div class="modal-paso-num">2</div><span>Problema y detalles</span>
-                        </div>
-                        <div class="modal-paso-linea" id="pasoLinea2"></div>
-                        <div class="modal-paso" id="pasoPersonalizado3" data-paso="3">
-                            <div class="modal-paso-num">3</div><span>Contacto</span>
-                        </div>
-                    </div>
                     <div class="row g-3">
                         <div class="col-12">
                             <div class="modal-bloque-titulo">
@@ -274,7 +261,7 @@
                         </div>
                         <div class="col-sm-4">
                             <label class="form-label modal-label">Marca <span class="text-danger">*</span></label>
-                            <select class="form-select" id="pMarca">
+                            <select class="form-select" id="pMarca" title="Selecciona la marca de tu vehículo" aria-required="true">
                                 <option value="">Seleccionar...</option>
                                 <option>Toyota</option>
                                 <option>Hyundai</option>
@@ -291,17 +278,17 @@
                         </div>
                         <div class="col-sm-4">
                             <label class="form-label modal-label">Modelo <span class="text-danger">*</span></label>
-                            <input type="text" class="form-control" id="pModelo" placeholder="Ej: Corolla, Sentra...">
+                            <input type="text" class="form-control" id="pModelo" placeholder="Ej: Corolla, Sentra..." title="Ingresa el modelo de tu vehículo" aria-required="true">
                             <div class="invalid-feedback"></div>
                         </div>
                         <div class="col-sm-4">
                             <label class="form-label modal-label">Año <span class="text-danger">*</span></label>
-                            <input type="number" class="form-control" id="pAnio" placeholder="Ej: 2019" min="1990" max="2026">
+                            <input type="number" class="form-control" id="pAnio" placeholder="Ej: 2019" min="1990" max="2026" title="Ingresa el año de tu vehículo" aria-required="true">
                             <div class="invalid-feedback"></div>
                         </div>
                         <div class="col-sm-6">
-                            <label class="form-label modal-label">Tipo de vehículo</label>
-                            <select class="form-select" id="pTipoVehiculo">
+                            <label class="form-label modal-label">Tipo de vehículo <span class="text-muted">(opcional)</span></label>
+                            <select class="form-select" id="pTipoVehiculo" title="Selecciona el tipo de vehículo">
                                 <option value="">Seleccionar...</option>
                                 <option>Auto / Sedan</option>
                                 <option>Camioneta / SUV</option>
@@ -312,9 +299,10 @@
                             </select>
                         </div>
                         <div class="col-sm-6">
-                            <label class="form-label modal-label">Kilometraje aproximado</label>
-                            <div class="input-group">
-                                <input type="number" class="form-control" id="pKm" placeholder="Ej: 85000" min="0"><span class="input-group-text">km</span>
+                            <label class="form-label modal-label">Kilometraje aproximado <span class="text-muted">(opcional)</span></label>
+                            <div class="personalizado-km-control">
+                                <input type="number" class="form-control" id="pKm" placeholder="Ej: 85000" min="0" title="Ingresa el kilometraje aproximado">
+                                <span class="personalizado-km-unidad">km</span>
                             </div>
                         </div>
                         <div class="col-12">
@@ -327,7 +315,7 @@
                         </div>
                         <div class="col-12">
                             <label class="form-label modal-label">Área o sistema afectado <span class="text-danger">*</span></label>
-                            <div class="row g-2" id="checkAreas">
+                            <div class="row g-3" id="checkAreas">
                                 <div class="col-6 col-sm-4">
                                     <div class="check-area">
                                         <input type="checkbox" class="check-area-input" id="aMotor">
@@ -368,13 +356,13 @@
                         </div>
                         <div class="col-12">
                             <label class="form-label modal-label">Describe el problema con detalle <span class="text-danger">*</span></label>
-                            <textarea class="form-control" id="pDescripcion" rows="4" placeholder="Ej: El motor hace un ruido extraño al acelerar..."></textarea>
+                            <textarea class="form-control" id="pDescripcion" rows="4" placeholder="Ej: El motor hace un ruido extraño al acelerar..." title="Describe el problema con detalle" aria-required="true"></textarea>
                             <div class="invalid-feedback"></div>
                             <div class="form-text text-end" id="contadorDesc">0 / 500 caracteres</div>
                         </div>
                         <div class="col-sm-6">
-                            <label class="form-label modal-label">¿Cuándo ocurre el problema?</label>
-                            <select class="form-select" id="pCuando">
+                            <label class="form-label modal-label">¿Cuándo ocurre el problema? <span class="text-muted">(opcional)</span></label>
+                            <select class="form-select" id="pCuando" title="Selecciona cuándo ocurre el problema">
                                 <option value="">Seleccionar...</option>
                                 <option>Al encender el vehículo</option>
                                 <option>Al acelerar</option>
@@ -386,8 +374,8 @@
                             </select>
                         </div>
                         <div class="col-sm-6">
-                            <label class="form-label modal-label">Urgencia</label>
-                            <div class="d-flex gap-2 flex-wrap pt-1">
+                            <label class="form-label modal-label">Urgencia <span class="text-muted">(opcional)</span></label>
+                            <div class="urgencia-opciones">
                                 <input type="radio" class="btn-check" name="urgencia" id="uBaja" value="baja" checked>
                                 <label class="btn btn-sm btn-outline-success" for="uBaja">Puede esperar</label>
                                 <input type="radio" class="btn-check" name="urgencia" id="uMedia" value="media">
@@ -406,21 +394,21 @@
                         </div>
                         <div class="col-sm-6">
                             <label class="form-label modal-label">Nombre completo <span class="text-danger">*</span></label>
-                            <input type="text" class="form-control" id="pNombre" placeholder="Tu nombre y apellido">
+                            <input type="text" class="form-control" id="pNombre" placeholder="Tu nombre y apellido" title="Ingresa tu nombre completo" aria-required="true">
                             <div class="invalid-feedback"></div>
                         </div>
                         <div class="col-sm-6">
                             <label class="form-label modal-label">Teléfono / WhatsApp <span class="text-danger">*</span></label>
-                            <input type="tel" class="form-control" id="pTelefono" placeholder="987 654 321" maxlength="9">
+                            <input type="tel" class="form-control" id="pTelefono" placeholder="987 654 321" maxlength="9" title="Ingresa tu teléfono de 9 dígitos" aria-required="true">
                             <div class="invalid-feedback"></div>
                         </div>
                         <div class="col-sm-6">
-                            <label class="form-label modal-label">Correo electrónico</label>
-                            <input type="email" class="form-control" id="pEmail" placeholder="tu@gmail.com">
+                            <label class="form-label modal-label">Correo electrónico <span class="text-muted">(opcional)</span></label>
+                            <input type="email" class="form-control" id="pEmail" placeholder="tu@gmail.com" title="Ingresa tu correo electrónico">
                         </div>
                         <div class="col-sm-6">
-                            <label class="form-label modal-label">¿Cómo prefieres que te contactemos?</label>
-                            <select class="form-select" id="pContactoPref">
+                            <label class="form-label modal-label">¿Cómo prefieres que te contactemos? <span class="text-muted">(opcional)</span></label>
+                            <select class="form-select" id="pContactoPref" title="Selecciona cómo prefieres ser contactado">
                                 <option value="whatsapp">WhatsApp</option>
                                 <option value="llamada">Llamada telefónica</option>
                                 <option value="email">Correo electrónico</option>
@@ -452,12 +440,13 @@
                         <div class="modal-cita-header-icon">
                             <i class="bi bi-calendar-check"></i>
                         </div>
-                        <div class="d-flex flex-column text-start">
-                            <h5 class="modal-title fw-bold text-white mb-0 d-flex align-items-center" id="tituloModalCita">
+                        <div class="d-flex flex-column text-start modal-cita-header-texto">
+                            <h5 class="modal-title text-white mb-0 d-flex align-items-center" id="tituloModalCita">
                                 Agendar Cita
                             </h5>
                             <small class="modal-cita-subtitulo">
-                                Servicio seleccionado: <strong id="citaNombreServicio" class="text-white">—</strong>
+                                <span class="modal-cita-subtitulo-etiqueta">Servicio seleccionado:</span>
+                                <strong id="citaNombreServicio" class="text-white">—</strong>
                             </small>
                         </div>
                     </div>
@@ -476,14 +465,14 @@
                         <div class="row g-3">
                             <div class="col-sm-6">
                                 <label class="form-label" for="citaNombre">Nombre completo <span class="text-danger">*</span></label>
-                                <input type="text" class="form-control" id="citaNombre" placeholder="Tu nombre y apellido" maxlength="80" autocomplete="name">
+                                <input type="text" class="form-control" id="citaNombre" placeholder="Tu nombre y apellido" maxlength="80" autocomplete="name" title="Ingresa tu nombre completo" aria-required="true">
                                 <div class="invalid-feedback">Ingresa tu nombre completo.</div>
                             </div>
                             <div class="col-sm-6">
                                 <label class="form-label" for="citaTelefono">Teléfono / WhatsApp <span class="text-danger">*</span></label>
-                                <div class="input-group">
-                                    <span class="input-group-text"><i class="bi bi-telephone-fill"></i></span>
-                                    <input type="tel" class="form-control" id="citaTelefono" placeholder="987 654 321" maxlength="9" autocomplete="tel">
+                                <div class="cita-telefono-control">
+                                    <span class="cita-telefono-icono"><i class="bi bi-telephone-fill"></i></span>
+                                    <input type="tel" class="form-control" id="citaTelefono" placeholder="987 654 321" maxlength="9" autocomplete="tel" title="Ingresa tu teléfono de 9 dígitos" aria-required="true">
                                 </div>
                                 <div class="invalid-feedback" id="citaTelefonoError">
                                     El teléfono debe empezar con 9 y tener 9 dígitos.
@@ -504,12 +493,12 @@
                         <div class="row g-3">
                             <div class="col-sm-6">
                                 <label class="form-label" for="citaFecha">Fecha preferida <span class="text-danger">*</span></label>
-                                <input type="date" class="form-control" id="citaFecha">
+                                <input type="date" class="form-control" id="citaFecha" title="Selecciona una fecha desde mañana" aria-required="true">
                                 <div class="invalid-feedback">Selecciona una fecha válida (desde mañana).</div>
                             </div>
                             <div class="col-sm-6">
                                 <label class="form-label" for="citaHora">Hora preferida <span class="text-danger">*</span></label>
-                                <select class="form-select" id="citaHora">
+                                <select class="form-select" id="citaHora" title="Selecciona el horario preferido" aria-required="true">
                                     <option value="">Seleccionar horario...</option>
                                 </select>
                                 <div class="invalid-feedback">Selecciona un horario.</div>
@@ -529,7 +518,7 @@
                         <div class="row g-3">
                             <div class="col-sm-4">
                                 <label class="form-label" for="citaMarca">Marca <span class="text-danger">*</span></label>
-                                <select class="form-select" id="citaMarca">
+                                <select class="form-select" id="citaMarca" title="Selecciona la marca de tu vehículo" aria-required="true">
                                     <option value="">Seleccionar...</option>
                                     <option>Toyota</option>
                                     <option>Hyundai</option>
@@ -546,12 +535,12 @@
                             </div>
                             <div class="col-sm-4">
                                 <label class="form-label" for="citaModelo">Modelo <span class="text-danger">*</span></label>
-                                <input type="text" class="form-control" id="citaModelo" placeholder="Ej: Corolla, Sentra..." maxlength="40">
+                                <input type="text" class="form-control" id="citaModelo" placeholder="Ej: Corolla, Sentra..." maxlength="40" title="Ingresa el modelo de tu vehículo" aria-required="true">
                                 <div class="invalid-feedback">Ingresa el modelo.</div>
                             </div>
                             <div class="col-sm-4">
                                 <label class="form-label" for="citaAnio">Año <span class="text-danger">*</span></label>
-                                <input type="number" class="form-control" id="citaAnio" placeholder="Ej: 2019" min="1990" max="2026">
+                                <input type="number" class="form-control" id="citaAnio" placeholder="Ej: 2019" min="1990" max="2026" title="Ingresa el año de tu vehículo" aria-required="true">
                                 <div class="invalid-feedback">Ingresa el año (1990–2026).</div>
                             </div>
                         </div>
@@ -569,7 +558,7 @@
                         <div class="row g-3">
                             <div class="col-12">
                                 <label class="form-label" for="citaDescripcion">¿Algo adicional que debamos saber? <span class="text-muted">(opcional)</span></label>
-                                <textarea class="form-control" id="citaDescripcion" rows="3" placeholder="Ej: El motor hace un ruido al arrancar..." maxlength="400"></textarea>
+                                <textarea class="form-control" id="citaDescripcion" rows="3" placeholder="Ej: El motor hace un ruido al arrancar..." maxlength="400" title="Describe cualquier detalle adicional"></textarea>
                                 <div class="d-flex justify-content-end mt-1">
                                     <small class="text-muted" id="citaDescContador">0 / 400</small>
                                 </div>
@@ -600,8 +589,8 @@
     <!-- Bootstrap 5.3.3 JS Bundle CDN: Habilita modales, dropdowns y tooltips usados en la navegación pública -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <!-- global.js: Scripts compartidos de interacción general, validación de formularios y comportamientos de navbar -->
-    <script th:src="@{/js/global.js(v='5.4')}"></script>
+    <script th:src="@{/js/global.js(v='5.6')}"></script>
     <!-- servicios.js: Lógica de comportamiento específica de la página de servicios -->
-    <script th:src="@{/js/navbar/servicios.js(v='1.8')}"></script>
+    <script th:src="@{/js/navbar/servicios.js(v='2.0')}"></script>
 </body>
 </html>

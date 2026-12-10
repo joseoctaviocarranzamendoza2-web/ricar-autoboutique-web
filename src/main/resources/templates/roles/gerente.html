@@ -12,7 +12,7 @@
     <!-- Bootstrap Icons 1.11.3 CDN: Iconos SVG usados en sidebar, KPIs y botones de acción del panel -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
     <!-- global.css: Estilos compartidos entre todos los roles; incluye variables de color y utilidades generales -->
-    <link rel="stylesheet" th:href="@{/css/global.css(v='5.42')}">
+    <link rel="stylesheet" th:href="@{/css/global.css(v='5.43')}">
     <!-- gerente.css: Define estilos exclusivos del panel gerente, incluidos sidebar, topbar, tarjetas, tablas y layout SPA -->
     <link rel="stylesheet" th:href="@{/css/roles/gerente.css(v='7.1')}">
 
@@ -582,7 +582,7 @@
     <div class="modal fade" id="modalEditarDatos" tabindex="-1" aria-labelledby="modalEditarDatosTitulo" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered modal-lg">
             <div class="modal-content">
-                <div class="modal-header" style="background:var(--azul-oscuro);">
+                <div class="modal-header" style="background:var(--azul);">
                     <h5 class="modal-title text-white fw-bold"><i class="bi bi-pencil-square me-2"></i>Editar mis datos
                     </h5>
                     <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
@@ -632,7 +632,7 @@
         aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered modal-lg">
             <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
-                <div class="modal-header text-white" style="background:var(--azul-oscuro);">
+                <div class="modal-header text-white" style="background:var(--azul);">
                     <h5 class="modal-title fw-bold" id="tituloModalPrivilegios">
                         <i class="bi bi-person-gear me-2"></i>Gestión de Roles y Privilegios
                     </h5>
@@ -857,7 +857,7 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
     <!-- global.js: Utilidades compartidas entre roles; debe cargarse antes de gerente.js -->
-    <script th:src="@{/js/global.js(v='5.3')}"></script>
+    <script th:src="@{/js/global.js(v='5.6')}"></script>
     <!-- gerente.js: Lógica principal del panel gerente; gestiona la SPA interna, carga y filtra ventas, reportes, clientes y citas, y controla modales y exportaciones -->
     <script th:src="@{/js/roles/gerente.js(v='3.26')}"></script>
     <!-- Activa la sección correspondiente según la URL solicitada al servidor o memoria local -->

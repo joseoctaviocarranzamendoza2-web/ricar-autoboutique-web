@@ -383,7 +383,7 @@ function mostrarModalNoPermitidoComentario() {
         <div class="modal fade" id="modalNoPermitidoComentario" tabindex="-1" aria-hidden="true">
             <div class="modal-dialog modal-dialog-centered">
                 <div class="modal-content">
-                    <div class="modal-header justify-content-center" style="background:var(--azul-oscuro,#0d1b2a);">
+                    <div class="modal-header justify-content-center" style="background:var(--azul,#0d1b2a);">
                         <h6 class="modal-title text-white fw-bold"><i class="bi bi-shield-exclamation me-2"></i>Acción no disponible</h6>
                     </div>
                     <div class="modal-body text-center py-4 px-4">

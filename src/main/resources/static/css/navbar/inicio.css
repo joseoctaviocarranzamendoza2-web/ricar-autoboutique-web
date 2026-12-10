@@ -87,6 +87,11 @@
     font-size: 0.95rem;
     max-width: 520px;
     margin: 0 auto;
+    transition: color 0.2s ease;
+}
+
+.subtitulo-seccion:hover {
+    color: var(--oscuro) !important;
 }
 
 /*
@@ -126,12 +131,12 @@
     border-radius: 14px;
     background: linear-gradient(
         45deg,
-        var(--azul-oscuro) 25%,
-        var(--azul-oscuro) 25%,
+        var(--azul) 25%,
+        var(--azul) 25%,
         var(--celeste) 25%,
         var(--celeste) 50%,
-        var(--azul-oscuro) 50%,
-        var(--azul-oscuro) 75%,
+        var(--azul) 50%,
+        var(--azul) 75%,
         var(--celeste) 75%,
         var(--celeste) 100%
     );
@@ -166,7 +171,7 @@
     -webkit-backface-visibility: hidden;
     border-radius: 14px;
     overflow: hidden;
-    background-color: var(--azul-oscuro-institucional, #061e36);
+    background-color: var(--azul-oscuro, #061e36);
 }
 
 .card-servicio-flip-front {
@@ -199,7 +204,7 @@
     inset: 0;
     border-radius: 14px;
     overflow: hidden;
-    background: linear-gradient(135deg, #061e36 0%, var(--azul-oscuro) 60%, var(--azul-medio) 100%);
+    background: linear-gradient(135deg, #061e36 0%, var(--azul) 60%, var(--azul-medio) 100%);
     background-size: cover;
     background-position: center;
     padding: 1.15rem;
@@ -232,7 +237,7 @@
     width: 46px;
     height: 46px;
     border-radius: 12px;
-    background: var(--azul-oscuro-institucional, #061e36);
+    background: var(--azul-oscuro, #061e36);
     border: 2px solid var(--celeste);
     color: var(--blanco);
     display: flex;
@@ -269,7 +274,7 @@
 }
 
 .card-servicio-flip-titulo-borde polygon {
-    fill: var(--azul-oscuro-institucional, #061e36);
+    fill: var(--azul-oscuro, #061e36);
     stroke: var(--celeste);
     stroke-width: 2;
     vector-effect: non-scaling-stroke;
@@ -283,7 +288,7 @@
 
 .card-servicio-flip-precio {
     align-self: flex-end;
-    background: var(--azul-oscuro-institucional, #061e36);
+    background: var(--azul-oscuro, #061e36);
     border: 2px solid var(--celeste);
     color: var(--blanco);
     font-size: 0.92rem;
@@ -298,7 +303,7 @@
     justify-content: center;
     text-align: center;
     gap: 1rem;
-    background: var(--azul-oscuro);
+    background: var(--azul);
 }
 
 .card-servicio-flip-personalizado-front::after {
@@ -309,7 +314,7 @@
     width: 72px;
     height: 72px;
     border-radius: 18px;
-    background: var(--azul-oscuro-institucional, #061e36);
+    background: var(--azul-oscuro, #061e36);
     border: 2px solid var(--celeste);
     color: var(--blanco);
     display: flex;
@@ -332,8 +337,8 @@
     color: var(--blanco);
     background: linear-gradient(
         180deg,
-        var(--azul-oscuro-institucional, #061e36) 0%,
-        var(--azul-oscuro) 100%
+        var(--azul-oscuro, #061e36) 0%,
+        var(--azul) 100%
     );
     pointer-events: none;
 }
@@ -392,7 +397,7 @@
     text-transform: uppercase;
     letter-spacing: 0.54px;
     font-weight: 800;
-    color: var(--azul-oscuro);
+    color: var(--azul);
 }
 
 .card-servicio-flip-cat {
@@ -513,7 +518,7 @@
 .btn.btn-flip-whatsapp:focus,
 .btn.btn-flip-whatsapp:active {
     background: var(--blanco);
-    border-color: #25d366;
+    border-color: var(--blanco);
     color: #25d366;
 }
 
@@ -619,7 +624,7 @@
     text-transform: uppercase;
     letter-spacing: 0.54px;
     font-weight: 800;
-    color: var(--azul-oscuro);
+    color: var(--azul);
     margin-bottom: 0;
 }
 
@@ -811,7 +816,7 @@
     isolation: isolate;
     overflow: hidden;
     color: var(--blanco) !important;
-    background-color: var(--azul-oscuro) !important;
+    background-color: var(--azul) !important;
     border: 0 !important;
     box-shadow: none !important;
 }
@@ -1000,7 +1005,7 @@
     height: 3.75rem;
     overflow: hidden;
     border-radius: 0 4px 0 32px;
-    background: var(--azul-oscuro);
+    background: var(--azul);
 }
 
 /* Número de la tarjeta */
@@ -1179,8 +1184,8 @@
 
 #modalComentario #btnEnviarComentario:hover,
 #modalComentario #btnEnviarComentario:active {
-    background-color: var(--azul-oscuro) !important;
-    border-color: var(--azul-oscuro) !important;
+    background-color: var(--azul) !important;
+    border-color: var(--azul) !important;
     color: #ffffff !important;
     box-shadow: none !important;
     outline: none !important;
@@ -1274,7 +1279,7 @@
     width: 40px;
     height: 40px;
     border-radius: 50%;
-    background: var(--azul-oscuro);
+    background: var(--azul);
     color: var(--blanco);
     display: flex;
     align-items: center;
@@ -1288,7 +1293,7 @@
 .testimonio-autor strong {
     font-size: 0.92rem;
     font-weight: 700;
-    color: var(--azul-oscuro-institucional);
+    color: var(--azul-oscuro);
     transition: color 0.3s ease;
 }
 

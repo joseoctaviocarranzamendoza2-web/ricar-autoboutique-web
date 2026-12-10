@@ -192,7 +192,7 @@
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 1.2px;
-    color: var(--azul-oscuro);
+    color: var(--azul);
     padding-bottom: 0.7rem;
     margin-bottom: 0.75rem;
     border-bottom: 2px solid rgba(86, 174, 232, 0.25);
@@ -224,7 +224,7 @@
 .terminos-indice-lista a:hover,
 .terminos-indice-lista a.activo {
     background-color: rgba(86, 174, 232, 0.12);
-    color: var(--azul-oscuro);
+    color: var(--azul);
     font-weight: 600;
 }
 
@@ -261,7 +261,7 @@
     height: 36px;
     border-radius: 10px;
     background: rgba(86, 174, 232, 0.14);
-    color: var(--azul-oscuro);
+    color: var(--azul);
     border: 1px solid rgba(86, 174, 232, 0.35);
     font-size: 0.9rem;
     font-weight: 800;
@@ -274,7 +274,7 @@
 .terminos-clausula-titulo {
     font-size: 1.12rem;
     font-weight: 700;
-    color: var(--azul-oscuro);
+    color: var(--azul);
     margin: 0;
 }
 
@@ -374,7 +374,7 @@
     }
 
     .hero-terminos {
-        background: var(--azul-oscuro) !important;
+        background: var(--azul) !important;
         padding: 1.5rem 0 !important;
         -webkit-print-color-adjust: exact;
         print-color-adjust: exact;

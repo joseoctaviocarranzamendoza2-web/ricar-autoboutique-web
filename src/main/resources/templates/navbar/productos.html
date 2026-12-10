@@ -11,9 +11,9 @@
     <!-- Bootstrap Icons 1.11.3 CDN: Iconos usados en tarjetas de producto y botones -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
     <!-- global.css: Estilos compartidos entre páginas públicas -->
-    <link th:href="@{/css/global.css(v='6.53')}" rel="stylesheet">
+    <link th:href="@{/css/global.css(v='6.56')}" rel="stylesheet">
     <!-- productos.css: Estilos específicos del catálogo (filtros, grid, cards) -->
-    <link th:href="@{/css/navbar/productos.css(v='1.4')}" rel="stylesheet">
+    <link th:href="@{/css/navbar/productos.css(v='1.6')}" rel="stylesheet">
     <!-- Favicon del sitio -->
     <link rel="icon" th:href="@{/img/icono/icon.png}" type="image/png">
 </head>
@@ -103,6 +103,11 @@
     <main class="flex-grow-1">
         <section id="productos" class="py-5" style="background-color: var(--color-fondo-suave);">
             <div class="container">
+                <div class="text-center mb-4">
+                    <span class="etiqueta-seccion etiqueta-seccion-destacada">Catálogo completo</span>
+                    <h2 class="titulo-seccion titulo-seccion-animado mt-2">Todos nuestros productos</h2>
+                    <p class="subtitulo-seccion">Encuentra los repuestos y accesorios que necesitas para tu vehículo</p>
+                </div>
                 <!-- Contenedor principal de filtros: Búsqueda, categorías y ordenamiento del catálogo de productos -->
                 <div class="productos-filtros mb-4">
                     <div class="row g-3 align-items-center">
@@ -150,7 +155,7 @@
     <div class="modal fade" id="modalProductoDetalle" tabindex="-1" aria-labelledby="tituloModalDetalle" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered modal-lg">
             <div class="modal-content border-0" style="border-radius:18px; overflow:hidden;">
-                <div class="modal-header justify-content-between" style="background:var(--azul-oscuro); border-bottom: 3px solid var(--celeste); padding: 1rem 1.5rem;">
+                <div class="modal-header justify-content-between" style="background:var(--azul); border-bottom: 3px solid var(--celeste); padding: 1rem 1.5rem;">
                     <h5 class="modal-title text-white fw-bold d-flex align-items-center gap-2" id="tituloModalDetalle">
                         <i class="bi bi-box-seam"></i>
                         <span id="detNombre">Producto</span>
@@ -179,7 +184,7 @@
                             <!-- Controles de cantidad y acción: El usuario ajusta la cantidad y puede agregar el producto al carrito o abrir WhatsApp -->
                             <div class="det-acciones mt-auto">
                                 <div class="det-cantidad mb-3">
-                                    <label class="form-label small fw-semibold" style="color:var(--azul-oscuro);">Cantidad</label>
+                                    <label class="form-label small fw-semibold" style="color:var(--azul);">Cantidad</label>
                                     <div class="input-cantidad">
                                         <button type="button" onclick="cambiarCant(-1)"><i class="bi bi-dash"></i></button>
                                         <span id="cantValor">1</span>
@@ -205,7 +210,7 @@
     <div class="modal fade" id="modalCarrito" tabindex="-1" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered modal-lg modal-dialog-scrollable">
             <div class="modal-content">
-                <div class="modal-header" style="background:var(--azul-oscuro);">
+                <div class="modal-header" style="background:var(--azul);">
                     <h5 class="modal-title text-white fw-bold"><i class="bi bi-cart3 me-2"></i>Mi Carrito</h5>
                     <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
                 </div>
@@ -249,8 +254,8 @@
     <!-- Bootstrap 5.3.3 JS Bundle CDN: Habilita modales, dropdowns y tooltips usados en la navegación pública -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <!-- global.js: Scripts compartidos de interacción general, validación de formularios y comportamientos de navbar -->
-    <script th:src="@{/js/global.js(v='5.4')}"></script>
+    <script th:src="@{/js/global.js(v='5.6')}"></script>
     <!-- productos.js: Lógica de comportamiento específica de la página de productos -->
-    <script th:src="@{/js/navbar/productos.js(v='1.7')}"></script>
+    <script th:src="@{/js/navbar/productos.js(v='1.8')}"></script>
 </body>
 </html>

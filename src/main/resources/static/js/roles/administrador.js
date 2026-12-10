@@ -2925,7 +2925,7 @@ async function seleccionarMensajeAdmin(id) {
                             ${escapeHtml((m.nombreCompleto || 'CL').substring(0, 2).toUpperCase())}
                         </div>
                         <div>
-                            <div class="fw-bold" style="font-size:0.9rem; color:var(--azul-oscuro);">${escapeHtml(m.nombreCompleto)}</div>
+                            <div class="fw-bold" style="font-size:0.9rem; color:var(--azul);">${escapeHtml(m.nombreCompleto)}</div>
                             <div class="text-muted" style="font-size:0.75rem;">Cliente &bull; Consulta enviada</div>
                         </div>
                     </div>
@@ -2946,11 +2946,11 @@ async function seleccionarMensajeAdmin(id) {
                     <div class="chat-bubble-admin">
                         <div class="d-flex align-items-center justify-content-between mb-2">
                             <div class="d-flex align-items-center gap-2">
-                                <div class="rounded-circle d-flex align-items-center justify-content-center text-white fw-bold" style="width:36px; height:36px; background:var(--azul-oscuro); font-size:0.85rem;">
+                                <div class="rounded-circle d-flex align-items-center justify-content-center text-white fw-bold" style="width:36px; height:36px; background:var(--azul); font-size:0.85rem;">
                                     AD
                                 </div>
                                 <div>
-                                    <div class="fw-bold" style="font-size:0.9rem; color:var(--azul-oscuro);">
+                                    <div class="fw-bold" style="font-size:0.9rem; color:var(--azul);">
                                         <i class="bi bi-shield-check text-primary me-1"></i>${escapeHtml(adminNom)}
                                     </div>
                                     <div class="text-muted" style="font-size:0.75rem;">Respuesta oficial del Administrador</div>

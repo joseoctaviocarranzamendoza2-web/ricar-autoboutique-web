@@ -34,10 +34,14 @@ public class ComentarioApiController {
         return ResponseEntity.ok(comentarioService.listar());
     }
 
-    // Método para obtener un comentario por su ID. Devuelve una respuesta HTTP con el estado OK y el comentario encontrado, o un estado Not Found si no se encuentra.
-    @GetMapping("/usuario/{usuarioId}")
-    public ResponseEntity<?> obtenerPorUsuario(@PathVariable Long usuarioId) {
-        return comentarioService.obtenerPorUsuario(usuarioId).<ResponseEntity<?>>map(ResponseEntity::ok).orElse(ResponseEntity.notFound().build());
+    // Método para obtener el comentario del usuario autenticado sin exponer su ID en la URL.
+    @GetMapping("/mio")
+    public ResponseEntity<?> obtenerMio(Authentication auth) {
+        Usuario usuario = usuarioDe(auth);
+        if (usuario == null) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Map.of("error", "No autenticado"));
+        }
+        return comentarioService.obtenerPorUsuario(usuario.getId()).<ResponseEntity<?>>map(ResponseEntity::ok).orElse(ResponseEntity.notFound().build());
     }
 
     // Método para crear un nuevo comentario. Valida los datos recibidos y devuelve una respuesta HTTP con el estado Created y el comentario creado, o un estado Bad Request si hay errores de validación, o un estado Forbidden si el usuario no tiene permiso para crear el comentario, o un estado Conflict si hay conflictos en la creación del comentario.
@@ -48,6 +52,9 @@ public class ComentarioApiController {
             return ResponseEntity.badRequest().body(Map.of("error", msg));
         }
         Usuario usuario = usuarioDe(auth);
+        if (usuario == null) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Map.of("error", "No autenticado"));
+        }
         try {
             return ResponseEntity.status(HttpStatus.CREATED).body(comentarioService.crear(comentario, usuario));
         } catch (IllegalArgumentException e) {
@@ -57,12 +64,15 @@ public class ComentarioApiController {
         }
     }
 
-    // Método para actualizar un comentario existente. Valida los datos recibidos y devuelve una respuesta HTTP con el estado OK y el comentario actualizado, o un estado Not Found si no se encuentra el comentario, o un estado Forbidden si el usuario no tiene permiso para actualizar el comentario.
-    @PutMapping("/usuario/{usuarioId}")
-    public ResponseEntity<?> actualizar(@PathVariable Long usuarioId, @Valid @RequestBody Comentario datos, Authentication auth) {
+    // Método para actualizar el comentario del usuario autenticado sin exponer su ID en la URL.
+    @PutMapping("/mio")
+    public ResponseEntity<?> actualizarMio(@Valid @RequestBody Comentario datos, Authentication auth) {
         Usuario usuario = usuarioDe(auth);
+        if (usuario == null) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Map.of("error", "No autenticado"));
+        }
         try {
-            return ResponseEntity.ok(comentarioService.actualizar(usuarioId, datos, usuario));
+            return ResponseEntity.ok(comentarioService.actualizar(usuario.getId(), datos, usuario));
         } catch (SecurityException e) {
             return ResponseEntity.status(HttpStatus.FORBIDDEN).body(Map.of("error", e.getMessage()));
         } catch (NoSuchElementException e) {
@@ -70,12 +80,15 @@ public class ComentarioApiController {
         }
     }
 
-    // Método para eliminar un comentario existente. Devuelve una respuesta HTTP con el estado OK y un mensaje de confirmación, o un estado Not Found si no se encuentra el comentario, o un estado Forbidden si el usuario no tiene permiso para eliminar el comentario.
-    @DeleteMapping("/usuario/{usuarioId}")
-    public ResponseEntity<?> eliminar(@PathVariable Long usuarioId, Authentication auth) {
+    // Método para eliminar el comentario del usuario autenticado sin exponer su ID en la URL.
+    @DeleteMapping("/mio")
+    public ResponseEntity<?> eliminarMio(Authentication auth) {
         Usuario usuario = usuarioDe(auth);
+        if (usuario == null) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Map.of("error", "No autenticado"));
+        }
         try {
-            comentarioService.eliminar(usuarioId, usuario);
+            comentarioService.eliminar(usuario.getId(), usuario);
             return ResponseEntity.ok(Map.of("mensaje", "Comentario eliminado"));
         } catch (SecurityException e) {
             return ResponseEntity.status(HttpStatus.FORBIDDEN).body(Map.of("error", e.getMessage()));
@@ -86,7 +99,10 @@ public class ComentarioApiController {
 
     // Método privado para obtener el usuario autenticado a partir del objeto Authentication. Devuelve el usuario correspondiente al principal de la autenticación.
     private Usuario usuarioDe(Authentication auth) {
-        return ((UsuarioDetails) auth.getPrincipal()).getUsuario();
+        if (auth == null || !auth.isAuthenticated() || !(auth.getPrincipal() instanceof UsuarioDetails details)) {
+            return null;
+        }
+        return details.getUsuario();
     }
 
 }

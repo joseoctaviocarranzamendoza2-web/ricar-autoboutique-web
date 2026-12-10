@@ -84,7 +84,7 @@ function configurarUI(roles, errorEl) {
     if (roles.length === 1 && roles[0] === 'cliente') {
         sesionActual.rol = 'cliente';
         guardarSesion(sesionActual);
-        window.location.href = '/cliente/' + sesionActual.id;
+        window.location.href = '/cliente';
         return;
     }
 
@@ -154,9 +154,9 @@ function confirmarRolSeleccionado() {
     }
 
     const destinos = {
-        cliente: '/cliente/' + sesionActual.id,
-        administrador: '/administrador/' + sesionActual.id,
-        gerente: '/gerente/' + sesionActual.id
+        cliente: '/cliente',
+        administrador: '/administrador',
+        gerente: '/gerente'
     };
     window.location.href = destinos[rolSeleccionado];
 }

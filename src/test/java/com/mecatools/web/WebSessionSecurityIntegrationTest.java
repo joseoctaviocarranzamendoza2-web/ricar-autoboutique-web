@@ -77,10 +77,9 @@ class WebSessionSecurityIntegrationTest {
         assertTrue(login.headers().firstValue("Set-Cookie").orElse("").contains("JSESSIONID"));
 
         List<String> routes = List.of(
-                "/cliente/" + gerente.getId(),
-                "/administrador/" + gerente.getId(),
-                "/gerente/" + gerente.getId(),
-                "/gerente/" + gerente.getId());
+                "/cliente",
+                "/administrador",
+                "/gerente");
         for (String route : routes) {
             HttpResponse<String> response = get(client, route);
             assertEquals(302, response.statusCode(), route);
@@ -91,10 +90,13 @@ class WebSessionSecurityIntegrationTest {
                 default -> "general/resumen";
             };
             assertTrue(response.headers().firstValue("Location").orElse("")
-                    .endsWith("/panel/" + activeRole + "/" + gerente.getId() + "/" + defaultSection), route);
+                    .endsWith("/panel/" + activeRole + "/" + defaultSection), route);
         }
 
-        HttpResponse<String> forbidden = get(client, "/gerente/" + (gerente.getId() + 1000));
+        Usuario soloCliente = crearUsuario("cliente", List.of("cliente"));
+        HttpClient clientSoloCliente = clienteConCookies();
+        assertEquals(200, iniciarSesion(clientSoloCliente, soloCliente).statusCode());
+        HttpResponse<String> forbidden = get(clientSoloCliente, "/gerente");
         assertEquals(403, forbidden.statusCode());
         assertTrue(forbidden.body().contains("\"status\":403"));
         assertTrue(forbidden.body().contains("\"error\":\"Forbidden\""));
@@ -102,7 +104,7 @@ class WebSessionSecurityIntegrationTest {
 
     @Test
     void protectedRouteWithoutSessionReturns401Json() throws Exception {
-        HttpResponse<String> response = get(clienteConCookies(), "/cliente/" + gerente.getId());
+        HttpResponse<String> response = get(clienteConCookies(), "/cliente");
 
         assertEquals(401, response.statusCode());
         assertTrue(response.body().contains("\"status\":401"));
@@ -125,13 +127,13 @@ class WebSessionSecurityIntegrationTest {
         assertEquals(200, iniciarSesion(usuarioAutenticado).statusCode());
         List<String> roles = List.of("cliente", "administrador", "gerente");
         List<String> rutasSeccion = List.of(
-                "/servicios/%s/%d/catalogo",
-                "/productos/%s/%d/catalogo",
-                "/nosotros/%s/%d/trayectoria",
-                "/contacto/%s/%d/canales");
+                "/servicios/%s/catalogo",
+                "/productos/%s/catalogo",
+                "/nosotros/%s/trayectoria",
+                "/contacto/%s/canales");
         for (String rol : roles) {
             for (String ruta : rutasSeccion) {
-                String rutaConContexto = ruta.formatted(rol, gerente.getId());
+                String rutaConContexto = ruta.formatted(rol);
                 assertEquals(200, get(usuarioAutenticado, rutaConContexto).statusCode(), rutaConContexto);
             }
         }
@@ -153,13 +155,13 @@ class WebSessionSecurityIntegrationTest {
 
         assertEquals(200, login.statusCode());
         for (int i = 0; i < 5; i++) {
-            HttpResponse<String> response = get(client, "/cliente/" + cliente.getId());
+            HttpResponse<String> response = get(client, "/cliente");
             assertEquals(302, response.statusCode());
             assertTrue(response.headers().firstValue("Location").orElse("")
-                    .endsWith("/panel/cliente/" + cliente.getId() + "/perfil"));
+                    .endsWith("/panel/cliente/perfil"));
         }
 
-        HttpResponse<String> forbidden = get(client, "/gerente/" + cliente.getId());
+        HttpResponse<String> forbidden = get(client, "/gerente");
         assertEquals(403, forbidden.statusCode());
         assertTrue(forbidden.body().contains("\"status\":403"));
     }
@@ -178,7 +180,7 @@ class WebSessionSecurityIntegrationTest {
 
         // Cliente nuevo SIN JSESSIONID (simula sesión de servidor reiniciada o expirada)
         HttpClient clientSinSesion = HttpClient.newHttpClient();
-        HttpRequest reqGerente = HttpRequest.newBuilder(uri("/gerente/" + gerente.getId()))
+        HttpRequest reqGerente = HttpRequest.newBuilder(uri("/gerente"))
                 .header("Cookie", "access_token=" + token)
                 .GET()
                 .build();
@@ -186,7 +188,7 @@ class WebSessionSecurityIntegrationTest {
         assertEquals(302, respGerente.statusCode());
         assertTrue(respGerente.headers().firstValue("Location").orElse("").contains("/panel/gerente/"));
 
-        HttpRequest reqAdmin = HttpRequest.newBuilder(uri("/administrador/" + gerente.getId()))
+        HttpRequest reqAdmin = HttpRequest.newBuilder(uri("/administrador"))
                 .header("Cookie", "access_token=" + token)
                 .GET()
                 .build();
@@ -194,7 +196,7 @@ class WebSessionSecurityIntegrationTest {
         assertEquals(302, respAdmin.statusCode());
         assertTrue(respAdmin.headers().firstValue("Location").orElse("").contains("/panel/administrador/"));
 
-        HttpRequest reqCliente = HttpRequest.newBuilder(uri("/cliente/" + gerente.getId()))
+        HttpRequest reqCliente = HttpRequest.newBuilder(uri("/cliente"))
                 .header("Cookie", "access_token=" + token)
                 .GET()
                 .build();
@@ -206,7 +208,7 @@ class WebSessionSecurityIntegrationTest {
     @Test
     void browserHtmlRequestWithoutAuthRedirectsToLoginInsteadOfRawJson() throws Exception {
         HttpClient client = HttpClient.newHttpClient();
-        HttpRequest req = HttpRequest.newBuilder(uri("/cliente/" + gerente.getId()))
+        HttpRequest req = HttpRequest.newBuilder(uri("/cliente"))
                 .header("Accept", "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8")
                 .GET()
                 .build();
@@ -258,18 +260,21 @@ class WebSessionSecurityIntegrationTest {
         assertEquals(200, inicioResp.statusCode());
         assertTrue(inicioResp.body().contains("href=\"/terminos-y-condiciones\""));
 
-        HttpResponse<String> unauthRoleResp = get(visitante, "/terminos-y-condiciones/gerente/" + gerente.getId());
+        HttpResponse<String> unauthRoleResp = get(visitante, "/terminos-y-condiciones/gerente");
         assertEquals(401, unauthRoleResp.statusCode());
 
         HttpClient autenticado = clienteConCookies();
         assertEquals(200, iniciarSesion(autenticado).statusCode());
         for (String rol : List.of("cliente", "administrador", "gerente")) {
-            HttpResponse<String> roleResp = get(autenticado, "/terminos-y-condiciones/" + rol + "/" + gerente.getId());
+            HttpResponse<String> roleResp = get(autenticado, "/terminos-y-condiciones/" + rol);
             assertEquals(200, roleResp.statusCode(), rol);
             assertTrue(roleResp.body().contains("RICAR AUTOBOUTIQUE S.A.C."), rol);
         }
 
-        HttpResponse<String> forbidden = get(autenticado, "/terminos-y-condiciones/gerente/" + (gerente.getId() + 1000));
+        Usuario soloCliente = crearUsuario("cliente", List.of("cliente"));
+        HttpClient clienteSinRolGerente = clienteConCookies();
+        assertEquals(200, iniciarSesion(clienteSinRolGerente, soloCliente).statusCode());
+        HttpResponse<String> forbidden = get(clienteSinRolGerente, "/terminos-y-condiciones/gerente");
         assertEquals(403, forbidden.statusCode());
     }
 
@@ -286,18 +291,21 @@ class WebSessionSecurityIntegrationTest {
         assertEquals(200, inicioResp.statusCode());
         assertTrue(inicioResp.body().contains("href=\"/politica-de-privacidad\""));
 
-        HttpResponse<String> unauthRoleResp = get(visitante, "/politica-de-privacidad/gerente/" + gerente.getId());
+        HttpResponse<String> unauthRoleResp = get(visitante, "/politica-de-privacidad/gerente");
         assertEquals(401, unauthRoleResp.statusCode());
 
         HttpClient autenticado = clienteConCookies();
         assertEquals(200, iniciarSesion(autenticado).statusCode());
         for (String rol : List.of("cliente", "administrador", "gerente")) {
-            HttpResponse<String> roleResp = get(autenticado, "/politica-de-privacidad/" + rol + "/" + gerente.getId());
+            HttpResponse<String> roleResp = get(autenticado, "/politica-de-privacidad/" + rol);
             assertEquals(200, roleResp.statusCode(), rol);
             assertTrue(roleResp.body().contains("RICAR AUTOBOUTIQUE S.A.C."), rol);
         }
 
-        HttpResponse<String> forbidden = get(autenticado, "/politica-de-privacidad/gerente/" + (gerente.getId() + 1000));
+        Usuario soloCliente = crearUsuario("cliente", List.of("cliente"));
+        HttpClient clienteSinRolGerente = clienteConCookies();
+        assertEquals(200, iniciarSesion(clienteSinRolGerente, soloCliente).statusCode());
+        HttpResponse<String> forbidden = get(clienteSinRolGerente, "/politica-de-privacidad/gerente");
         assertEquals(403, forbidden.statusCode());
     }
 
@@ -337,7 +345,7 @@ class WebSessionSecurityIntegrationTest {
         assertTrue(step1Resp.body().contains("\"requiere2FA\":true"));
 
         // Sin completar 2FA no debe otorgar acceso a rutas protegidas
-        assertEquals(401, get(client, "/gerente/" + supremo.getId()).statusCode());
+        assertEquals(401, get(client, "/gerente").statusCode());
 
         for (int i = 1; i <= 4; i++) {
             HttpResponse<String> failResp = client.send(
@@ -371,6 +379,51 @@ class WebSessionSecurityIntegrationTest {
                 HttpResponse.BodyHandlers.ofString());
         assertEquals(423, blockedValidPin.statusCode());
         assertTrue(blockedValidPin.body().contains("\"bloqueadoTemporalmente\":true"));
+    }
+
+    @Test
+    void selfApiEndpointsResolveAuthenticatedUserWithoutIdInUrl() throws Exception {
+        HttpClient visitante = HttpClient.newHttpClient();
+        for (String endpoint : List.of(
+                "/api/usuarios/perfil",
+                "/api/comentarios/mio",
+                "/api/mensajes/mios",
+                "/api/compras/mias",
+                "/api/citas/mias")) {
+            assertEquals(401, get(visitante, endpoint).statusCode(), endpoint);
+        }
+
+        Usuario cliente = crearUsuario("cliente", List.of("cliente"));
+        HttpClient client = clienteConCookies();
+        HttpResponse<String> login = iniciarSesion(client, cliente);
+        assertEquals(200, login.statusCode());
+
+        String body = login.body();
+        int tokenStart = body.indexOf("\"token\":\"") + 9;
+        int tokenEnd = body.indexOf("\"", tokenStart);
+        String token = body.substring(tokenStart, tokenEnd);
+
+        HttpRequest perfilReq = HttpRequest.newBuilder(uri("/api/usuarios/perfil"))
+                .header("Authorization", "Bearer " + token)
+                .GET()
+                .build();
+        HttpResponse<String> perfilResp = visitante.send(perfilReq, HttpResponse.BodyHandlers.ofString());
+        assertEquals(200, perfilResp.statusCode());
+        assertTrue(perfilResp.body().contains(cliente.getEmail()));
+
+        for (String listEndpoint : List.of("/api/mensajes/mios", "/api/compras/mias", "/api/citas/mias")) {
+            HttpRequest req = HttpRequest.newBuilder(uri(listEndpoint))
+                    .header("Authorization", "Bearer " + token)
+                    .GET()
+                    .build();
+            assertEquals(200, visitante.send(req, HttpResponse.BodyHandlers.ofString()).statusCode(), listEndpoint);
+        }
+
+        HttpRequest comentarioReq = HttpRequest.newBuilder(uri("/api/comentarios/mio"))
+                .header("Authorization", "Bearer " + token)
+                .GET()
+                .build();
+        assertEquals(404, visitante.send(comentarioReq, HttpResponse.BodyHandlers.ofString()).statusCode());
     }
 
     private Usuario crearUsuario(String rolPrincipal, List<String> roles) {

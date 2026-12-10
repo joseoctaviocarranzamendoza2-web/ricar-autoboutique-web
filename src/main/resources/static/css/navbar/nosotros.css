@@ -614,6 +614,22 @@
         min-width: 0;
     }
 
+    @media (max-width: 457px) {
+        .seccion-identidad .col-lg-6:first-child {
+            text-align: center;
+        }
+
+        .seccion-identidad .col-lg-6:first-child .etiqueta-seccion {
+            display: block;
+            width: fit-content;
+            margin-inline: auto;
+        }
+
+        .seccion-identidad .col-lg-6:first-child .titulo-seccion {
+            text-align: center;
+        }
+    }
+
     .nosotros-card img,
     .about-card img {
         width: 100%;

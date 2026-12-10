@@ -2,10 +2,12 @@ package com.mecatools.web.api;
 
 import com.mecatools.web.dto.CrearCompraDTO;
 import com.mecatools.web.models.Compra;
+import com.mecatools.web.security.UsuarioDetails;
 import com.mecatools.web.services.CompraService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 import java.util.List;
@@ -23,6 +25,15 @@ public class CompraApiController {
 
     public CompraApiController(CompraService compraService) {
         this.compraService = compraService;
+    }
+
+    // Método para listar las compras del usuario autenticado sin exponer su ID en la URL.
+    @GetMapping("/mias")
+    public ResponseEntity<?> listarMias(Authentication auth) {
+        if (auth == null || !auth.isAuthenticated() || !(auth.getPrincipal() instanceof UsuarioDetails details)) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Map.of("error", "No autenticado"));
+        }
+        return ResponseEntity.ok(compraService.listarPorUsuario(details.getUsuario().getId()));
     }
 
     // Método para listar todas las compras disponibles en la base de datos. Devuelve una respuesta HTTP con el estado OK y la lista de compras, o filtra por usuario si se proporciona un parámetro.

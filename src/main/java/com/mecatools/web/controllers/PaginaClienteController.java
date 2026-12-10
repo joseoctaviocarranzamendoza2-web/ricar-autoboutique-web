@@ -7,7 +7,6 @@ import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
 
 @Controller
 // Clase de controlador para manejar las rutas y vistas del panel del cliente.
@@ -23,92 +22,92 @@ public class PaginaClienteController {
 
     // ---- Navbar 1: páginas públicas con contexto de sesión ----
 
-    @GetMapping("/inicio/cliente/{id}")
-    public String inicio(@PathVariable Long id, Authentication auth) {
-        sesionValidator.validarAcceso(auth, ROL, id);
+    @GetMapping("/inicio/cliente")
+    public String inicio(Authentication auth) {
+        sesionValidator.validarAcceso(auth, ROL);
         return "navbar/inicio";
     }
 
-    @GetMapping({"/servicios/cliente/{id}", "/servicios/cliente/{id}/catalogo"})
-    public String servicios(@PathVariable Long id, Authentication auth) {
-        sesionValidator.validarAcceso(auth, ROL, id);
+    @GetMapping({"/servicios/cliente", "/servicios/cliente/catalogo"})
+    public String servicios(Authentication auth) {
+        sesionValidator.validarAcceso(auth, ROL);
         return "navbar/servicios";
     }
 
-    @GetMapping({"/productos/cliente/{id}", "/productos/cliente/{id}/catalogo"})
-    public String productos(@PathVariable Long id, Authentication auth) {
-        sesionValidator.validarAcceso(auth, ROL, id);
+    @GetMapping({"/productos/cliente", "/productos/cliente/catalogo"})
+    public String productos(Authentication auth) {
+        sesionValidator.validarAcceso(auth, ROL);
         return "navbar/productos";
     }
 
-    @GetMapping({"/nosotros/cliente/{id}", "/nosotros/cliente/{id}/trayectoria"})
-    public String nosotros(@PathVariable Long id, Authentication auth) {
-        sesionValidator.validarAcceso(auth, ROL, id);
+    @GetMapping({"/nosotros/cliente", "/nosotros/cliente/trayectoria"})
+    public String nosotros(Authentication auth) {
+        sesionValidator.validarAcceso(auth, ROL);
         return "navbar/nosotros";
     }
 
-    @GetMapping({"/contacto/cliente/{id}", "/contacto/cliente/{id}/canales"})
-    public String contacto(@PathVariable Long id, Authentication auth) {
-        sesionValidator.validarAcceso(auth, ROL, id);
+    @GetMapping({"/contacto/cliente", "/contacto/cliente/canales"})
+    public String contacto(Authentication auth) {
+        sesionValidator.validarAcceso(auth, ROL);
         return "navbar/contacto";
     }
 
-    @GetMapping("/terminos-y-condiciones/cliente/{id}")
-    public String terminosYCondiciones(@PathVariable Long id, Authentication auth) {
-        sesionValidator.validarAcceso(auth, ROL, id);
+    @GetMapping("/terminos-y-condiciones/cliente")
+    public String terminosYCondiciones(Authentication auth) {
+        sesionValidator.validarAcceso(auth, ROL);
         return "navbar/terminos";
     }
 
-    @GetMapping("/politica-de-privacidad/cliente/{id}")
-    public String politicaDePrivacidad(@PathVariable Long id, Authentication auth) {
-        sesionValidator.validarAcceso(auth, ROL, id);
+    @GetMapping("/politica-de-privacidad/cliente")
+    public String politicaDePrivacidad(Authentication auth) {
+        sesionValidator.validarAcceso(auth, ROL);
         return "navbar/privacidad";
     }
 
     // ---- Navbar 2: panel del cliente con pestañas ----
 
     // Ruta raíz del panel: redirige a la pestaña de perfil por defecto
-    @GetMapping("/cliente/{id}")
-    public String panel(@PathVariable Long id, Authentication auth) {
-        sesionValidator.validarAcceso(auth, ROL, id);
-        return "redirect:/panel/cliente/" + id + "/perfil";
+    @GetMapping("/cliente")
+    public String panel(Authentication auth) {
+        sesionValidator.validarAcceso(auth, ROL);
+        return "redirect:/panel/cliente/perfil";
     }
 
-    @GetMapping("/panel/cliente/{id}/perfil")
-    public String panelPerfil(@PathVariable Long id, Authentication auth, Model model) {
-        sesionValidator.validarAcceso(auth, ROL, id);
+    @GetMapping("/panel/cliente/perfil")
+    public String panelPerfil(Authentication auth, Model model) {
+        sesionValidator.validarAcceso(auth, ROL);
         model.addAttribute("tabActiva", "tab-perfil");
         cargarAtributosCliente(auth, model);
         return "roles/cliente";
     }
 
-    @GetMapping("/panel/cliente/{id}/compras")
-    public String panelCompras(@PathVariable Long id, Authentication auth, Model model) {
-        sesionValidator.validarAcceso(auth, ROL, id);
+    @GetMapping("/panel/cliente/compras")
+    public String panelCompras(Authentication auth, Model model) {
+        sesionValidator.validarAcceso(auth, ROL);
         model.addAttribute("tabActiva", "tab-compras");
         cargarAtributosCliente(auth, model);
         return "roles/cliente";
     }
 
-    @GetMapping("/panel/cliente/{id}/servicios")
-    public String panelServicios(@PathVariable Long id, Authentication auth, Model model) {
-        sesionValidator.validarAcceso(auth, ROL, id);
+    @GetMapping("/panel/cliente/servicios")
+    public String panelServicios(Authentication auth, Model model) {
+        sesionValidator.validarAcceso(auth, ROL);
         model.addAttribute("tabActiva", "tab-servicios");
         cargarAtributosCliente(auth, model);
         return "roles/cliente";
     }
 
-    @GetMapping("/panel/cliente/{id}/historial")
-    public String panelHistorial(@PathVariable Long id, Authentication auth, Model model) {
-        sesionValidator.validarAcceso(auth, ROL, id);
+    @GetMapping("/panel/cliente/historial")
+    public String panelHistorial(Authentication auth, Model model) {
+        sesionValidator.validarAcceso(auth, ROL);
         model.addAttribute("tabActiva", "tab-historial");
         cargarAtributosCliente(auth, model);
         return "roles/cliente";
     }
 
-    @GetMapping("/panel/cliente/{id}/mensajes")
-    public String panelMensajes(@PathVariable Long id, Authentication auth, Model model) {
-        sesionValidator.validarAcceso(auth, ROL, id);
+    @GetMapping("/panel/cliente/mensajes")
+    public String panelMensajes(Authentication auth, Model model) {
+        sesionValidator.validarAcceso(auth, ROL);
         model.addAttribute("tabActiva", "tab-mensajes");
         cargarAtributosCliente(auth, model);
         return "roles/cliente";

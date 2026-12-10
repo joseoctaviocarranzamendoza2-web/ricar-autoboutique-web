@@ -1,9 +1,11 @@
 package com.mecatools.web.api;
 
 import com.mecatools.web.models.*;
+import com.mecatools.web.security.UsuarioDetails;
 import com.mecatools.web.services.MensajeContactoService;
 import org.springframework.data.domain.Page;
 import org.springframework.http.*;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 import java.util.*;
 
@@ -87,6 +89,24 @@ public class MensajeApiController {
     @GetMapping("/sin-responder/count")
     public ResponseEntity<?> contarSinResponder() {
         return ResponseEntity.ok(Map.of("count", mensajeService.contarSinResponder()));
+    }
+
+    // GET /api/mensajes/mios - Mensajes del usuario autenticado sin exponer su ID en la URL
+    @GetMapping("/mios")
+    public ResponseEntity<?> listarMios(
+            Authentication auth,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size) {
+        if (auth == null || !auth.isAuthenticated() || !(auth.getPrincipal() instanceof UsuarioDetails details)) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Map.of("error", "No autenticado"));
+        }
+        Page<MensajeContacto> pagina = mensajeService.listarPorUsuario(details.getUsuario().getId(), page, size);
+        Map<String, Object> resp = new LinkedHashMap<>();
+        resp.put("content", pagina.getContent());
+        resp.put("totalPages", pagina.getTotalPages());
+        resp.put("totalElements", pagina.getTotalElements());
+        resp.put("currentPage", pagina.getNumber());
+        return ResponseEntity.ok(resp);
     }
 
     // GET /api/mensajes/usuario/{userId} - Mensajes de un usuario

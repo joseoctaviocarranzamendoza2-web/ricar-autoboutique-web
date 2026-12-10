@@ -1,10 +1,12 @@
 package com.mecatools.web.api;
 
 import com.mecatools.web.models.Cita;
+import com.mecatools.web.security.UsuarioDetails;
 import com.mecatools.web.services.CitaService;
 import jakarta.validation.groups.Default;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
 import org.springframework.validation.BindingResult;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
@@ -27,6 +29,15 @@ public class CitaApiController {
 
     public CitaApiController(CitaService citaService) {
         this.citaService = citaService;
+    }
+
+    // Método para listar las citas del usuario autenticado sin exponer su ID en la URL.
+    @GetMapping("/mias")
+    public ResponseEntity<?> listarMias(Authentication auth) {
+        if (auth == null || !auth.isAuthenticated() || !(auth.getPrincipal() instanceof UsuarioDetails details)) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Map.of("error", "No autenticado"));
+        }
+        return ResponseEntity.ok(citaService.listarPorUsuario(details.getUsuario().getId()));
     }
 
     // Método para listar todas las citas disponibles en la base de datos. Devuelve una respuesta HTTP con el estado OK y la lista de citas, o filtra por usuario si se proporciona un parámetro.

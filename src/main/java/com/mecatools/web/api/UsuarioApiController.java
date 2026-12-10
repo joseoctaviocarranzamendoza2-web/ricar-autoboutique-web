@@ -35,6 +35,17 @@ public class UsuarioApiController {
         return ResponseEntity.ok(usuarioService.listarClientes());
     }
 
+    // Método para obtener el perfil del usuario autenticado sin exponer su ID en la URL.
+    @GetMapping("/perfil")
+    public ResponseEntity<?> obtenerMiPerfil(Authentication auth) {
+        if (auth == null || !auth.isAuthenticated() || !(auth.getPrincipal() instanceof UsuarioDetails details)) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Map.of("error", "No autenticado"));
+        }
+        return usuarioService.obtenerPorId(details.getUsuario().getId())
+                .<ResponseEntity<?>>map(ResponseEntity::ok)
+                .orElse(ResponseEntity.notFound().build());
+    }
+
     // Método para obtener un cliente por su ID. Devuelve una respuesta HTTP con el estado OK y el cliente encontrado, o un estado Not Found si no se encuentra.
     @GetMapping("/{id}")
     public ResponseEntity<?> obtener(@PathVariable Long id) {
@@ -140,6 +151,28 @@ public class UsuarioApiController {
             return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
         } catch (SecurityException e) {
             return ResponseEntity.status(HttpStatus.FORBIDDEN).body(Map.of("error", e.getMessage()));
+        }
+    }
+
+    // Método para editar el perfil del usuario autenticado sin exponer su ID en la URL.
+    @PutMapping("/perfil")
+    public ResponseEntity<?> editarMiPerfil(@Valid @RequestBody ActualizarPerfilRequest body, BindingResult result, Authentication auth) {
+        if (auth == null || !auth.isAuthenticated() || !(auth.getPrincipal() instanceof UsuarioDetails usuarioAutenticado)) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Map.of("error", "No autenticado"));
+        }
+        if (result.hasErrors()) {
+            Map<String, String> fieldErrors = new LinkedHashMap<>();
+            for (FieldError fieldError : result.getFieldErrors()) {
+                fieldErrors.putIfAbsent(fieldError.getField(), fieldError.getDefaultMessage());
+            }
+            return ResponseEntity.badRequest().body(Map.of("fieldErrors", fieldErrors));
+        }
+        try {
+            return ResponseEntity.ok(usuarioService.editarPerfil(usuarioAutenticado.getUsuario().getId(), body));
+        } catch (NoSuchElementException e) {
+            return ResponseEntity.notFound().build();
+        } catch (IllegalStateException e) {
+            return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of("error", e.getMessage()));
         }
     }
 

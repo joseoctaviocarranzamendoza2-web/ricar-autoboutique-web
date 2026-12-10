@@ -85,24 +85,21 @@ function iniciarSelectAsuntoContacto() {
 async function autocompletarDatosContacto() {
     let sesion = (typeof obtenerSesion === 'function') ? obtenerSesion() : null;
 
-    // Si aún no está en sessionStorage pero la URL tiene id de usuario (ej. /contacto/administrador/2)
-    if (!sesion) {
-        const matchUrl = window.location.pathname.match(/\/contacto\/(?:administrador|cliente|gerente)\/(\d+)/);
-        if (matchUrl && matchUrl[1]) {
-            try {
-                const res = await fetch(`/api/usuarios/${matchUrl[1]}`);
-                if (res.ok) {
-                    const usuario = await res.json();
-                    if (usuario && (usuario.nombres || usuario.nombre)) {
-                        if (typeof guardarSesion === 'function') {
-                            guardarSesion(usuario);
-                        }
-                        sesion = usuario;
+    // Si aún no está en sessionStorage pero la ruta corresponde a una sesión con rol activo (ej. /contacto/administrador)
+    if (!sesion && /^\/contacto\/(?:administrador|cliente|gerente)(?:\/|$)/.test(window.location.pathname)) {
+        try {
+            const res = await fetch('/api/usuarios/perfil');
+            if (res.ok) {
+                const usuario = await res.json();
+                if (usuario && (usuario.nombres || usuario.nombre)) {
+                    if (typeof guardarSesion === 'function') {
+                        guardarSesion(usuario);
                     }
+                    sesion = usuario;
                 }
-            } catch (e) {
-                console.warn('No se pudo autocompletar desde endpoint de usuario:', e);
             }
+        } catch (e) {
+            console.warn('No se pudo autocompletar desde endpoint de usuario:', e);
         }
     }
 
@@ -125,7 +122,7 @@ async function autocompletarDatosContacto() {
         // Configura el botón de ver mis mensajes en el modal de confirmación
         const btnVerMensajes = document.getElementById('btnIrAPerfilMensajes');
         if (btnVerMensajes) {
-            btnVerMensajes.href = `/panel/cliente/${sesion.id}/mensajes`;
+            btnVerMensajes.href = '/panel/cliente/mensajes';
         }
     }
 }
@@ -223,7 +220,7 @@ document.getElementById('btnContacto')?.addEventListener('click', async function
         if (modalEl) {
             const btnVerMensajes = document.getElementById('btnIrAPerfilMensajes');
             if (btnVerMensajes) {
-                btnVerMensajes.href = `/panel/cliente/${sesion.id}/mensajes`;
+                btnVerMensajes.href = '/panel/cliente/mensajes';
             }
             const modalInst = bootstrap.Modal.getOrCreateInstance(modalEl);
             modalInst.show();

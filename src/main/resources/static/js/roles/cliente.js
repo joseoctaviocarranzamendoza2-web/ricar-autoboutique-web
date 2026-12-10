@@ -77,7 +77,7 @@ window.addEventListener('popstate', (e) => {
 
 async function cargarPerfilCliente() {
     try {
-        const respuesta = await fetch(`${API.usuarios}/${sesion.id}`);
+        const respuesta = await fetch(`${API.usuarios}/perfil`);
         if (!respuesta.ok) throw new Error(`No se pudo cargar el perfil (${respuesta.status}).`);
         const perfil = await respuesta.json();
         ['nombres', 'apellidos', 'email', 'telefono', 'ciudad', 'fechaRegistro'].forEach(campo => {
@@ -162,7 +162,7 @@ function iniciarEdicion() {
             return;
         }
         try {
-            const resp = await fetch(`${API.usuarios}/${sesion.id}`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ nombres, apellidos, email, telefono, ciudad }) });
+            const resp = await fetch(`${API.usuarios}/perfil`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ nombres, apellidos, email, telefono, ciudad }) });
             if (!resp.ok) {
                 const data = resp.headers.get('content-type')?.includes('application/json') ? await resp.json() : {};
                 const mensaje = data.fieldErrors ? Object.values(data.fieldErrors)[0] : data.error;
@@ -204,7 +204,7 @@ function iniciarEdicion() {
 // Carga las compras del cliente desde la API y renderiza historiales
 async function cargarCompras() {
     try {
-        const resp = await fetch(`${API.compras}?usuario=${sesion.id}`);
+        const resp = await fetch(`${API.compras}/mias`);
         if (!resp.ok) return;
         const compras = await resp.json();
         renderCompras(compras);
@@ -253,7 +253,7 @@ function renderCompras(compras) {
 // Carga las citas del cliente y actualiza la UI correspondiente
 async function cargarCitas() {
     try {
-        const resp = await fetch(`${API.citas}?usuario=${sesion.id}`);
+        const resp = await fetch(`${API.citas}/mias`);
         if (!resp.ok) return;
         const citas = await resp.json();
         _citasCache = citas;
@@ -536,7 +536,7 @@ function iniciarSincronizacionUrl() {
             const tabId = e.target.getAttribute('data-bs-target').replace('#', '');
             const segmento = mapaTabUrl[tabId];
             if (segmento) {
-                const nuevaUrl = `/panel/cliente/${sesion.id}/${segmento}`;
+                const nuevaUrl = `/panel/cliente/${segmento}`;
                 history.pushState({ tab: tabId }, '', nuevaUrl);
             }
             if (tabId === 'tab-mensajes') {
@@ -572,7 +572,7 @@ async function cargarMisMensajesCliente() {
     if (!cont) return;
 
     try {
-        const resp = await fetch(`/api/mensajes/usuario/${sesion.id}?page=0&size=50`);
+        const resp = await fetch('/api/mensajes/mios?page=0&size=50');
         if (!resp.ok) throw new Error('Error al cargar mensajes');
         const data = await resp.json();
         const lista = data.content || [];

@@ -6,7 +6,6 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.CookieValue;
 import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
 
 @Controller
 // Clase de controlador para manejar las rutas y vistas del panel de administración.
@@ -22,106 +21,106 @@ public class PaginaAdministradorController {
 
     // ---- Navbar: páginas públicas con contexto de sesión ----
 
-    @GetMapping("/inicio/administrador/{id}")
-    public String inicio(@PathVariable Long id, Authentication auth) {
-        sesionValidator.validarAcceso(auth, ROL, id);
+    @GetMapping("/inicio/administrador")
+    public String inicio(Authentication auth) {
+        sesionValidator.validarAcceso(auth, ROL);
         return "navbar/inicio";
     }
 
-    @GetMapping({"/servicios/administrador/{id}", "/servicios/administrador/{id}/catalogo"})
-    public String servicios(@PathVariable Long id, Authentication auth) {
-        sesionValidator.validarAcceso(auth, ROL, id);
+    @GetMapping({"/servicios/administrador", "/servicios/administrador/catalogo"})
+    public String servicios(Authentication auth) {
+        sesionValidator.validarAcceso(auth, ROL);
         return "navbar/servicios";
     }
 
-    @GetMapping({"/productos/administrador/{id}", "/productos/administrador/{id}/catalogo"})
-    public String productos(@PathVariable Long id, Authentication auth) {
-        sesionValidator.validarAcceso(auth, ROL, id);
+    @GetMapping({"/productos/administrador", "/productos/administrador/catalogo"})
+    public String productos(Authentication auth) {
+        sesionValidator.validarAcceso(auth, ROL);
         return "navbar/productos";
     }
 
-    @GetMapping({"/nosotros/administrador/{id}", "/nosotros/administrador/{id}/trayectoria"})
-    public String nosotros(@PathVariable Long id, Authentication auth) {
-        sesionValidator.validarAcceso(auth, ROL, id);
+    @GetMapping({"/nosotros/administrador", "/nosotros/administrador/trayectoria"})
+    public String nosotros(Authentication auth) {
+        sesionValidator.validarAcceso(auth, ROL);
         return "navbar/nosotros";
     }
 
-    @GetMapping({"/contacto/administrador/{id}", "/contacto/administrador/{id}/canales"})
-    public String contacto(@PathVariable Long id, Authentication auth) {
-        sesionValidator.validarAcceso(auth, ROL, id);
+    @GetMapping({"/contacto/administrador", "/contacto/administrador/canales"})
+    public String contacto(Authentication auth) {
+        sesionValidator.validarAcceso(auth, ROL);
         return "navbar/contacto";
     }
 
-    @GetMapping("/terminos-y-condiciones/administrador/{id}")
-    public String terminosYCondiciones(@PathVariable Long id, Authentication auth) {
-        sesionValidator.validarAcceso(auth, ROL, id);
+    @GetMapping("/terminos-y-condiciones/administrador")
+    public String terminosYCondiciones(Authentication auth) {
+        sesionValidator.validarAcceso(auth, ROL);
         return "navbar/terminos";
     }
 
-    @GetMapping("/politica-de-privacidad/administrador/{id}")
-    public String politicaDePrivacidad(@PathVariable Long id, Authentication auth) {
-        sesionValidator.validarAcceso(auth, ROL, id);
+    @GetMapping("/politica-de-privacidad/administrador")
+    public String politicaDePrivacidad(Authentication auth) {
+        sesionValidator.validarAcceso(auth, ROL);
         return "navbar/privacidad";
     }
 
     // ---- Sidebar: panel del administrador ----
 
     // Ruta raíz del panel: redirige a la última sección guardada si existe en cookie, o a citas por defecto
-    @GetMapping("/administrador/{id}")
-    public String panel(@PathVariable Long id, @CookieValue(value = "ultimaSeccionAdmin", required = false) String ultimaSeccion, Authentication auth) {
-        sesionValidator.validarAcceso(auth, ROL, id);
+    @GetMapping("/administrador")
+    public String panel(@CookieValue(value = "ultimaSeccionAdmin", required = false) String ultimaSeccion, Authentication auth) {
+        sesionValidator.validarAcceso(auth, ROL);
         if ("productos".equals(ultimaSeccion)) {
-            return "redirect:/panel/administrador/" + id + "/catalogo/productos";
+            return "redirect:/panel/administrador/catalogo/productos";
         } else if ("servicios".equals(ultimaSeccion)) {
-            return "redirect:/panel/administrador/" + id + "/catalogo/servicios";
+            return "redirect:/panel/administrador/catalogo/servicios";
         } else if ("categorias".equals(ultimaSeccion)) {
-            return "redirect:/panel/administrador/" + id + "/catalogo/categorias";
+            return "redirect:/panel/administrador/catalogo/categorias";
         } else if ("clientes".equals(ultimaSeccion)) {
-            return "redirect:/panel/administrador/" + id + "/gestion/clientes";
+            return "redirect:/panel/administrador/gestion/clientes";
         } else if ("mensajes".equals(ultimaSeccion)) {
-            return "redirect:/panel/administrador/" + id + "/gestion/mensajes";
+            return "redirect:/panel/administrador/gestion/mensajes";
         }
-        return "redirect:/panel/administrador/" + id + "/reservas/citas";
+        return "redirect:/panel/administrador/reservas/citas";
     }
 
-    @GetMapping("/panel/administrador/{id}/reservas/citas")
-    public String panelCitas(@PathVariable Long id, Authentication auth, Model model) {
-        sesionValidator.validarAcceso(auth, ROL, id);
+    @GetMapping("/panel/administrador/reservas/citas")
+    public String panelCitas(Authentication auth, Model model) {
+        sesionValidator.validarAcceso(auth, ROL);
         model.addAttribute("seccionActiva", "citas");
         return "roles/administrador";
     }
 
-    @GetMapping("/panel/administrador/{id}/catalogo/productos")
-    public String panelProductos(@PathVariable Long id, Authentication auth, Model model) {
-        sesionValidator.validarAcceso(auth, ROL, id);
+    @GetMapping("/panel/administrador/catalogo/productos")
+    public String panelProductos(Authentication auth, Model model) {
+        sesionValidator.validarAcceso(auth, ROL);
         model.addAttribute("seccionActiva", "productos");
         return "roles/administrador";
     }
 
-    @GetMapping("/panel/administrador/{id}/catalogo/servicios")
-    public String panelServicios(@PathVariable Long id, Authentication auth, Model model) {
-        sesionValidator.validarAcceso(auth, ROL, id);
+    @GetMapping("/panel/administrador/catalogo/servicios")
+    public String panelServicios(Authentication auth, Model model) {
+        sesionValidator.validarAcceso(auth, ROL);
         model.addAttribute("seccionActiva", "servicios");
         return "roles/administrador";
     }
 
-    @GetMapping("/panel/administrador/{id}/catalogo/categorias")
-    public String panelCategorias(@PathVariable Long id, Authentication auth, Model model) {
-        sesionValidator.validarAcceso(auth, ROL, id);
+    @GetMapping("/panel/administrador/catalogo/categorias")
+    public String panelCategorias(Authentication auth, Model model) {
+        sesionValidator.validarAcceso(auth, ROL);
         model.addAttribute("seccionActiva", "categorias");
         return "roles/administrador";
     }
 
-    @GetMapping("/panel/administrador/{id}/gestion/clientes")
-    public String panelClientes(@PathVariable Long id, Authentication auth, Model model) {
-        sesionValidator.validarAcceso(auth, ROL, id);
+    @GetMapping("/panel/administrador/gestion/clientes")
+    public String panelClientes(Authentication auth, Model model) {
+        sesionValidator.validarAcceso(auth, ROL);
         model.addAttribute("seccionActiva", "clientes");
         return "roles/administrador";
     }
 
-    @GetMapping("/panel/administrador/{id}/gestion/mensajes")
-    public String panelMensajes(@PathVariable Long id, Authentication auth, Model model) {
-        sesionValidator.validarAcceso(auth, ROL, id);
+    @GetMapping("/panel/administrador/gestion/mensajes")
+    public String panelMensajes(Authentication auth, Model model) {
+        sesionValidator.validarAcceso(auth, ROL);
         model.addAttribute("seccionActiva", "mensajes");
         return "roles/administrador";
     }

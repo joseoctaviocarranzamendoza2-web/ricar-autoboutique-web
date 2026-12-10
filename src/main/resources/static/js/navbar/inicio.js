@@ -10,7 +10,7 @@ function obtenerUsuarioLogueado() {
 // Solicita comentario existente por id de usuario desde la API
 async function obtenerComentarioPorUsuario(idUsuario) {
     try {
-        const resp = await fetch(`/api/comentarios/usuario/${idUsuario}`);
+        const resp = await fetch('/api/comentarios/mio');
         if (!resp.ok) return null;
         return await resp.json();
     } catch (err) {
@@ -466,7 +466,7 @@ document.getElementById('btnEnviarComentario')?.addEventListener('click', async 
     try {
         const comentarioData = { texto, vehiculo, estrellas: estrellaSeleccionada };
         const existente = await obtenerComentarioPorUsuario(sesion.id);
-        const url = existente ? `/api/comentarios/usuario/${sesion.id}` : '/api/comentarios';
+        const url = existente ? '/api/comentarios/mio' : '/api/comentarios';
         const method = existente ? 'PUT' : 'POST';
         const resp = await fetch(url, { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(comentarioData) });
         if (!resp.ok) {
@@ -534,7 +534,7 @@ function eliminarTarjetaComentario(usuarioId) {
 async function eliminarComentario() {
     const sesion = obtenerSesion();
     if (!sesion) return;
-    const resp = await fetch(`/api/comentarios/usuario/${sesion.id}`, { method: 'DELETE' });
+    const resp = await fetch('/api/comentarios/mio', { method: 'DELETE' });
     if (!resp.ok) {
         const error = await resp.json().catch(() => ({}));
         mostrarToastExito(error.error || 'No se pudo eliminar el comentario.');
@@ -627,8 +627,8 @@ function obtenerIconoServicioInicio(nombre) {
 
 function obtenerRutaServiciosInicio() {
     const sesion = typeof obtenerSesion === 'function' ? obtenerSesion() : null;
-    if (sesion && sesion.rol && sesion.id != null) {
-        return `/servicios/${encodeURIComponent(sesion.rol)}/${encodeURIComponent(sesion.id)}`;
+    if (sesion && sesion.rol) {
+        return `/servicios/${encodeURIComponent(sesion.rol)}`;
     }
     return '/servicios';
 }
@@ -783,8 +783,8 @@ function renderizarProductosDestacados(productos, grid) {
     };
 
     const sesionActual = typeof obtenerSesion === 'function' ? obtenerSesion() : null;
-    const rutaBaseProductos = (sesionActual && sesionActual.rol && sesionActual.id != null)
-        ? `/productos/${encodeURIComponent(sesionActual.rol)}/${encodeURIComponent(sesionActual.id)}`
+    const rutaBaseProductos = (sesionActual && sesionActual.rol)
+        ? `/productos/${encodeURIComponent(sesionActual.rol)}`
         : '/productos';
 
     grid.innerHTML = productos.map(p => {

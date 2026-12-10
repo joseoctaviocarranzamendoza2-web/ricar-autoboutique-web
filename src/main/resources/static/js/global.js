@@ -262,7 +262,7 @@ function actualizarNavbar() {
 // Redirige al panel de cliente del usuario en sesión
 function irAPerfil() {
     const sesion = obtenerSesion();
-    window.location.href = `/cliente/${sesion.id}`;
+    window.location.href = '/cliente';
 }
 
 // Redirige al panel de administración del usuario en sesión respetando la última sección guardada
@@ -282,9 +282,9 @@ function irAAdministracion() {
         'mensajes': 'gestion/mensajes'
     };
     if (ultima && MAPA[ultima]) {
-        window.location.href = `/panel/administrador/${sesion.id}/${MAPA[ultima]}`;
+        window.location.href = `/panel/administrador/${MAPA[ultima]}`;
     } else {
-        window.location.href = `/administrador/${sesion.id}`;
+        window.location.href = '/administrador';
     }
 }
 
@@ -302,9 +302,9 @@ function irAGestion() {
         'reportes': 'analisis/reportes'
     };
     if (ultima && MAPA[ultima]) {
-        window.location.href = `/panel/gerente/${sesion.id}/${MAPA[ultima]}`;
+        window.location.href = `/panel/gerente/${MAPA[ultima]}`;
     } else {
-        window.location.href = `/gerente/${sesion.id}`;
+        window.location.href = '/gerente';
     }
 }
 
@@ -313,15 +313,15 @@ function actualizarEnlacesContextoSesion(sesion) {
     document.querySelectorAll('a[data-ruta-sesion]').forEach(enlace => {
         const rutaBase = enlace.dataset.rutaSesion;
         if (!rutaBase) return;
-        enlace.setAttribute('href', (sesion && sesion.rol && sesion.id) ? `${rutaBase}/${sesion.rol}/${sesion.id}` : rutaBase);
+        enlace.setAttribute('href', (sesion && sesion.rol) ? `${rutaBase}/${sesion.rol}` : rutaBase);
     });
 }
 
 function navegarConParametro(url, query = '') {
     const sesion = obtenerSesion();
     const sufijo = query ? (query.startsWith('?') ? query : `?${query}`) : '';
-    if (sesion && sesion.rol && sesion.id != null) {
-        window.location.href = `${url}/${sesion.rol}/${sesion.id}${sufijo}`;
+    if (sesion && sesion.rol) {
+        window.location.href = `${url}/${sesion.rol}${sufijo}`;
     } else {
         window.location.href = `${url}${sufijo}`;
     }
@@ -397,8 +397,8 @@ function inicializarNavegacionSeccionesCarrusel() {
 
             event.preventDefault();
             const sesion = obtenerSesion();
-            const contexto = sesion && sesion.rol && sesion.id != null
-                ? `/${encodeURIComponent(sesion.rol)}/${encodeURIComponent(sesion.id)}`
+            const contexto = sesion && sesion.rol
+                ? `/${encodeURIComponent(sesion.rol)}`
                 : '';
             const destino = `${ruta}${contexto}/${seccion}`;
 
@@ -498,19 +498,19 @@ function cambiarRolDirecto(nuevoRol) {
     if (m2) m2.hide();
     const path = window.location.pathname;
     if (path.startsWith('/productos')) {
-        window.location.href = `/productos/${nuevoRol}/${sesion.id}`;
+        window.location.href = `/productos/${nuevoRol}`;
     } else if (path.startsWith('/servicios')) {
-        window.location.href = `/servicios/${nuevoRol}/${sesion.id}`;
+        window.location.href = `/servicios/${nuevoRol}`;
     } else if (path.startsWith('/inicio')) {
-        window.location.href = `/inicio/${nuevoRol}/${sesion.id}`;
+        window.location.href = `/inicio/${nuevoRol}`;
     } else if (path.startsWith('/nosotros')) {
-        window.location.href = `/nosotros/${nuevoRol}/${sesion.id}`;
+        window.location.href = `/nosotros/${nuevoRol}`;
     } else if (path.startsWith('/contacto')) {
-        window.location.href = `/contacto/${nuevoRol}/${sesion.id}`;
+        window.location.href = `/contacto/${nuevoRol}`;
     } else if (nuevoRol === 'cliente') {
-        window.location.href = `/cliente/${sesion.id}`;
+        window.location.href = '/cliente';
     } else {
-        window.location.href = `/${nuevoRol}/${sesion.id}`;
+        window.location.href = `/${nuevoRol}`;
     }
 }
 
@@ -1295,7 +1295,7 @@ async function manejarLogin() {
         if (esAdmin || esGerente || roles.length > 1) {
             destino = '/rol';
         } else {
-            destino = `/cliente/${usuario.id}`;
+            destino = '/cliente';
         }
         setTimeout(() => {
             bootstrap.Modal.getInstance(document.getElementById('modalLogin'))?.hide();

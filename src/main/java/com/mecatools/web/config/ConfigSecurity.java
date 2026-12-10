@@ -130,11 +130,12 @@ public class ConfigSecurity {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(HttpMethod.POST, "/api/usuarios/registro", "/api/usuarios/apelar", "/api/auth/refresh", "/api/usuarios/refresh").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/usuarios/estado-cuenta", "/api/usuarios/verificar-email").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/comentarios/mio").authenticated()
                         .requestMatchers(HttpMethod.GET, "/api/productos", "/api/productos/**",
                                 "/api/servicios", "/api/servicios/**",
                                 "/api/categorias", "/api/categorias/**",
                                 "/api/comentarios", "/api/comentarios/**").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/api/usuarios/roles-disponibles").authenticated()
+                        .requestMatchers(HttpMethod.GET, "/api/usuarios/roles-disponibles", "/api/usuarios/perfil").authenticated()
                         .requestMatchers(HttpMethod.GET, "/api/usuarios", "/api/usuarios/**").hasAnyAuthority("administrador", "gerente")
                         .requestMatchers(HttpMethod.PUT, "/api/usuarios", "/api/usuarios/**").hasAnyAuthority("administrador", "cliente", "gerente")
                         .requestMatchers(HttpMethod.PATCH, "/api/usuarios", "/api/usuarios/**").hasAnyAuthority("administrador", "gerente")
@@ -202,20 +203,18 @@ public class ConfigSecurity {
                         // Selección de rol: pública para que funcione aunque la sesión HTTP haya
                         // expirado. La autenticación real la gestiona rol.js via sessionStorage.
                         .requestMatchers("/setupRole", "/rol", "/seleccionar-rol").permitAll()
-                        // Páginas del navbar con sesión: /inicio/{rol}/{id}, /servicios/{rol}/{id},
-                        // etc.
-                        .requestMatchers("/*/cliente/**").hasAuthority("cliente")
-                        .requestMatchers("/*/administrador/**").hasAuthority("administrador")
-                        .requestMatchers("/*/gerente/**").hasAuthority("gerente")
-                        // Paneles por rol: /panel/{rol}/{id}/...
+                        // Páginas del navbar con sesión sin exponer ID de usuario: /inicio/{rol}, /servicios/{rol}, etc.
+                        .requestMatchers("/*/cliente", "/*/cliente/**").hasAuthority("cliente")
+                        .requestMatchers("/*/administrador", "/*/administrador/**").hasAuthority("administrador")
+                        .requestMatchers("/*/gerente", "/*/gerente/**").hasAuthority("gerente")
+                        // Paneles por rol: /panel/{rol}/...
                         .requestMatchers("/panel/cliente/**").hasAuthority("cliente")
                         .requestMatchers("/panel/administrador/**").hasAuthority("administrador")
                         .requestMatchers("/panel/gerente/**").hasAuthority("gerente")
-                        // Rutas de panel raíz sin prefijo /panel (ej. /cliente/{id},
-                        // /administrador/{id}, /gerente/{id})
-                        .requestMatchers("/cliente/**").hasAuthority("cliente")
-                        .requestMatchers("/administrador/**").hasAuthority("administrador")
-                        .requestMatchers("/gerente/**").hasAuthority("gerente")
+                        // Rutas de panel raíz sin prefijo /panel ni ID de usuario (ej. /cliente, /administrador, /gerente)
+                        .requestMatchers("/cliente", "/cliente/**").hasAuthority("cliente")
+                        .requestMatchers("/administrador", "/administrador/**").hasAuthority("administrador")
+                        .requestMatchers("/gerente", "/gerente/**").hasAuthority("gerente")
                         // Cualquier otra petición requiere sesión iniciada
                         .anyRequest().authenticated())
                 .formLogin(form -> form

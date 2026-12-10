@@ -13,7 +13,7 @@
     <!-- global.css: Estilos compartidos entre páginas públicas -->
     <link th:href="@{/css/global.css(v='6.56')}" rel="stylesheet">
     <!-- productos.css: Estilos específicos del catálogo (filtros, grid, cards) -->
-    <link th:href="@{/css/navbar/productos.css(v='1.6')}" rel="stylesheet">
+    <link th:href="@{/css/navbar/productos.css(v='3.4')}" rel="stylesheet">
     <!-- Favicon del sitio -->
     <link rel="icon" th:href="@{/img/icono/icon.png}" type="image/png">
 </head>
@@ -110,26 +110,33 @@
                 </div>
                 <!-- Contenedor principal de filtros: Búsqueda, categorías y ordenamiento del catálogo de productos -->
                 <div class="productos-filtros mb-4">
-                    <div class="row g-3 align-items-center">
-                        <div class="col-12 col-md-4">
-                            <!-- Búsqueda de productos: input directo para filtrar resultados en tiempo real sin recargar la página -->
+                    <div class="row g-3 align-items-start">
+                        <div class="col-12 col-md-6">
                             <div class="input-busqueda">
-                                <i class="bi bi-search"></i><input type="text" id="inputBusqueda" placeholder="Buscar producto..." oninput="filtrarProductos()">
+                                <input type="text" id="inputBusqueda" class="form-control" placeholder="Buscar producto..." oninput="filtrarProductos()" aria-label="Buscar producto">
+                            </div>
+                            <div class="productos-filtros-paginacion productos-filtros-paginacion-izquierda">
+                                <div id="paginacionProductos" class="d-flex align-items-center justify-content-start gap-1 flex-wrap"></div>
                             </div>
                         </div>
-                        <div class="col-12 col-md-8">
-                            <!-- Contenedor de categorías dinámicas: Rellenado desde productos.js con chips de filtro de categoría -->
-                            <div class="filtros-cats d-flex flex-wrap gap-2"></div>
+                        <div class="col-12 col-md-6">
+                            <div class="productos-filtros-selects">
+                                <div class="productos-filtro-select">
+                                    <select class="form-select" id="selectOrden" onchange="filtrarProductos()" aria-label="Ordenar productos">
+                                        <option value="default">Ordenar por defecto</option>
+                                        <option value="precio-asc">Precio: menor a mayor</option>
+                                        <option value="precio-desc">Precio: mayor a menor</option>
+                                        <option value="nombre">Nombre A–Z</option>
+                                    </select>
+                                </div>
+                                <div class="productos-filtro-select">
+                                    <select class="form-select" id="selectCategoria" onchange="cambiarCategoriaSeleccionada(this)" aria-label="Filtrar por categoría">
+                                        <option value="todos">Todas las categorías</option>
+                                    </select>
+                                    <small class="text-muted d-block mt-3" id="contadorProductos">Mostrando <strong>0</strong> productos</small>
+                                </div>
+                            </div>
                         </div>
-                    </div>
-                    <div class="d-flex align-items-center justify-content-between mt-3">
-                        <small class="text-muted" id="contadorProductos">Mostrando <strong>0</strong> productos</small>
-                        <select class="form-select form-select-sm w-auto" id="selectOrden" onchange="filtrarProductos()">
-                            <option value="default">Ordenar por defecto</option>
-                            <option value="precio-asc">Precio: menor a mayor</option>
-                            <option value="precio-desc">Precio: mayor a menor</option>
-                            <option value="nombre">Nombre A–Z</option>
-                        </select>
                     </div>
                 </div>
                 <!-- Grid dinámico de productos: Se rellena desde productos.js con tarjetas de producto según el filtro activo -->
@@ -210,9 +217,9 @@
     <div class="modal fade" id="modalCarrito" tabindex="-1" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered modal-lg modal-dialog-scrollable">
             <div class="modal-content">
-                <div class="modal-header" style="background:var(--azul);">
-                    <h5 class="modal-title text-white fw-bold"><i class="bi bi-cart3 me-2"></i>Mi Carrito</h5>
-                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                <div class="modal-header modal-carrito-header justify-content-center position-relative">
+                    <h5 class="modal-title text-white d-flex align-items-center" id="tituloModalCarrito"><i class="bi bi-cart3 me-2"></i>Mi Carrito</h5>
+                    <button type="button" class="btn-close btn-close-white position-absolute end-0 me-3" data-bs-dismiss="modal" aria-label="Cerrar"></button>
                 </div>
                 <div class="modal-body p-0">
                     <!-- Lista de productos agregados al carrito: Se llena desde productos.js y permite eliminar o ajustar cantidades -->
@@ -220,10 +227,10 @@
                         <table class="table mb-0">
                             <thead class="table-light">
                                 <tr>
-                                    <th>Producto</th>
-                                    <th>Precio</th>
-                                    <th>Cantidad</th>
-                                    <th>Subtotal</th>
+                                    <th class="modal-carrito-label">Producto</th>
+                                    <th class="modal-carrito-label">Precio</th>
+                                    <th class="modal-carrito-label">Cantidad</th>
+                                    <th class="modal-carrito-label">Subtotal</th>
                                     <th></th>
                                 </tr>
                             </thead>
@@ -231,31 +238,32 @@
                         </table>
                     </div>
                 </div>
-                <div class="modal-footer justify-content-between align-items-center">
+                <div class="modal-footer modal-carrito-footer justify-content-between align-items-center">
                     <div>
                         <div id="alertaCompra" class="alert d-none py-2 mb-0"></div>
                         <strong>Total: <span id="carrito-total">S/ 0.00</span></strong>
                     </div>
                     <div class="d-flex gap-2">
-                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Seguir comprando</button>
-                        <button type="button" class="btn btn-primary fw-semibold" id="btnConfirmarCompra" onclick="confirmarCompra()"><i class="bi bi-check-circle me-2"></i>Confirmar Compra</button>
+                        <button type="button" class="btn btn-carrito-cancelar" data-bs-dismiss="modal">Seguir comprando</button>
+                        <button type="button" class="btn btn-carrito-confirmar" id="btnConfirmarCompra" onclick="confirmarCompra()"><i class="bi bi-check-circle me-2"></i>Confirmar Compra</button>
                     </div>
                 </div>
             </div>
         </div>
     </div>
     <!-- Botón flotante del carrito: Acceso rápido al carrito desde cualquier punto de la página pública -->
-    <button onclick="abrirCarrito()" id="btn-carrito" class="btn btn-primary fw-semibold" style="position:fixed;bottom:2rem;right:2rem;z-index:999;border-radius:50px; box-shadow:0 4px 16px rgba(0,0,0,.2);">
-        <i class="bi bi-cart3 me-1"></i>Carrito
-        <span id="carrito-badge" class="badge bg-danger ms-1"></span>
+    <button onclick="abrirCarrito()" id="btn-carrito" class="btn btn-carrito-fijo fw-semibold">
+        <i class="bi bi-cart3" aria-hidden="true"></i>
+        <span class="btn-carrito-texto">Carrito</span>
+        <span id="carrito-badge" class="carrito-badge"></span>
     </button>
     <!-- Footer fragment insertado para incluir el pie de página compartido con enlaces y datos de contacto -->
     <div th:replace="~{fragments/footer :: footer}"></div>
     <!-- Bootstrap 5.3.3 JS Bundle CDN: Habilita modales, dropdowns y tooltips usados en la navegación pública -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <!-- global.js: Scripts compartidos de interacción general, validación de formularios y comportamientos de navbar -->
-    <script th:src="@{/js/global.js(v='5.6')}"></script>
+    <script th:src="@{/js/global.js(v='5.7')}"></script>
     <!-- productos.js: Lógica de comportamiento específica de la página de productos -->
-    <script th:src="@{/js/navbar/productos.js(v='1.8')}"></script>
+    <script th:src="@{/js/navbar/productos.js(v='2.5')}"></script>
 </body>
 </html>

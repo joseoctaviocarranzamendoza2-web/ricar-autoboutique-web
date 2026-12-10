@@ -141,7 +141,7 @@ function mostrarSeccion(nombre, link) {
     const sesion = obtenerSesion();
     const segmento = MAPA_SECCION_URL[nombre];
     if (sesion && segmento) {
-        history.pushState({ seccion: nombre }, '', `/panel/gerente/${sesion.id}/${segmento}`);
+        history.pushState({ seccion: nombre }, '', `/panel/gerente/${segmento}`);
     }
     try {
         localStorage.setItem('ultimaSeccionGerente', nombre);
@@ -1769,7 +1769,7 @@ async function guardarEdicionDatos() {
         return;
     }
     try {
-        const resp = await fetch(`/api/usuarios/${sesion.id}`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ nombres, apellidos, telefono, ciudad }) });
+        const resp = await fetch('/api/usuarios/perfil', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ nombres, apellidos, telefono, ciudad }) });
         if (!resp.ok) {
             const data = resp.headers.get('content-type')?.includes('application/json') ? await resp.json() : {};
             if (data.fieldErrors) {

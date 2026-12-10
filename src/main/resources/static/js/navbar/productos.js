@@ -5,6 +5,8 @@ let productoActualId = null;
 let carrito = [];
 let _productosDB = [];
 let _categoriasDB = [];
+const PRODUCTOS_POR_PAGINA = 12;
+let paginaProductosActual = 1;
 let metodoPagoSeleccionado = null;
 
 // Inicialización: Restaura carrito cacheado, carga categorías, productos y abre modal si viene de inicio
@@ -12,6 +14,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     carrito = cargarCarritoDesdeCache();
     actualizarBadgeCarrito();
     await cargarCategoriasFiltro();
+    inicializarSelectsProductos();
     await cargarProductosDesdeDB();
     abrirProductoDesdeNavegacion();
 });
@@ -88,30 +91,40 @@ function sincronizarCarritoConCatalogo() {
     actualizarBadgeCarrito();
 }
 
-// Solicita las categorías al backend y renderiza los botones de filtro
+// Solicita las categorías al backend y renderiza las opciones del selector
 async function cargarCategoriasFiltro() {
     try {
         const resp = await fetch('/api/categorias');
         _categoriasDB = await resp.json();
-        renderBotonesCategoria();
+        renderOpcionesCategoria();
     } catch (e) {
         console.error('Error cargando categorias:', e);
     }
 }
 
-// Renderiza botones de categoría con iconos heurísticos
-function renderBotonesCategoria() {
-    const cont = document.querySelector('.filtros-cats');
-    if (!cont) return;
-    const iconos = { 'herramienta': 'bi-wrench-adjustable', 'repuesto': 'bi-cpu', 'aceite': 'bi-droplet-half', 'perno': 'bi-nut', 'filtro': 'bi-funnel' };
-    let html = `<button class="btn-cat activo" data-cat="todos" onclick="cambiarCat(this)"><i class="bi bi-grid-fill me-1"></i>Todos</button>`;
+// Renderiza las categorías disponibles en el selector personalizado
+function renderOpcionesCategoria() {
+    const select = document.getElementById('selectCategoria');
+    if (!select) return;
+    select.innerHTML = '';
+    const todos = document.createElement('option');
+    todos.value = 'todos';
+    todos.textContent = 'Todas las categorías';
+    select.appendChild(todos);
     _categoriasDB.forEach(c => {
-        const key = c.nombre.toLowerCase();
-        const iconKey = Object.keys(iconos).find(k => key.includes(k));
-        const icono = iconKey ? iconos[iconKey] : 'bi-tag';
-        html += `<button class="btn-cat" data-cat="${c.id}" onclick="cambiarCat(this)"><i class="bi ${icono} me-1"></i>${c.nombre}</button>`;
+        const opcion = document.createElement('option');
+        opcion.value = String(c.id);
+        opcion.textContent = c.nombre;
+        select.appendChild(opcion);
     });
-    cont.innerHTML = html;
+    select.value = 'todos';
+}
+
+// Inicializa los dos selects con el mismo componente personalizado del modal de cita
+function inicializarSelectsProductos() {
+    if (typeof iniciarSelectPersonalizado !== 'function') return;
+    iniciarSelectPersonalizado('selectOrden', { portal: true, portalOwner: 'productos' });
+    iniciarSelectPersonalizado('selectCategoria', { portal: true, portalOwner: 'productos' });
 }
 
 // Genera una fila de estado uniforme con el icono pegado y alineado verticalmente al texto
@@ -150,41 +163,45 @@ function renderizarProductos(productos) {
         const catId = p.categoria?.id ? String(p.categoria.id) : 'sin-categoria';
         const catNombre = p.categoria?.nombre || 'Sin categoría';
         const nombreLower = p.nombre.toLowerCase();
-        const imagen = p.imagen ? `<img src="${p.imagen}" alt="${p.nombre}" style="width:100%;height:100%;object-fit:cover;">` : `<i class="bi bi-box-seam" style="font-size:3rem;color:#adb5bd;"></i>`;
-        const badgeMap = { 'Nuevo': 'badge-prod nuevo', 'Oferta': 'badge-prod oferta', 'Popular': 'badge-prod popular' };
-        const badgeHtml = p.etiqueta && badgeMap[p.etiqueta] ? `<span class="${badgeMap[p.etiqueta]}">${p.etiqueta}</span>` : (p.stock <= 5 ? `<span class="badge-prod" style="background:#dc3545;">Stock bajo</span>` : '');
+        const imagen = p.imagen
+            ? `<img src="${escapeHtml(p.imagen)}" alt="${escapeHtml(p.nombre)}">`
+            : '<i class="bi bi-box-seam" aria-hidden="true"></i>';
+        const badgeHtml = p.etiqueta
+            ? `<span class="badge-producto ${p.etiqueta === 'Nuevo' ? 'badge-nuevo' : p.etiqueta === 'Oferta' ? 'badge-oferta' : ''}">${escapeHtml(p.etiqueta)}</span>`
+            : (p.stock <= 5 ? '<span class="badge-producto badge-stock">Stock bajo</span>' : '');
         const nombreEsc = p.nombre.replace(/'/g, "\\'").replace(/"/g, '&quot;');
         const descEsc = (p.descripcion || 'Sin descripción disponible.').replace(/'/g, "\\'").replace(/"/g, '&quot;');
         const imgSrc = p.imagen || '';
         const precio = `S/ ${p.precio.toFixed(2)}`;
-        return `<div class="col-12 col-md-4 col-lg-3 prod-item" data-cat="${catId}" data-nombre="${nombreLower}" data-precio="${p.precio}" data-id="${p.id}">
-            <div class="card-prod h-100">
-                <div class="card-prod-img">${imagen}${badgeHtml}</div>
-                <div class="card-prod-body">
-                    <span class="prod-cat">${catNombre}</span>
-                    <h6 class="prod-nombre">${p.nombre}</h6>
-                    <div class="prod-footer">
-                        <span class="prod-precio">${precio}</span>
+        return `<div class="col-12 col-sm-6 col-lg-3 prod-item" data-cat="${catId}" data-nombre="${nombreLower}" data-precio="${p.precio}" data-id="${p.id}">
+            <div class="card-producto h-100 d-flex flex-column">
+                <div class="card-producto-img">${imagen}${badgeHtml}</div>
+                <div class="card-producto-body d-flex flex-column flex-grow-1">
+                    <span class="card-producto-cat"><i class="bi bi-tag-fill" aria-hidden="true"></i><span>${escapeHtml(catNombre)}</span></span>
+                    <div class="card-producto-detalles">
+                        <h6 class="card-producto-titulo">${escapeHtml(p.nombre)}</h6>
+                        <span class="card-producto-precio">${precio}</span>
+                    </div>
+                    <div class="card-producto-acciones">
                         <button class="btn-prod-add" data-bs-toggle="modal" data-bs-target="#modalProductoDetalle" onclick="verDetalle(${p.id}, '${nombreEsc}', '${precio}', '${catNombre}', '${imgSrc}', '${descEsc}')"><i class="bi bi-eye me-1"></i>Ver</button>
                     </div>
                 </div>
             </div>
         </div>`;
     }).join('');
-    document.getElementById('contadorProductos').innerHTML = `Mostrando <strong>${productos.length}</strong> producto${productos.length !== 1 ? 's' : ''}`;
-    document.getElementById('sinResultados')?.classList.add('d-none');
+    filtrarProductos(true);
 }
 
-// Cambia la categoría activa y filtra la vista
-function cambiarCat(btn) {
-    document.querySelectorAll('.btn-cat').forEach(b => b.classList.remove('activo'));
-    btn.classList.add('activo');
-    catActual = btn.dataset.cat;
+// Cambia la categoría activa desde el selector personalizado
+function cambiarCategoriaSeleccionada(select) {
+    catActual = select.value || 'todos';
+    paginaProductosActual = 1;
     filtrarProductos();
 }
 
 // Filtra y ordena los productos mostrados según búsqueda, categoría y criterio
-function filtrarProductos() {
+function filtrarProductos(resetearPagina = true) {
+    if (resetearPagina) paginaProductosActual = 1;
     const busqueda = (document.getElementById('inputBusqueda')?.value || '').toLowerCase().trim();
     const orden = document.getElementById('selectOrden')?.value || 'default';
     const items = Array.from(document.querySelectorAll('.prod-item'));
@@ -201,17 +218,55 @@ function filtrarProductos() {
     if (orden === 'precio-desc') visiblesArr.sort((a, b) => +b.dataset.precio - +a.dataset.precio);
     if (orden === 'nombre') visiblesArr.sort((a, b) => a.dataset.nombre.localeCompare(b.dataset.nombre));
     visiblesArr.forEach(item => grid.appendChild(item));
+    const totalPaginas = Math.max(1, Math.ceil(visiblesArr.length / PRODUCTOS_POR_PAGINA));
+    if (paginaProductosActual > totalPaginas) paginaProductosActual = totalPaginas;
+    if (paginaProductosActual < 1) paginaProductosActual = 1;
+    const inicio = (paginaProductosActual - 1) * PRODUCTOS_POR_PAGINA;
+    const fin = inicio + PRODUCTOS_POR_PAGINA;
+    visiblesArr.forEach((item, indice) => {
+        item.style.display = indice >= inicio && indice < fin ? '' : 'none';
+    });
     document.getElementById('contadorProductos').innerHTML = `Mostrando <strong>${visibles}</strong> producto${visibles !== 1 ? 's' : ''}`;
     document.getElementById('sinResultados')?.classList.toggle('d-none', visibles > 0);
+    renderPaginacionProductos(visiblesArr.length);
+}
+
+// Renderiza la paginación numerada de productos
+function renderPaginacionProductos(totalProductos) {
+    const cont = document.getElementById('paginacionProductos');
+    if (!cont) return;
+    const totalPaginas = Math.max(1, Math.ceil(totalProductos / PRODUCTOS_POR_PAGINA));
+    if (totalProductos <= PRODUCTOS_POR_PAGINA) {
+        cont.innerHTML = '';
+        return;
+    }
+    let html = '';
+    for (let i = 1; i <= totalPaginas; i++) {
+        const activo = i === paginaProductosActual ? 'active' : '';
+        html += `<button type="button" class="btn-paginacion-productos ${activo}" onclick="irAPaginaProductos(${i})">${i}</button>`;
+    }
+    cont.innerHTML = html;
+}
+
+// Cambia a la página seleccionada y vuelve a aplicar filtros/orden
+function irAPaginaProductos(pagina) {
+    paginaProductosActual = pagina;
+    filtrarProductos(false);
 }
 
 // Restablece filtros y orden a sus valores por defecto
 function resetFiltros() {
     document.getElementById('inputBusqueda').value = '';
     catActual = 'todos';
-    document.querySelectorAll('.btn-cat').forEach(b => b.classList.remove('activo'));
-    document.querySelector('.btn-cat[data-cat="todos"]')?.classList.add('activo');
-    document.getElementById('selectOrden').value = 'default';
+    paginaProductosActual = 1;
+    const selectCategoria = document.getElementById('selectCategoria');
+    const selectOrden = document.getElementById('selectOrden');
+    if (selectCategoria) selectCategoria.value = 'todos';
+    if (selectOrden) selectOrden.value = 'default';
+    if (typeof sincronizarSelectPersonalizado === 'function') {
+        if (selectCategoria) sincronizarSelectPersonalizado(selectCategoria);
+        if (selectOrden) sincronizarSelectPersonalizado(selectOrden);
+    }
     filtrarProductos();
 }
 
@@ -354,7 +409,7 @@ function actualizarBadgeCarrito() {
         if (btn) {
             badge = document.createElement('span');
             badge.id = 'carrito-badge';
-            badge.className = 'badge bg-danger ms-1';
+            badge.className = 'carrito-badge';
             btn.appendChild(badge);
         }
     }

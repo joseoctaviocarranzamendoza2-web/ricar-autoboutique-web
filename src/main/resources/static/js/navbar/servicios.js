@@ -98,28 +98,16 @@ document.addEventListener('DOMContentLoaded', async () => {
     iniciarModalPersonalizado();
 });
 
-// Genera una fila de estado uniforme alineada verticalmente (icono + texto)
+// Genera una fila de estado uniforme con el icono pegado y alineado verticalmente al texto
 function crearFilaEstadoServicios(iconoClase, mensaje) {
-    return `
-    <div class="col-12 text-center py-4 text-muted">
-        <span class="d-inline-flex align-items-center justify-content-center gap-2">
-            <i class="bi ${iconoClase} lh-1" aria-hidden="true"></i>
-            <span>${mensaje}</span>
-        </span>
-    </div>`;
+    return `<div class="col-12 text-center py-4 text-muted"><span class="estado-catalogo-inline"><i class="bi ${iconoClase} estado-catalogo-icono" aria-hidden="true"></i>${mensaje}</span></div>`;
 }
 
 // Obtiene el catálogo de servicios activos desde la API y muestra un spinner mientras carga
 async function cargarServiciosDesdeDB() {
     const grid = document.getElementById('grid-servicios-catalogo');
     if (!grid) return;
-    grid.innerHTML = `
-    <div class="col-12 text-center py-4 text-muted">
-        <span class="d-inline-flex align-items-center justify-content-center gap-2">
-            <span class="spinner-border spinner-border-sm text-primary" aria-hidden="true"></span>
-            <span>Cargando servicios disponibles...</span>
-        </span>
-    </div>`;
+    grid.innerHTML = `<div class="col-12 text-center py-4 text-muted"><span class="estado-catalogo-inline"><span class="spinner-border spinner-border-sm text-primary estado-catalogo-spinner" aria-hidden="true"></span>Cargando servicios disponibles...</span></div>`;
     try {
         const resp = await fetch('/api/servicios/activos');
         if (!resp.ok) throw new Error('Error al cargar servicios');

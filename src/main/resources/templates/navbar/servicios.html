@@ -11,7 +11,7 @@
     <!-- Bootstrap Icons 1.11.3 CDN: Iconos usados en cards, badges y botones -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
     <!-- global.css: Estilos compartidos entre páginas públicas -->
-    <link th:href="@{/css/global.css(v='6.48')}" rel="stylesheet">
+    <link th:href="@{/css/global.css(v='6.53')}" rel="stylesheet">
     <!-- servicios.css: Estilos específicos del listado y grid de servicios -->
     <link th:href="@{/css/navbar/servicios.css(v='2.4')}" rel="stylesheet">
     <!-- Favicon del sitio -->
@@ -180,9 +180,8 @@
                 <!-- Catálogo de servicios dinámico: Servicios renderizados por servicios.js con cards interactivas -->
                 <div class="row g-4" id="grid-servicios-catalogo">
                     <div class="col-12 text-center py-4 text-muted">
-                        <span class="d-inline-flex align-items-center justify-content-center gap-2">
-                            <span class="spinner-border spinner-border-sm text-primary" aria-hidden="true"></span>
-                            <span>Cargando servicios disponibles...</span>
+                        <span class="estado-catalogo-inline">
+                            <span class="spinner-border spinner-border-sm text-primary estado-catalogo-spinner" aria-hidden="true"></span>Cargando servicios disponibles...
                         </span>
                     </div>
                 </div>
@@ -603,6 +602,6 @@
     <!-- global.js: Scripts compartidos de interacción general, validación de formularios y comportamientos de navbar -->
     <script th:src="@{/js/global.js(v='5.4')}"></script>
     <!-- servicios.js: Lógica de comportamiento específica de la página de servicios -->
-    <script th:src="@{/js/navbar/servicios.js(v='1.7')}"></script>
+    <script th:src="@{/js/navbar/servicios.js(v='1.8')}"></script>
 </body>
 </html>

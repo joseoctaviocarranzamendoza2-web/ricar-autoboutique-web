@@ -1150,7 +1150,52 @@
  * From Uiverse.io by PriyanshuGupta28 - https://uiverse.io/PriyanshuGupta28/swift-chipmunk-76
  * MIT License, Copyright (c) PriyanshuGupta28 (Priyanshu Gupta)
  */
-/* Selector de calificación por estrellas en el modal (dorado claro) */
+/* Botón principal del modal de comentarios: conserva los estados del botón de inicio de sesión */
+#modalComentario .modal-body {
+    padding-bottom: 1rem !important;
+}
+
+#modalComentario #comTexto {
+    height: 126px;
+}
+
+#modalComentario #btnEnviarComentario,
+#modalComentario #btnEliminarComentario {
+    font-size: 0.9rem;
+    line-height: 1.5;
+    border-width: 1.5px;
+}
+
+#modalComentario #btnEnviarComentario {
+    background-color: var(--celeste) !important;
+    border: 1.5px solid var(--celeste) !important;
+    color: #ffffff !important;
+    box-shadow: none !important;
+    outline: none !important;
+    border-radius: 8px;
+    transform: none !important;
+    transition: background-color .25s ease, border-color .25s ease;
+}
+
+#modalComentario #btnEnviarComentario:hover,
+#modalComentario #btnEnviarComentario:active {
+    background-color: var(--azul-oscuro) !important;
+    border-color: var(--azul-oscuro) !important;
+    color: #ffffff !important;
+    box-shadow: none !important;
+    outline: none !important;
+    transform: none !important;
+}
+
+#modalComentario #btnEnviarComentario:focus {
+    background-color: var(--celeste) !important;
+    border-color: var(--celeste) !important;
+    color: #ffffff !important;
+    box-shadow: none !important;
+    outline: none !important;
+    transform: none !important;
+}
+
 .rating-comentario {
     display: inline-block;
     overflow: hidden;
@@ -1294,14 +1339,55 @@
 }
 
 @media (max-width: 575.98px) {
+    .seccion-porque .row.g-5 {
+        --bs-gutter-y: 2rem;
+    }
+
     .carrusel-comentarios-wrapper {
         -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 6%, #000 94%, transparent 100%);
         mask-image: linear-gradient(to right, transparent 0%, #000 6%, #000 94%, transparent 100%);
     }
 
     .carrusel-comentario-item {
-        flex: 0 0 280px;
-        width: 280px;
+        flex: 0 0 clamp(260px, 74vw, 310px);
+        width: clamp(260px, 74vw, 310px);
+    }
+}
+
+/* Ajustes responsivos específicos para viewport móvil Poco X7 Pro (407px ± 50px: 357px–457px) */
+@media (max-width: 457px) {
+    .seccion-porque .col-lg-5 {
+        align-items: center;
+        text-align: center;
+    }
+
+    .seccion-porque .etiqueta-seccion {
+        align-self: center;
+    }
+
+    .card-servicio-flip-titulo-frente {
+        min-height: 46px;
+        height: auto;
+        padding: 0.4rem 1.15rem;
+        font-size: clamp(0.92rem, 3.6vw, 1.02rem);
+    }
+
+    .card-servicio-flip-back-panel {
+        padding: 2rem 1.1rem;
+    }
+
+    .card-servicio-flip-desc {
+        -webkit-line-clamp: 4;
+    }
+
+    .card-producto-img,
+    .card-producto:hover .card-producto-img,
+    .card-producto:focus-within .card-producto-img {
+        height: clamp(200px, 56vw, 250px);
+    }
+
+    .card-testimonio {
+        padding: 1.35rem;
     }
 }
 

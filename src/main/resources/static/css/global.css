@@ -286,13 +286,20 @@ body {
     border-color: var(--celeste);
 }
 
-/* Estilo del menú colapsado (#menuNav) y centrado de enlaces */
-@media (max-width: 1199px) {
+/* Estilo del menú colapsado (#menuNav) y centrado de enlaces heredando exactamente el fondo de #navbar-principal */
+@media (max-width: 1199.98px) {
     #menuNav {
-        background-color: var(--azul-oscuro);
+        background-color: transparent !important;
         padding: 1rem;
         border-radius: 0 0 10px 10px;
-        border-top: 1px solid rgba(255, 255, 255, .08);
+        border-top: none;
+    }
+    #menuNav #navbar-botones {
+        background-color: transparent !important;
+        border: none;
+        border-radius: 0;
+        box-shadow: none;
+        padding: 0;
     }
     #menuNav .navbar-nav .nav-link {
         text-align: center;
@@ -532,20 +539,20 @@ body {
     border-radius: 5px;
 }
 
-/* Ajusta alturas y padding del carrusel en pantallas pequeñas */
+/* Ajusta alturas y padding del carrusel en pantallas pequeñas y rango móvil Poco X7 Pro (407px ± 50px) */
 @media (max-width: 991px) {
     #carrusel-principal {
-        height: calc(100vh - 58px);
-        min-height: 0;
+        height: auto;
+        min-height: calc(100svh - 58px);
     }
     .carrusel-contenido {
-        padding: 2rem 0;
+        padding: 2rem 0 3.25rem;
         align-items: center;
     }
 }
 
-/* Reduce tamaños tipográficos del hero */
-@media (max-width: 575px) {
+/* Reduce tamaños tipográficos del hero y ajusta indicadores sin superponerse en 357px–457px */
+@media (max-width: 575.98px) {
     .titulo-slide {
         font-size: 1.4rem;
     }
@@ -553,7 +560,20 @@ body {
         font-size: .85rem;
     }
     .stat-num {
-        font-size: 1.4rem;
+        font-size: clamp(1.2rem, 5vw, 1.5rem);
+        white-space: nowrap;
+    }
+}
+
+@media (max-width: 457px) {
+    #carrusel-principal .carrusel-contenido {
+        padding: 1.75rem 0 3.5rem;
+    }
+    #carrusel-principal .carrusel-indicadores {
+        bottom: 14px;
+    }
+    .info-banner .small {
+        font-size: 0.78rem;
     }
 }
 
@@ -1708,11 +1728,11 @@ button, .btn, a { touch-action: manipulation; }
     .modal-footer > .btn { flex: 1 1 140px; min-height: 42px; }
 }
 
-@media (max-width: 420px) {
+@media (max-width: 457px) {
     .container, .container-fluid { padding-left: .75rem; padding-right: .75rem; }
     #navbar-principal { padding-top: .35rem; padding-bottom: .35rem; }
     .marca-icono { width: 34px; height: 34px; }
-    .marca-nombre { font-size: .92rem; }
+    .marca-nombre { font-size: clamp(.86rem, 3.8vw, .96rem); }
     .marca-sac { font-size: .53rem; }
     .form-control, .form-select, .btn { font-size: .9rem; }
     .modal-footer > .btn { flex-basis: 100%; }
@@ -1996,7 +2016,11 @@ button, .btn, a { touch-action: manipulation; }
     }
 }
 
-@media (max-width: 420px) {
+@media (max-width: 457px) {
+    .footer-copyright-linea {
+        display: block;
+    }
+
     .container,
     .container-fluid {
         padding-left: .75rem;
@@ -2014,7 +2038,7 @@ button, .btn, a { touch-action: manipulation; }
     }
 
     .marca-nombre {
-        font-size: .92rem;
+        font-size: clamp(.86rem, 3.8vw, .96rem);
     }
 
     .marca-sac {
@@ -2033,6 +2057,15 @@ button, .btn, a { touch-action: manipulation; }
 }
 
 @media (max-width: 1199.98px) {
+    #navbar-principal .navbar-toggler,
+    #navbar-principal .navbar-toggler:focus,
+    #navbar-principal .navbar-toggler:focus-visible,
+    #navbar-principal .navbar-toggler:active {
+        border: none !important;
+        box-shadow: none !important;
+        outline: none !important;
+    }
+
     #navbar-principal #navbar-botones .btn {
         min-height: 38px;
         padding: .25rem .5rem !important;
@@ -2118,6 +2151,34 @@ button, .btn, a { touch-action: manipulation; }
     max-width: 100%;
     max-height: 100%;
     object-fit: contain;
+}
+
+/* Mensajes uniformes de carga, vacío o error: el icono acompaña pegado y centrado al texto sin separarse al hacer salto de línea */
+.estado-catalogo-inline {
+    display: inline-block;
+    max-width: 100%;
+    text-align: center;
+    line-height: 1.5;
+}
+
+.estado-catalogo-icono {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+    vertical-align: -0.18em;
+    margin-right: 0.45rem;
+}
+
+.estado-catalogo-spinner {
+    vertical-align: -0.16em;
+    margin-right: 0.45rem;
+}
+
+@media (max-width: 457px) {
+    .estado-catalogo-inline {
+        font-size: clamp(0.88rem, 3.7vw, 0.96rem);
+    }
 }
 
 

@@ -114,28 +114,16 @@ function renderBotonesCategoria() {
     cont.innerHTML = html;
 }
 
-// Genera una fila de estado uniforme alineada verticalmente (icono + texto)
+// Genera una fila de estado uniforme con el icono pegado y alineado verticalmente al texto
 function crearFilaEstadoProductos(iconoClase, mensaje) {
-    return `
-    <div class="col-12 text-center py-4 text-muted">
-        <span class="d-inline-flex align-items-center justify-content-center gap-2">
-            <i class="bi ${iconoClase} lh-1" aria-hidden="true"></i>
-            <span>${mensaje}</span>
-        </span>
-    </div>`;
+    return `<div class="col-12 text-center py-4 text-muted"><span class="estado-catalogo-inline"><i class="bi ${iconoClase} estado-catalogo-icono" aria-hidden="true"></i>${mensaje}</span></div>`;
 }
 
 // Carga productos desde la API y muestra spinner / mensajes de error si corresponde
 async function cargarProductosDesdeDB() {
     const grid = document.getElementById('gridProductos');
     if (!grid) return;
-    grid.innerHTML = `
-    <div class="col-12 text-center py-4 text-muted">
-        <span class="d-inline-flex align-items-center justify-content-center gap-2">
-            <span class="spinner-border spinner-border-sm text-primary" aria-hidden="true"></span>
-            <span>Cargando productos disponibles...</span>
-        </span>
-    </div>`;
+    grid.innerHTML = `<div class="col-12 text-center py-4 text-muted"><span class="estado-catalogo-inline"><span class="spinner-border spinner-border-sm text-primary estado-catalogo-spinner" aria-hidden="true"></span>Cargando productos disponibles...</span></div>`;
     try {
         const resp = await fetch('/api/productos/activos');
         if (!resp.ok) throw new Error('Error al cargar productos');

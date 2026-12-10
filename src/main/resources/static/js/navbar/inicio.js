@@ -103,13 +103,9 @@ function iniciarBucleCarruselComentarios() {
     estadoCarruselComentarios.rafId = window.requestAnimationFrame(paso);
 }
 
-// Construye el contenido interno alineado verticalmente (icono + texto) para estados vacíos o de error
+// Construye el contenido interno con el icono pegado y alineado verticalmente sin separarse al saltar de línea
 function crearContenidoEstadoInline(iconoClase, mensaje) {
-    return `
-        <span class="d-inline-flex align-items-center justify-content-center gap-2">
-            <i class="bi ${iconoClase} lh-1" aria-hidden="true"></i>
-            <span>${mensaje}</span>
-        </span>`;
+    return `<span class="estado-catalogo-inline"><i class="bi ${iconoClase} estado-catalogo-icono" aria-hidden="true"></i>${mensaje}</span>`;
 }
 
 // Construye una fila de estado uniforme para grids de Bootstrap (servicios y productos)
@@ -321,6 +317,7 @@ function renderizarComentariosBD(comentarios) {
 
 // Estado y handlers para selección de estrellas radio en el modal de comentario
 let estrellaSeleccionada = 0;
+let comentarioEnviando = false;
 document.querySelectorAll('input[name="ratingComentario"]').forEach(radio => {
     radio.addEventListener('change', function () {
         estrellaSeleccionada = +this.value;
@@ -430,6 +427,9 @@ function resetModalComentario() {
 
 // Handler para enviar/actualizar comentario: valida campos, llama a la API y actualiza UI
 document.getElementById('btnEnviarComentario')?.addEventListener('click', async function () {
+    if (comentarioEnviando) return;
+    const btnEnviar = this;
+    btnEnviar.blur();
     const sesion = obtenerSesion();
     const usuario = obtenerUsuarioLogueado();
     if (!usuario || !sesion) return;
@@ -458,21 +458,36 @@ document.getElementById('btnEnviarComentario')?.addEventListener('click', async 
         txtErr.style.visibility = 'hidden';
     }
     if (!valido) return;
-    const comentarioData = { texto, vehiculo, estrellas: estrellaSeleccionada };
-    const existente = await obtenerComentarioPorUsuario(sesion.id);
-    const url = existente ? `/api/comentarios/usuario/${sesion.id}` : '/api/comentarios';
-    const method = existente ? 'PUT' : 'POST';
-    const resp = await fetch(url, { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(comentarioData) });
-    if (!resp.ok) {
-        const error = await resp.json().catch(() => ({}));
-        mostrarToastExito(error.error || 'No se pudo guardar el comentario.');
-        return;
+    comentarioEnviando = true;
+    const contenidoOriginal = btnEnviar.innerHTML;
+    btnEnviar.disabled = true;
+    btnEnviar.innerHTML = '<span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>Enviando...';
+
+    try {
+        const comentarioData = { texto, vehiculo, estrellas: estrellaSeleccionada };
+        const existente = await obtenerComentarioPorUsuario(sesion.id);
+        const url = existente ? `/api/comentarios/usuario/${sesion.id}` : '/api/comentarios';
+        const method = existente ? 'PUT' : 'POST';
+        const resp = await fetch(url, { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(comentarioData) });
+        if (!resp.ok) {
+            const error = await resp.json().catch(() => ({}));
+            mostrarToastExito(error.error || 'No se pudo guardar el comentario.');
+            return;
+        }
+        const comentarioGuardado = await resp.json();
+        actualizarTarjetaComentario(comentarioGuardado, usuario, sesion.id);
+        bootstrap.Modal.getOrCreateInstance(document.getElementById('modalComentario')).hide();
+        document.getElementById('btnEliminarComentario')?.classList.remove('d-none');
+        mostrarToastExito(existente ? 'Tu comentario fue actualizado.' : `¡Gracias, ${usuario.split(' ')[0]}! Tu comentario fue publicado.`);
+    } catch (error) {
+        console.error('Error al guardar el comentario:', error);
+        mostrarToastExito('No se pudo guardar el comentario. Intenta de nuevo.');
+    } finally {
+        comentarioEnviando = false;
+        btnEnviar.disabled = false;
+        btnEnviar.innerHTML = contenidoOriginal;
+        btnEnviar.blur();
     }
-    const comentarioGuardado = await resp.json();
-    actualizarTarjetaComentario(comentarioGuardado, usuario, sesion.id);
-    bootstrap.Modal.getOrCreateInstance(document.getElementById('modalComentario')).hide();
-    document.getElementById('btnEliminarComentario')?.classList.remove('d-none');
-    mostrarToastExito(existente ? 'Tu comentario fue actualizado.' : `¡Gracias, ${usuario.split(' ')[0]}! Tu comentario fue publicado.`);
 });
 
 // Crea o actualiza la tarjeta visible del comentario publicado por el usuario

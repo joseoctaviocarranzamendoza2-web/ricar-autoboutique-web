@@ -1,0 +1,28 @@
+{
+  "properties": [
+    {
+      "name": "ia.api-key",
+      "type": "java.lang.String",
+      "description": "Clave de API usada para autenticar las solicitudes al proveedor de IA.",
+      "defaultValue": ""
+    },
+    {
+      "name": "ia.model",
+      "type": "java.lang.String",
+      "description": "Modelo usado para consultas de análisis de IA.",
+      "defaultValue": "gemini-3.8-flash"
+    },
+    {
+      "name": "ia.live-model",
+      "type": "java.lang.String",
+      "description": "Modelo usado para consultas de IA en tiempo real.",
+      "defaultValue": "gemini-3.8-live"
+    },
+    {
+      "name": "ia.url",
+      "type": "java.lang.String",
+      "description": "URL compatible con Chat Completions del proveedor de IA.",
+      "defaultValue": "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions"
+    }
+  ]
+}

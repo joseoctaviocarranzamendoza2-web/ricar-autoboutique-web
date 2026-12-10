@@ -14,12 +14,16 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
+import tools.jackson.core.type.TypeReference;
 import tools.jackson.databind.ObjectMapper;
 
 @RestController
 @RequestMapping("/api/gerente/ia")
 @PreAuthorize("hasAuthority('gerente')")
 public class IAAnalisisApiController {
+    private static final TypeReference<List<Map<String, Object>>> MENSAJES_TYPE =
+            new TypeReference<>() {};
+
     private final IAAnalisisService analisis;
     private final AIAnalysisService ia;
     private final IAConversacionRepository conversaciones;
@@ -40,7 +44,7 @@ public class IAAnalisisApiController {
         String historial = c.getMensajesJson();
         String respuesta = ia.interpretar(request.pregunta(), base, historial);
         IAAnalisisDTO result = new IAAnalisisDTO(String.valueOf(c.getId()), request.pregunta(), respuesta, base.titulo(), base.descripcion(), base.periodo(), base.kpis(), base.graficos(), base.tabla(), base.observaciones(), base.recomendaciones(), base.advertencias());
-        List<Map<String,Object>> mensajes = mapper.readValue(c.getMensajesJson(), List.class);
+        List<Map<String, Object>> mensajes = mapper.readValue(c.getMensajesJson(), MENSAJES_TYPE);
         mensajes.add(Map.of("rol", "usuario", "texto", request.pregunta())); mensajes.add(Map.of("rol", "ia", "texto", respuesta, "analisis", result));
         c.setMensajesJson(mapper.writeValueAsString(mensajes)); c.setUltimoAnalisisJson(mapper.writeValueAsString(result)); conversaciones.save(c);
         return result;
@@ -60,7 +64,7 @@ public class IAAnalisisApiController {
     public ResponseEntity<?> obtener(@PathVariable Long id, Authentication auth) throws Exception {
         Long usuarioId = ((UsuarioDetails) auth.getPrincipal()).getUsuario().getId();
         return conversaciones.findByIdAndUsuario_Id(id, usuarioId).map(c -> {
-            try { return ResponseEntity.ok(mapper.readValue(c.getMensajesJson(), List.class)); } catch (Exception e) { return ResponseEntity.internalServerError().build(); }
+            try { return ResponseEntity.ok(mapper.readValue(c.getMensajesJson(), MENSAJES_TYPE)); } catch (Exception e) { return ResponseEntity.internalServerError().build(); }
         }).orElseGet(() -> ResponseEntity.notFound().build());
     }
 

@@ -179,9 +179,11 @@
                 </div>
                 <!-- Catálogo de servicios dinámico: Servicios renderizados por servicios.js con cards interactivas -->
                 <div class="row g-4" id="grid-servicios-catalogo">
-                    <div class="col-12 text-center py-5 text-muted">
-                        <div class="spinner-border text-primary mb-3" style="width:3rem;height:3rem;"></div>
-                        <p class="fw-semibold">Cargando servicios...</p>
+                    <div class="col-12 text-center py-4 text-muted">
+                        <span class="d-inline-flex align-items-center justify-content-center gap-2">
+                            <span class="spinner-border spinner-border-sm text-primary" aria-hidden="true"></span>
+                            <span>Cargando servicios disponibles...</span>
+                        </span>
                     </div>
                 </div>
             </div>
@@ -601,6 +603,6 @@
     <!-- global.js: Scripts compartidos de interacción general, validación de formularios y comportamientos de navbar -->
     <script th:src="@{/js/global.js(v='5.4')}"></script>
     <!-- servicios.js: Lógica de comportamiento específica de la página de servicios -->
-    <script th:src="@{/js/navbar/servicios.js(v='1.6')}"></script>
+    <script th:src="@{/js/navbar/servicios.js(v='1.7')}"></script>
 </body>
 </html>

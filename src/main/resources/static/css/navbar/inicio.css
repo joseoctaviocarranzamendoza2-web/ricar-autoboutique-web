@@ -117,6 +117,45 @@
     transform: rotateY(180deg);
 }
 
+/*
+ * From Uiverse.io by omar-alghaish - https://uiverse.io/omar-alghaish/polite-cat-34
+ * MIT License, Copyright (c) omar-alghaish (Omar Alghaish)
+ */
+.card-servicio-flip-personalizado {
+    position: relative;
+    border-radius: 14px;
+    background: linear-gradient(
+        45deg,
+        var(--azul-oscuro) 25%,
+        var(--azul-oscuro) 25%,
+        var(--celeste) 25%,
+        var(--celeste) 50%,
+        var(--azul-oscuro) 50%,
+        var(--azul-oscuro) 75%,
+        var(--celeste) 75%,
+        var(--celeste) 100%
+    );
+    background-size: 60px 60px;
+    animation: card-servicio-personalizado-borde 15s linear infinite;
+}
+
+.card-servicio-flip-personalizado .card-servicio-flip-inner {
+    position: absolute;
+    inset: 5px;
+    width: auto;
+    height: auto;
+}
+
+@keyframes card-servicio-personalizado-borde {
+    0% {
+        background-position: 0 0;
+    }
+
+    100% {
+        background-position: 1000px 0;
+    }
+}
+
 .card-servicio-flip-front,
 .card-servicio-flip-back {
     position: absolute;
@@ -134,6 +173,25 @@
     display: flex;
     align-items: center;
     justify-content: center;
+    transform: rotateY(0deg) translateZ(1px);
+    z-index: 2;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+.card-servicio-flip:hover .card-servicio-flip-front,
+.card-servicio-flip:focus-within .card-servicio-flip-front,
+.card-servicio-flip.is-flipped .card-servicio-flip-front,
+.card-servicio-flip:hover .card-servicio-flip-front *,
+.card-servicio-flip:focus-within .card-servicio-flip-front *,
+.card-servicio-flip.is-flipped .card-servicio-flip-front * {
+    pointer-events: none !important;
+}
+
+.card-servicio-flip:hover .card-servicio-flip-front,
+.card-servicio-flip:focus-within .card-servicio-flip-front,
+.card-servicio-flip.is-flipped .card-servicio-flip-front {
+    z-index: 1;
 }
 
 .card-servicio-flip-front-body {
@@ -175,7 +233,7 @@
     height: 46px;
     border-radius: 12px;
     background: var(--azul-oscuro-institucional, #061e36);
-    border: 1px solid rgba(86, 174, 232, 0.5);
+    border: 2px solid var(--celeste);
     color: var(--blanco);
     display: flex;
     align-items: center;
@@ -186,29 +244,47 @@
 
 .card-servicio-flip-titulo-frente {
     position: relative;
-    isolation: isolate;
-    width: calc(100% + 2.3rem);
-    margin: auto -1.15rem;
-    padding: 0.75rem 1.5rem;
-    background: var(--azul-oscuro-institucional, #061e36);
-    border: 1px solid var(--celeste);
-    clip-path: polygon(
-        0 18%, 8% 18%, 6% 0, 94% 0, 92% 18%, 100% 18%,
-        96% 50%, 100% 82%, 92% 82%, 94% 100%, 6% 100%,
-        8% 82%, 0 82%, 4% 50%
-    );
+    width: calc(80% + 1.84rem);
+    margin: auto;
+    height: 46px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 1.5rem;
     text-align: center;
-    font-size: 1.15rem;
+    font-size: 1.05rem;
     font-weight: 800;
     color: var(--blanco);
     text-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
-    line-height: 1.3;
+    line-height: 1.1;
+}
+
+.card-servicio-flip-titulo-borde {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    pointer-events: none;
+}
+
+.card-servicio-flip-titulo-borde polygon {
+    fill: var(--azul-oscuro-institucional, #061e36);
+    stroke: var(--celeste);
+    stroke-width: 2;
+    vector-effect: non-scaling-stroke;
+    stroke-linejoin: bevel;
+}
+
+.card-servicio-flip-titulo-frente > span {
+    position: relative;
+    z-index: 1;
 }
 
 .card-servicio-flip-precio {
     align-self: flex-end;
     background: var(--azul-oscuro-institucional, #061e36);
-    border: 1px solid rgba(86, 174, 232, 0.5);
+    border: 2px solid var(--celeste);
     color: var(--blanco);
     font-size: 0.92rem;
     font-weight: 800;
@@ -222,25 +298,24 @@
     justify-content: center;
     text-align: center;
     gap: 1rem;
-    background: linear-gradient(135deg, #061e36 0%, var(--azul-oscuro) 55%, var(--azul-medio) 100%);
+    background: var(--azul-oscuro);
 }
 
 .card-servicio-flip-personalizado-front::after {
-    background: radial-gradient(circle at top right, rgba(86, 174, 232, 0.18), transparent 65%);
+    background: none;
 }
 
 .card-servicio-flip-icono-grande {
     width: 72px;
     height: 72px;
     border-radius: 18px;
-    background: rgba(86, 174, 232, 0.18);
-    border: 1px solid rgba(86, 174, 232, 0.45);
-    color: var(--celeste);
+    background: var(--azul-oscuro-institucional, #061e36);
+    border: 2px solid var(--celeste);
+    color: var(--blanco);
     display: flex;
     align-items: center;
     justify-content: center;
     font-size: 2.35rem;
-    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.25);
 }
 
 .card-servicio-flip-cta-texto {
@@ -252,9 +327,14 @@
 
 /* Parte trasera (detalles y acción al voltear) */
 .card-servicio-flip-back {
-    transform: rotateY(180deg);
+    transform: rotateY(180deg) translateZ(1px);
+    z-index: 1;
     color: var(--blanco);
-    background: #08233f;
+    background: linear-gradient(
+        180deg,
+        var(--azul-oscuro-institucional, #061e36) 0%,
+        var(--azul-oscuro) 100%
+    );
     pointer-events: none;
 }
 
@@ -262,61 +342,7 @@
 .card-servicio-flip:focus-within .card-servicio-flip-back,
 .card-servicio-flip.is-flipped .card-servicio-flip-back {
     pointer-events: auto;
-}
-
-.card-servicio-flip-orbs {
-    position: absolute;
-    inset: 0;
-    overflow: hidden;
-    pointer-events: none;
-}
-
-.card-servicio-flip-orb {
-    position: absolute;
-    border-radius: 50%;
-    filter: blur(18px);
-    animation: floating 2600ms infinite ease-in-out;
-}
-
-.card-servicio-flip-orb.orb-1 {
-    width: 95px;
-    height: 95px;
-    top: -15px;
-    left: -15px;
-    background-color: var(--celeste);
-    opacity: 0.55;
-}
-
-.card-servicio-flip-orb.orb-2 {
-    width: 55px;
-    height: 55px;
-    top: 25px;
-    right: 18px;
-    background-color: #2aa3ef;
-    opacity: 0.5;
-    animation-delay: -1800ms;
-}
-
-.card-servicio-flip-orb.orb-3 {
-    width: 140px;
-    height: 140px;
-    bottom: -40px;
-    right: -20px;
-    background-color: var(--azul-medio);
-    opacity: 0.65;
-    animation-delay: -800ms;
-}
-
-@keyframes floating {
-    0% {
-        transform: translateY(0px);
-    }
-    50% {
-        transform: translateY(10px);
-    }
-    100% {
-        transform: translateY(0px);
-    }
+    z-index: 2;
 }
 
 .card-servicio-flip-back-panel {
@@ -324,9 +350,7 @@
     z-index: 1;
     width: 100%;
     height: 100%;
-    padding: 1.2rem;
-    background: rgba(6, 30, 54, 0.72);
-    backdrop-filter: blur(6px);
+    padding: 3rem 1.2rem;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
@@ -358,42 +382,60 @@
     align-items: center;
     justify-content: space-between;
     gap: 0.5rem;
-    padding: 0.45rem 0.65rem;
-    border-radius: 8px;
-    background: rgba(255, 255, 255, 0.08);
-    border: 1px solid rgba(86, 174, 232, 0.25);
-    font-size: 0.76rem;
+    width: 100%;
+    height: 2rem;
+    padding: 0.45rem 0.585rem;
+    border-radius: 0.45rem;
+    background: var(--blanco);
+    border: 0;
+    font-size: 0.612rem;
+    text-transform: uppercase;
+    letter-spacing: 0.54px;
+    font-weight: 800;
+    color: var(--azul-oscuro);
 }
 
 .card-servicio-flip-cat {
-    color: #9ed7ff;
-    font-weight: 700;
+    color: inherit;
+    font-weight: inherit;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
 }
 
 .card-servicio-flip-hora {
-    color: var(--blanco);
-    font-weight: 600;
+    color: inherit;
+    font-weight: inherit;
     white-space: nowrap;
     flex-shrink: 0;
 }
 
 .btn-servicio-flip-ver {
+    position: relative;
+    z-index: 2;
     display: inline-flex;
+    width: 100%;
+    height: 2rem;
     align-items: center;
     justify-content: center;
     gap: 6px;
     margin-top: 0.75rem;
-    padding: 0.42rem 1.15rem;
-    border-radius: 8px;
+    padding: 0 0.585rem;
+    border: 0;
+    border-radius: 0.45rem;
     background: var(--celeste);
     color: var(--blanco);
     font-size: 0.84rem;
     font-weight: 700;
     text-decoration: none;
+    cursor: pointer;
+    user-select: none;
+    -webkit-user-select: none;
     transition: background-color 0.2s, gap 0.2s, transform 0.2s;
+}
+
+.btn-servicio-flip-ver .bi-arrow-right {
+    -webkit-text-stroke: 0.5px currentColor;
 }
 
 .btn-servicio-flip-ver:hover,
@@ -405,16 +447,21 @@
 
 .card-servicio-flip-acciones-custom {
     display: flex;
-    flex-wrap: wrap;
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: stretch;
+    width: 100%;
     gap: 0.55rem;
-    justify-content: center;
     margin-top: 0.65rem;
 }
 
 .btn-flip-personalizado,
 .btn-flip-whatsapp {
-    flex: 1 1 130px;
-    height: 36px;
+    position: relative;
+    z-index: 2;
+    flex: 0 0 2rem;
+    width: 100%;
+    height: 2rem;
     border-radius: 8px;
     font-size: 0.83rem;
     font-weight: 700;
@@ -422,7 +469,17 @@
     align-items: center;
     justify-content: center;
     text-decoration: none;
+    cursor: pointer;
+    user-select: none;
+    -webkit-user-select: none;
     transition: transform 0.2s, filter 0.2s, background-color 0.2s;
+}
+
+.btn-flip-personalizado i,
+.btn-flip-whatsapp i,
+.btn-servicio-flip-ver i {
+    pointer-events: none;
+    cursor: pointer;
 }
 
 .btn-flip-personalizado {
@@ -431,8 +488,16 @@
     border: 1px solid var(--celeste);
 }
 
-.btn-flip-personalizado:hover,
-.btn-flip-personalizado:focus-visible {
+.btn-flip-personalizado,
+.btn-flip-personalizado * {
+    cursor: pointer;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+.btn.btn-flip-personalizado:hover,
+.btn.btn-flip-personalizado:focus,
+.btn.btn-flip-personalizado:active {
     background: var(--azul-medio);
     border-color: var(--azul-medio);
     color: var(--blanco);
@@ -444,16 +509,17 @@
     border: 1px solid #25d366;
 }
 
-.btn-flip-whatsapp:hover,
-.btn-flip-whatsapp:focus-visible {
-    background: #1ebe5b;
-    border-color: #1ebe5b;
-    color: var(--blanco);
+.btn.btn-flip-whatsapp:hover,
+.btn.btn-flip-whatsapp:focus,
+.btn.btn-flip-whatsapp:active {
+    background: var(--blanco);
+    border-color: #25d366;
+    color: #25d366;
 }
 
 @media (prefers-reduced-motion: reduce) {
     .card-servicio-flip-inner,
-    .card-servicio-flip-orb {
+    .card-servicio-flip-personalizado {
         animation: none;
         transition: none;
     }
@@ -626,8 +692,8 @@
 .btn-ver-destacado {
     position: relative;
     width: 100%;
-    height: 34px;
-    min-height: 34px;
+    height: 1.82rem;
+    min-height: 1.82rem;
     padding: 0;
     display: inline-flex;
     align-items: center;
@@ -637,7 +703,7 @@
     border: 0;
     border-radius: 40px;
     color: var(--blanco);
-    background-color: var(--azul-oscuro-institucional);
+    background-color: var(--celeste);
     font-weight: 600;
     font-size: 0.75rem;
     line-height: 1;
@@ -650,25 +716,25 @@
     z-index: 1;
     top: 0;
     left: 0;
-    width: 34px;
-    height: 34px;
+    width: 1.82rem;
+    height: 1.82rem;
     display: flex;
     align-items: center;
     justify-content: center;
-    border-radius: 17px;
+    border-radius: 999px;
     color: var(--blanco);
     background: var(--azul-medio);
-    transition: width 0.5s ease;
+    transition: width 0.5s ease, background-color 0.2s ease;
 }
 
 .btn-ver-destacado-icono {
-    width: 20px;
-    height: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     flex: 0 0 auto;
-    stroke: currentColor;
-    stroke-width: 3;
-    stroke-linecap: round;
-    stroke-linejoin: round;
+    font-size: 0.9rem;
+    line-height: 1;
+    -webkit-text-stroke: 0.5px currentColor;
 }
 
 .btn-ver-destacado-texto {
@@ -682,7 +748,7 @@
 .btn-ver-destacado:focus-visible,
 .btn-ver-destacado:active {
     color: var(--blanco);
-    background-color: var(--azul-oscuro-institucional);
+    background-color: var(--celeste);
     box-shadow: none;
 }
 
@@ -690,6 +756,7 @@
 .btn-ver-destacado:focus-visible .btn-ver-destacado-fondo,
 .btn-ver-destacado:active .btn-ver-destacado-fondo {
     width: 100%;
+    background: var(--azul-medio);
 }
 
 .btn-ver-destacado:hover .btn-ver-destacado-texto,
@@ -855,7 +922,7 @@
     width: 32px;
     height: 32px;
     border-radius: 32px;
-    background: linear-gradient(135deg, var(--azul-medio), var(--azul-oscuro));
+    background: var(--azul-medio);
     transform: scale(1);
     transform-origin: 50% 50%;
     transition: transform 0.35s ease-out;
@@ -933,7 +1000,7 @@
     height: 3.75rem;
     overflow: hidden;
     border-radius: 0 4px 0 32px;
-    background: var(--azul-medio);
+    background: var(--azul-oscuro);
 }
 
 /* Número de la tarjeta */
@@ -1001,7 +1068,7 @@
     position: relative;
     width: 100%;
     overflow: hidden;
-    padding: 0.75rem 0 1rem;
+    padding: 1.75rem 0;
     cursor: grab;
     touch-action: pan-y;
     -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 8%, #000 92%, transparent 100%);
@@ -1036,68 +1103,134 @@
     display: flex;
 }
 
-/* Tarjeta 2D de testimonio inspirada en las tarjetas de acento Uiverse */
+/* Tarjeta 2D de testimonio: blanco institucional sólido y borde celeste institucional como cards de productos */
 .card-testimonio {
     width: 100%;
     display: flex;
     flex-direction: column;
-    background-color: #ffffff;
-    background-image: radial-gradient(
-        circle at top right,
-        rgba(var(--color-card, 86, 174, 232), 0.16) 0%,
-        rgba(var(--color-card, 86, 174, 232), 0.05) 55%,
-        rgba(255, 255, 255, 0.98) 100%
-    );
-    border: 2px solid rgba(var(--color-card, 86, 174, 232), 0.45);
-    border-radius: 16px;
+    background-color: var(--blanco);
+    border: 1px solid var(--celeste);
+    border-radius: 14px;
     padding: 1.6rem;
-    transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+    box-shadow: none;
+    transition: background-color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease, transform 0.25s ease;
 }
 
-/* Resalta borde y sombra al pasar el cursor o sostener con clic */
+/* Al pasar el cursor o sostener con clic: fondo azul hover con iluminación uniforme en los 4 lados */
 .card-testimonio:hover,
 .carrusel-comentario-item.carrusel-item-sostenido .card-testimonio {
-    border-color: rgba(var(--color-card, 86, 174, 232), 0.9);
-    box-shadow: 0 10px 26px rgba(var(--color-card, 21, 101, 192), 0.18);
+    background-color: var(--azul-medio);
+    border-color: var(--azul-medio);
+    box-shadow: 0 0 22px 2px rgba(21, 101, 192, 0.35), 0 0 14px 1px rgba(86, 174, 232, 0.45);
+    transform: translateY(-2px);
 }
 
 .carrusel-comentario-item.carrusel-item-sostenido .card-testimonio {
-    transform: translateY(-2px) scale(1.015);
+    box-shadow: 0 0 26px 4px rgba(21, 101, 192, 0.42), 0 0 18px 2px rgba(86, 174, 232, 0.55);
+    transform: translateY(-3px) scale(1.015);
 }
 
-/* Texto en cursiva y mayor interlineado */
+/* Texto del comentario con el mismo tono legible que la descripción institucional */
 .card-testimonio p {
     font-size: 0.9rem;
-    color: #4a5568;
+    color: var(--bs-secondary-color, rgba(33, 37, 41, 0.75));
     line-height: 1.75;
     font-style: italic;
     flex-grow: 1;
     text-align: justify;
+    transition: color 0.3s ease;
 }
 
-/* Color y tamaño de iconos de valoración */
-.estrellas i {
-    color: #f59e0b;
-    font-size: 0.85rem;
+.card-testimonio:hover p,
+.carrusel-comentario-item.carrusel-item-sostenido .card-testimonio p {
+    color: var(--blanco);
 }
 
-/* Fila con avatar y nombre */
+/*
+ * From Uiverse.io by PriyanshuGupta28 - https://uiverse.io/PriyanshuGupta28/swift-chipmunk-76
+ * MIT License, Copyright (c) PriyanshuGupta28 (Priyanshu Gupta)
+ */
+/* Selector de calificación por estrellas en el modal (dorado claro) */
+.rating-comentario {
+    display: inline-block;
+    overflow: hidden;
+    vertical-align: middle;
+}
+
+.rating-comentario input {
+    display: none;
+}
+
+.rating-comentario label {
+    float: right;
+    cursor: pointer;
+    color: #ccc;
+    padding: 0 2px;
+    line-height: 1;
+    transition: color 0.3s;
+}
+
+.rating-comentario label:before {
+    content: '\2605';
+    font-size: 30px;
+}
+
+.rating-comentario input:checked ~ label,
+.rating-comentario label:hover,
+.rating-comentario label:hover ~ label {
+    color: #f7c948;
+    transition: color 0.3s;
+}
+
+/* Estrellas en las tarjetas de comentarios (mismo estilo Unicode y color dorado claro) */
+.estrellas {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    line-height: 1;
+}
+
+.estrellas .estrella-card {
+    font-size: 1.4rem;
+    color: #ccc;
+    line-height: 1;
+    user-select: none;
+}
+
+.estrellas .estrella-card.activa {
+    color: #f7c948;
+}
+
+.estrellas .estrella-card.media {
+    background: linear-gradient(90deg, #f7c948 50%, #ccc 50%);
+    background-clip: text;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+/* Fila con avatar y nombre separada por línea divisoria visible */
 .testimonio-autor {
     display: flex;
     align-items: center;
     gap: 12px;
     margin-top: 1.2rem;
-    border-top: 1px solid rgba(var(--color-card, 86, 174, 232), 0.18);
+    border-top: 1.5px solid var(--celeste);
     padding-top: 1rem;
+    transition: border-color 0.3s ease;
 }
 
-/* Avatar circular con fondo marca */
+.card-testimonio:hover .testimonio-autor,
+.carrusel-comentario-item.carrusel-item-sostenido .testimonio-autor {
+    border-top-color: var(--blanco);
+}
+
+/* Avatar circular con fondo azul institucional (color del navbar) */
 .testimonio-avatar {
     width: 40px;
     height: 40px;
     border-radius: 50%;
     background: var(--azul-oscuro);
-    color: #fff;
+    color: var(--blanco);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -1106,10 +1239,33 @@
     flex-shrink: 0;
 }
 
-/* Nombre del autor (tamaño y color) */
+/* Nombre del autor en azul oscuro institucional (reposo) y blanco en hover/sostener */
 .testimonio-autor strong {
-    font-size: 0.88rem;
-    color: var(--oscuro);
+    font-size: 0.92rem;
+    font-weight: 700;
+    color: var(--azul-oscuro-institucional);
+    transition: color 0.3s ease;
+}
+
+.card-testimonio:hover .testimonio-autor strong,
+.carrusel-comentario-item.carrusel-item-sostenido .testimonio-autor strong {
+    color: var(--blanco);
+}
+
+/* Vehículo y año: mismo color que el texto de comentarios y blanco al hacer hover/sostener */
+.testimonio-autor .testimonio-vehiculo,
+.testimonio-autor span {
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--bs-secondary-color, rgba(33, 37, 41, 0.75));
+    transition: color 0.3s ease;
+}
+
+.card-testimonio:hover .testimonio-autor .testimonio-vehiculo,
+.card-testimonio:hover .testimonio-autor span,
+.carrusel-comentario-item.carrusel-item-sostenido .testimonio-autor .testimonio-vehiculo,
+.carrusel-comentario-item.carrusel-item-sostenido .testimonio-autor span {
+    color: var(--blanco);
 }
 
 @media (max-width: 991.98px) {

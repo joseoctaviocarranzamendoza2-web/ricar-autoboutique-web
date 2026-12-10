@@ -19,31 +19,30 @@ async function obtenerComentarioPorUsuario(idUsuario) {
     }
 }
 
-// Obtiene todos los comentarios disponibles en la BD
+// Obtiene todos los comentarios disponibles en la BD (null si hay error de red/servidor)
 async function obtenerComentariosBD() {
     try {
         const resp = await fetch('/api/comentarios');
-        if (!resp.ok) return [];
+        if (!resp.ok) return null;
         return await resp.json();
     } catch (err) {
         console.error('Error obteniendo comentarios:', err);
-        return [];
+        return null;
     }
 }
 
-// Paleta de acentos RGB reutilizada para nuevas tarjetas del carrusel 2D de comentarios
-const COLORES_CARRUSEL_COMENTARIOS = [
-    '86, 174, 232',
-    '21, 101, 192',
-    '14, 165, 233',
-    '16, 185, 129',
-    '245, 158, 11',
-    '99, 102, 241'
-];
-
-// Obtiene un color RGB consistente para la tarjeta según su posición en el carrusel
-function obtenerColorTarjetaComentario(indice = 0) {
-    return COLORES_CARRUSEL_COMENTARIOS[Math.abs(indice) % COLORES_CARRUSEL_COMENTARIOS.length];
+// Genera las 5 estrellas con el mismo estilo Uiverse en dorado claro para las tarjetas
+function generarEstrellasCardHtml(estrellas) {
+    const valor = Math.max(0, Math.min(5, Number(estrellas) || 0));
+    return Array.from({ length: 5 }, (_, i) => {
+        if (i + 1 <= valor) {
+            return '<span class="estrella-card activa" aria-hidden="true">&#9733;</span>';
+        }
+        if (i + 0.5 <= valor) {
+            return '<span class="estrella-card media" aria-hidden="true">&#9733;</span>';
+        }
+        return '<span class="estrella-card" aria-hidden="true">&#9733;</span>';
+    }).join('');
 }
 
 // Estado compartido para desplazamiento automático (izquierda a derecha) y arrastre manual
@@ -56,7 +55,8 @@ const estadoCarruselComentarios = {
     ultimoX: 0,
     ultimoTimestamp: null,
     rafId: null,
-    inicializado: false
+    inicializado: false,
+    cargaCompletada: false
 };
 
 // Mantiene el desplazamiento dentro de [-baseWidth, 0) para bucle continuo en ambos sentidos
@@ -103,12 +103,38 @@ function iniciarBucleCarruselComentarios() {
     estadoCarruselComentarios.rafId = window.requestAnimationFrame(paso);
 }
 
-// Sincroniza los clones y las métricas exactas del carrusel 2D de comentarios
-function sincronizarCarruselComentarios() {
+// Construye el contenido interno alineado verticalmente (icono + texto) para estados vacíos o de error
+function crearContenidoEstadoInline(iconoClase, mensaje) {
+    return `
+        <span class="d-inline-flex align-items-center justify-content-center gap-2">
+            <i class="bi ${iconoClase} lh-1" aria-hidden="true"></i>
+            <span>${mensaje}</span>
+        </span>`;
+}
+
+// Construye una fila de estado uniforme para grids de Bootstrap (servicios y productos)
+function crearFilaEstadoGrid(iconoClase, mensaje) {
+    return `<div class="col-12 text-center py-4 text-muted">${crearContenidoEstadoInline(iconoClase, mensaje)}</div>`;
+}
+
+// Muestra el mensaje de estado vacío o error centrado verticalmente respecto a su icono
+function mostrarEstadoComentarios(iconoClase, mensaje) {
+    const estado = document.getElementById('estadoComentarios');
+    const wrapper = document.getElementById('carruselComentariosWrapper');
+    if (wrapper) wrapper.classList.add('d-none');
+    if (estado) {
+        estado.innerHTML = crearContenidoEstadoInline(iconoClase, mensaje);
+        estado.classList.remove('d-none');
+    }
+}
+
+// Sincroniza los clones, visibilidad y métricas exactas del carrusel 2D de comentarios
+function sincronizarCarruselComentarios(estadoPersonalizado = null) {
     const wrapper = document.getElementById('carruselComentariosWrapper');
     const pista = document.getElementById('carruselComentariosPista');
     const grid = document.getElementById('gridTestimonios');
     const clonContenedor = document.getElementById('gridTestimoniosClon');
+    const estado = document.getElementById('estadoComentarios');
     if (!wrapper || !pista || !grid || !clonContenedor) return;
 
     const items = Array.from(grid.children).filter(el => el.classList.contains('carrusel-comentario-item'));
@@ -116,9 +142,17 @@ function sincronizarCarruselComentarios() {
 
     if (items.length === 0) {
         estadoCarruselComentarios.baseWidth = 0;
+        estadoCarruselComentarios.inicializado = false;
         pista.style.transform = '';
+        mostrarEstadoComentarios(
+            estadoPersonalizado?.icono || 'bi-chat-left-text',
+            estadoPersonalizado?.mensaje || 'Aún no hay comentarios de clientes disponibles.'
+        );
         return;
     }
+
+    if (estado) estado.classList.add('d-none');
+    wrapper.classList.remove('d-none');
 
     const baseWidth = grid.getBoundingClientRect().width;
     if (baseWidth <= 0) return;
@@ -223,72 +257,82 @@ function inicializarControlCarruselComentarios() {
     let resizeTimer = null;
     window.addEventListener('resize', () => {
         clearTimeout(resizeTimer);
-        resizeTimer = setTimeout(sincronizarCarruselComentarios, 150);
+        resizeTimer = setTimeout(() => {
+            if (estadoCarruselComentarios.cargaCompletada) {
+                sincronizarCarruselComentarios();
+            }
+        }, 150);
     });
 
     if (document.fonts && document.fonts.ready) {
-        document.fonts.ready.then(sincronizarCarruselComentarios);
+        document.fonts.ready.then(() => {
+            if (estadoCarruselComentarios.cargaCompletada) {
+                sincronizarCarruselComentarios();
+            }
+        });
     }
 }
 
 // Crea el DOM de una tarjeta de testimonio a partir del objeto comentario
-function crearTarjetaComentario(comentario, indiceColor = 0) {
+function crearTarjetaComentario(comentario) {
     const usuario = comentario.usuario;
     const iniciales = `${usuario.nombres?.charAt(0) || ''}${usuario.apellidos?.charAt(0) || ''}`.toUpperCase();
-    const estrellasSVG = Array.from({ length: 5 }, (_, i) => i < comentario.estrellas ? '<i class="bi bi-star-fill"></i>' : '<i class="bi bi-star"></i>').join('');
+    const valorEstrellas = Math.max(0, Math.min(5, Number(comentario.estrellas) || 0));
+    const estrellasHtml = generarEstrellasCardHtml(valorEstrellas);
     const item = document.createElement('div');
     item.className = 'carrusel-comentario-item';
     item.id = `comentario-usuario-${comentario.usuario.id}`;
     item.innerHTML = `
-        <div class="card-testimonio h-100" style="--color-card: ${obtenerColorTarjetaComentario(indiceColor)};">
-            <div class="estrellas mb-3" style="color: var(--celeste, #0d6efd);">${estrellasSVG}</div>
+        <div class="card-testimonio h-100">
+            <div class="estrellas mb-3" aria-label="${valorEstrellas} de 5 estrellas">${estrellasHtml}</div>
             <p>"${comentario.texto}"</p>
             <div class="testimonio-autor">
                 <div class="testimonio-avatar">${iniciales}</div>
                 <div>
                     <strong>${usuario.nombres} ${usuario.apellidos}</strong>
-                    <span class="d-block text-muted" style="font-size:.78rem;">${comentario.vehiculo}</span>
+                    <span class="d-block testimonio-vehiculo">${comentario.vehiculo}</span>
                 </div>
             </div>
         </div>`;
     return item;
 }
 
-// Añade al carrusel las tarjetas devueltas por la API si no existen ya
+// Añade al carrusel las tarjetas devueltas por la API y muestra estado vacío si no hay registros
 function renderizarComentariosBD(comentarios) {
     const grid = document.getElementById('gridTestimonios');
-    if (!grid || !comentarios?.length) return;
-    comentarios.forEach(comentario => {
-        if (!document.getElementById(`comentario-usuario-${comentario.usuario.id}`)) {
-            grid.appendChild(crearTarjetaComentario(comentario, grid.children.length));
-        }
-    });
+    if (!grid) return;
+    estadoCarruselComentarios.cargaCompletada = true;
+    if (comentarios === null) {
+        sincronizarCarruselComentarios({
+            icono: 'bi-exclamation-circle',
+            mensaje: 'No se pudieron cargar los comentarios de clientes.'
+        });
+        return;
+    }
+    if (Array.isArray(comentarios) && comentarios.length > 0) {
+        comentarios.forEach(comentario => {
+            if (!document.getElementById(`comentario-usuario-${comentario.usuario.id}`)) {
+                grid.appendChild(crearTarjetaComentario(comentario));
+            }
+        });
+    }
     sincronizarCarruselComentarios();
 }
 
-// Estado y handlers para selección de estrellas en el modal de comentario
+// Estado y handlers para selección de estrellas radio en el modal de comentario
 let estrellaSeleccionada = 0;
-document.querySelectorAll('.star-sel').forEach(star => {
-    star.addEventListener('mouseover', function () {
-        resaltarEstrellas(+this.dataset.val);
-    });
-    star.addEventListener('mouseout', function () {
-        resaltarEstrellas(estrellaSeleccionada);
-    });
-    star.addEventListener('click', function () {
-        estrellaSeleccionada = +this.dataset.val;
-        resaltarEstrellas(estrellaSeleccionada);
-        document.getElementById('starError').classList.add('d-none');
+document.querySelectorAll('input[name="ratingComentario"]').forEach(radio => {
+    radio.addEventListener('change', function () {
+        estrellaSeleccionada = +this.value;
+        document.getElementById('starError')?.classList.add('d-none');
     });
 });
 
-// Pinta las estrellas según el valor pasado
+// Sincroniza los inputs radio del modal con la calificación indicada (0 limpia la selección)
 function resaltarEstrellas(n) {
-    document.querySelectorAll('.star-sel').forEach(s => {
-        const v = +s.dataset.val;
-        s.classList.toggle('bi-star-fill', v <= n);
-        s.classList.toggle('bi-star', v > n);
-        s.style.color = v <= n ? 'var(--celeste, #0d6efd)' : '#ccc';
+    const valor = Number(n) || 0;
+    document.querySelectorAll('input[name="ratingComentario"]').forEach(radio => {
+        radio.checked = Number(radio.value) === valor;
     });
 }
 
@@ -436,29 +480,26 @@ function actualizarTarjetaComentario(comentario, usuarioNombre, usuarioId) {
     const grid = document.getElementById('gridTestimonios');
     if (!grid) return;
     const iniciales = usuarioNombre.split(' ').slice(0, 2).map(p => p[0].toUpperCase()).join('');
-    const estrellasSVG = Array.from({ length: 5 }, (_, i) => i < comentario.estrellas ? '<i class="bi bi-star-fill"></i>' : '<i class="bi bi-star"></i>').join('');
+    const valorEstrellas = Math.max(0, Math.min(5, Number(comentario.estrellas) || 0));
+    const estrellasHtml = generarEstrellasCardHtml(valorEstrellas);
     const idTarjeta = `comentario-usuario-${usuarioId}`;
     let tarjeta = document.getElementById(idTarjeta);
-    let colorRgb = tarjeta?.querySelector('.card-testimonio')?.style.getPropertyValue('--color-card')?.trim();
     if (!tarjeta) {
         const item = document.createElement('div');
         item.className = 'carrusel-comentario-item';
         item.id = idTarjeta;
-        colorRgb = obtenerColorTarjetaComentario(grid.children.length);
         grid.appendChild(item);
         tarjeta = item;
-    } else if (!colorRgb) {
-        colorRgb = obtenerColorTarjetaComentario(Array.from(grid.children).indexOf(tarjeta));
     }
     tarjeta.innerHTML = `
-        <div class="card-testimonio h-100" style="--color-card: ${colorRgb};">
-            <div class="estrellas mb-3" style="color: var(--celeste, #0d6efd);">${estrellasSVG}</div>
+        <div class="card-testimonio h-100">
+            <div class="estrellas mb-3" aria-label="${valorEstrellas} de 5 estrellas">${estrellasHtml}</div>
             <p style="text-align: justify;">"${comentario.texto}"</p>
             <div class="testimonio-autor">
                 <div class="testimonio-avatar">${iniciales}</div>
                 <div>
                     <strong>${usuarioNombre}</strong>
-                    <span class="d-block text-muted" style="font-size:.78rem;">${comentario.vehiculo}</span>
+                    <span class="d-block testimonio-vehiculo">${comentario.vehiculo}</span>
                 </div>
             </div>
         </div>`;
@@ -513,10 +554,9 @@ function mostrarToastExito(mensaje) {
     new bootstrap.Toast(toastEl, { delay: 4000 }).show();
 }
 
-// Carga inicial: Inicializa carrusel 2D de comentarios y actualiza tarjeta del usuario si existe
+// Carga inicial: Inicializa control del carrusel, obtiene comentarios desde BD y actualiza tarjeta del usuario si existe
 document.addEventListener('DOMContentLoaded', async () => {
     inicializarControlCarruselComentarios();
-    sincronizarCarruselComentarios();
 
     const comentarios = await obtenerComentariosBD();
     renderizarComentariosBD(comentarios);
@@ -586,10 +626,15 @@ async function cargarServiciosDestacados() {
         const resp = await fetch('/api/servicios/mas-usados');
         if (!resp.ok) throw new Error('Error al consultar los servicios más usados');
         const servicios = await resp.json();
-        renderizarServiciosDestacados(Array.isArray(servicios) ? servicios.slice(0, 5) : [], grid);
+        const lista = Array.isArray(servicios) ? servicios.slice(0, 5) : [];
+        if (lista.length === 0) {
+            grid.innerHTML = crearFilaEstadoGrid('bi-gear', 'Aún no hay servicios destacados disponibles.');
+            return;
+        }
+        renderizarServiciosDestacados(lista, grid);
     } catch (err) {
         console.error('Error al cargar servicios destacados:', err);
-        renderizarServiciosDestacados([], grid);
+        grid.innerHTML = crearFilaEstadoGrid('bi-exclamation-circle', 'No se pudieron cargar los servicios destacados.');
     }
 }
 
@@ -618,16 +663,16 @@ function renderizarServiciosDestacados(servicios, grid) {
                     <div class="card-servicio-flip-front">
                         <div class="card-servicio-flip-front-body" ${bgStyle}>
                             <div class="card-servicio-flip-icono"><i class="bi ${icono}" aria-hidden="true"></i></div>
-                            <h5 class="card-servicio-flip-titulo-frente">${nombreHtml}</h5>
+                            <h5 class="card-servicio-flip-titulo-frente">
+                                <svg class="card-servicio-flip-titulo-borde" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+                                    <polygon points="0,18 8,18 6,0 94,0 92,18 100,18 96,50 100,82 92,82 94,100 6,100 8,82 0,82 4,50"></polygon>
+                                </svg>
+                                <span>${nombreHtml}</span>
+                            </h5>
                             <span class="card-servicio-flip-precio">S/ ${precioHtml}</span>
                         </div>
                     </div>
                     <div class="card-servicio-flip-back">
-                        <div class="card-servicio-flip-orbs" aria-hidden="true">
-                            <div class="card-servicio-flip-orb orb-1"></div>
-                            <div class="card-servicio-flip-orb orb-2"></div>
-                            <div class="card-servicio-flip-orb orb-3"></div>
-                        </div>
                         <div class="card-servicio-flip-back-panel">
                             <h6 class="card-servicio-flip-titulo-atras">${nombreHtml}</h6>
                             <p class="card-servicio-flip-desc">${descHtml}</p>
@@ -647,7 +692,7 @@ function renderizarServiciosDestacados(servicios, grid) {
 
     const cardPersonalizado = `
         <div class="col-12 col-sm-6 col-lg-4">
-            <div class="card-servicio-flip" tabindex="0">
+            <div class="card-servicio-flip card-servicio-flip-personalizado" tabindex="0">
                 <div class="card-servicio-flip-inner">
                     <div class="card-servicio-flip-front">
                         <div class="card-servicio-flip-front-body card-servicio-flip-personalizado-front">
@@ -656,11 +701,6 @@ function renderizarServiciosDestacados(servicios, grid) {
                         </div>
                     </div>
                     <div class="card-servicio-flip-back">
-                        <div class="card-servicio-flip-orbs" aria-hidden="true">
-                            <div class="card-servicio-flip-orb orb-1"></div>
-                            <div class="card-servicio-flip-orb orb-2"></div>
-                            <div class="card-servicio-flip-orb orb-3"></div>
-                        </div>
                         <div class="card-servicio-flip-back-panel">
                             <h6 class="card-servicio-flip-titulo-atras">Servicio Personalizado</h6>
                             <p class="card-servicio-flip-desc">¿No encontraste lo que buscas? Cuéntanos qué necesita tu vehículo y nuestro equipo te brindará una atención a medida.</p>
@@ -708,13 +748,13 @@ async function cargarProductosDestacados() {
         if (!resp.ok) throw new Error('Error al consultar los productos más vendidos');
         const productos = await resp.json();
         if (!productos || productos.length === 0) {
-            grid.innerHTML = '<div class="col-12 text-center text-muted py-4"><i class="bi bi-box-seam me-2"></i>Aún no hay productos vendidos para destacar.</div>';
+            grid.innerHTML = crearFilaEstadoGrid('bi-box-seam', 'Aún no hay productos destacados disponibles.');
             return;
         }
         renderizarProductosDestacados(productos, grid);
     } catch (err) {
         console.error('Error al cargar productos destacados:', err);
-        grid.innerHTML = '<div class="col-12 text-center text-muted py-4"><i class="bi bi-exclamation-circle me-2"></i>No se pudieron cargar los productos destacados.</div>';
+        grid.innerHTML = crearFilaEstadoGrid('bi-exclamation-circle', 'No se pudieron cargar los productos destacados.');
     }
 }
 
@@ -770,7 +810,7 @@ function renderizarProductosDestacados(productos, grid) {
                         <span class="card-producto-precio">S/ ${precioHtml}</span>
                     </div>
                     <div class="card-producto-acciones">
-                        <a href="${hrefProducto}" data-producto-id="${escapeHtml(idProd)}" class="btn btn-sm btn-ver-destacado" aria-label="Ver ${nombreHtml}"><span class="btn-ver-destacado-fondo" aria-hidden="true"><svg class="btn-ver-destacado-icono" viewBox="0 0 24 24" fill="none"><path d="M4 12h15m-6-6 6 6-6 6"></path></svg></span><span class="btn-ver-destacado-texto">Ver</span></a>
+                        <a href="${hrefProducto}" data-producto-id="${escapeHtml(idProd)}" class="btn btn-sm btn-ver-destacado" aria-label="Ver ${nombreHtml}"><span class="btn-ver-destacado-fondo" aria-hidden="true"><i class="bi bi-arrow-right btn-ver-destacado-icono"></i></span><span class="btn-ver-destacado-texto">Ver</span></a>
                     </div>
                 </div>
             </div>

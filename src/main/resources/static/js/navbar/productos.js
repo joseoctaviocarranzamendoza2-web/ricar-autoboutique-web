@@ -114,18 +114,35 @@ function renderBotonesCategoria() {
     cont.innerHTML = html;
 }
 
+// Genera una fila de estado uniforme alineada verticalmente (icono + texto)
+function crearFilaEstadoProductos(iconoClase, mensaje) {
+    return `
+    <div class="col-12 text-center py-4 text-muted">
+        <span class="d-inline-flex align-items-center justify-content-center gap-2">
+            <i class="bi ${iconoClase} lh-1" aria-hidden="true"></i>
+            <span>${mensaje}</span>
+        </span>
+    </div>`;
+}
+
 // Carga productos desde la API y muestra spinner / mensajes de error si corresponde
 async function cargarProductosDesdeDB() {
     const grid = document.getElementById('gridProductos');
     if (!grid) return;
-    grid.innerHTML = `<div class="col-12 text-center py-5 text-muted"><div class="spinner-border text-primary mb-3" style="width:3rem;height:3rem;"></div><p class="fw-semibold">Cargando productos...</p></div>`;
+    grid.innerHTML = `
+    <div class="col-12 text-center py-4 text-muted">
+        <span class="d-inline-flex align-items-center justify-content-center gap-2">
+            <span class="spinner-border spinner-border-sm text-primary" aria-hidden="true"></span>
+            <span>Cargando productos disponibles...</span>
+        </span>
+    </div>`;
     try {
         const resp = await fetch('/api/productos/activos');
         if (!resp.ok) throw new Error('Error al cargar productos');
         const lista = await resp.json();
         _productosDB = lista.filter(p => !p.estado || p.estado === 'Activo');
         if (_productosDB.length === 0) {
-            grid.innerHTML = `<div class="col-12 text-center py-5 text-muted"><i class="bi bi-box-seam display-4 d-block mb-3"></i><p class="fw-semibold">No hay productos disponibles aún.</p><p class="small">El administrador debe cargar el catálogo de productos.</p></div>`;
+            grid.innerHTML = crearFilaEstadoProductos('bi-box-seam', 'Aún no hay productos disponibles en el catálogo.');
             document.getElementById('contadorProductos').innerHTML = 'Mostrando <strong>0</strong> productos';
             return;
         }
@@ -133,7 +150,7 @@ async function cargarProductosDesdeDB() {
         sincronizarCarritoConCatalogo();
     } catch (e) {
         console.error('Error cargando productos:', e);
-        grid.innerHTML = `<div class="col-12 text-center py-5 text-muted"><i class="bi bi-wifi-off display-4 d-block mb-3 text-danger"></i><p class="fw-semibold">Error de conexión al cargar productos.</p><button class="btn btn-primary mt-2" onclick="cargarProductosDesdeDB()"><i class="bi bi-arrow-clockwise me-1"></i>Reintentar</button></div>`;
+        grid.innerHTML = crearFilaEstadoProductos('bi-exclamation-circle', 'No se pudieron cargar los productos disponibles.');
     }
 }
 

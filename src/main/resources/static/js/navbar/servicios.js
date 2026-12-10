@@ -98,39 +98,40 @@ document.addEventListener('DOMContentLoaded', async () => {
     iniciarModalPersonalizado();
 });
 
+// Genera una fila de estado uniforme alineada verticalmente (icono + texto)
+function crearFilaEstadoServicios(iconoClase, mensaje) {
+    return `
+    <div class="col-12 text-center py-4 text-muted">
+        <span class="d-inline-flex align-items-center justify-content-center gap-2">
+            <i class="bi ${iconoClase} lh-1" aria-hidden="true"></i>
+            <span>${mensaje}</span>
+        </span>
+    </div>`;
+}
+
 // Obtiene el catálogo de servicios activos desde la API y muestra un spinner mientras carga
 async function cargarServiciosDesdeDB() {
     const grid = document.getElementById('grid-servicios-catalogo');
     if (!grid) return;
     grid.innerHTML = `
-    <div class="col-12 text-center py-5 text-muted">
-        <div class="spinner-border text-primary mb-3" style="width:3rem;height:3rem;"></div>
-        <p class="fw-semibold">Cargando servicios...</p>
+    <div class="col-12 text-center py-4 text-muted">
+        <span class="d-inline-flex align-items-center justify-content-center gap-2">
+            <span class="spinner-border spinner-border-sm text-primary" aria-hidden="true"></span>
+            <span>Cargando servicios disponibles...</span>
+        </span>
     </div>`;
     try {
         const resp = await fetch('/api/servicios/activos');
         if (!resp.ok) throw new Error('Error al cargar servicios');
         const servicios = await resp.json();
         if (servicios.length === 0) {
-            grid.innerHTML = `
-            <div class="col-12 text-center py-5 text-muted">
-                <i class="bi bi-gear display-4 d-block mb-3"></i>
-                <p class="fw-semibold">No hay servicios disponibles aún.</p>
-                <p class="small">El administrador debe cargar el catálogo de servicios.</p>
-            </div>`;
+            grid.innerHTML = crearFilaEstadoServicios('bi-gear', 'Aún no hay servicios disponibles en el catálogo.');
             return;
         }
         renderizarServicios(grid, servicios);
     } catch (e) {
         console.error('Error cargando servicios:', e);
-        grid.innerHTML = `
-        <div class="col-12 text-center py-5 text-muted">
-            <i class="bi bi-wifi-off display-4 d-block mb-3 text-danger"></i>
-            <p class="fw-semibold">Error de conexión al cargar servicios.</p>
-            <button class="btn btn-primary mt-2" onclick="cargarServiciosDesdeDB()">
-                <i class="bi bi-arrow-clockwise me-1"></i>Reintentar
-            </button>
-        </div>`;
+        grid.innerHTML = crearFilaEstadoServicios('bi-exclamation-circle', 'No se pudieron cargar los servicios disponibles.');
     }
 }
 

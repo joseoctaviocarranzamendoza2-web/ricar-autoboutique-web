@@ -13,7 +13,7 @@
     <!-- global.css: Estilos compartidos entre todas las páginas públicas; incluye variables de color y utilidades -->
     <link th:href="@{/css/global.css(v='6.48')}" rel="stylesheet">
     <!-- inicio.css: Estilos específicos de la página inicio (hero, carrusel, badges) -->
-    <link th:href="@{/css/navbar/inicio.css(v='1.73')}" rel="stylesheet">
+    <link th:href="@{/css/navbar/inicio.css(v='3.1')}" rel="stylesheet">
     <!-- Favicon del sitio -->
     <link rel="icon" th:href="@{/img/icono/icon.png}" type="image/png">
 </head>
@@ -129,7 +129,10 @@
                 <!-- Servicios más usados: Renderizados dinámicamente desde la BD vía inicio.js + tarjeta Personalizado -->
                 <div class="row g-4" id="gridServiciosDestacados">
                     <div class="col-12 text-center py-4 text-muted">
-                        <div class="spinner-border spinner-border-sm text-primary me-2"></div>Cargando servicios destacados...
+                        <span class="d-inline-flex align-items-center justify-content-center gap-2">
+                            <span class="spinner-border spinner-border-sm text-primary" aria-hidden="true"></span>
+                            <span>Cargando servicios destacados...</span>
+                        </span>
                     </div>
                 </div>
             </div>
@@ -145,7 +148,10 @@
                 <!-- Productos más vendidos: Renderizados dinámicamente desde la BD vía inicio.js -->
                 <div class="row g-4" id="gridProductosDestacados">
                     <div class="col-12 text-center py-4 text-muted">
-                        <div class="spinner-border spinner-border-sm text-primary me-2"></div>Cargando productos destacados...
+                        <span class="d-inline-flex align-items-center justify-content-center gap-2">
+                            <span class="spinner-border spinner-border-sm text-primary" aria-hidden="true"></span>
+                            <span>Cargando productos destacados...</span>
+                        </span>
                     </div>
                 </div>
                 <div class="text-center mt-5">
@@ -227,61 +233,16 @@
                     <span class="etiqueta-seccion etiqueta-seccion-destacada">Lo que dicen nuestros clientes</span>
                     <h2 class="titulo-seccion titulo-seccion-animado mt-2">Testimonios reales</h2>
                 </div>
-                <div class="carrusel-comentarios-wrapper" id="carruselComentariosWrapper" aria-label="Carrusel de testimonios de clientes (mantén presionado con el clic para pausar)">
+                <!-- Comentarios de clientes: Renderizados dinámicamente desde la BD vía inicio.js -->
+                <div class="text-center py-4 text-muted" id="estadoComentarios">
+                    <span class="d-inline-flex align-items-center justify-content-center gap-2">
+                        <span class="spinner-border spinner-border-sm text-primary" aria-hidden="true"></span>
+                        <span>Cargando comentarios de clientes...</span>
+                    </span>
+                </div>
+                <div class="carrusel-comentarios-wrapper d-none" id="carruselComentariosWrapper" aria-label="Carrusel de testimonios de clientes (mantén presionado con el clic para pausar)">
                     <div class="carrusel-comentarios-pista" id="carruselComentariosPista">
-                        <div class="carrusel-comentarios-grupo" id="gridTestimonios">
-                            <div class="carrusel-comentario-item">
-                                <div class="card-testimonio h-100" style="--color-card: 86, 174, 232;">
-                                    <div class="estrellas mb-3">
-                                        <i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i>
-                                        <i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i>
-                                        <i class="bi bi-star-fill"></i>
-                                    </div>
-                                    <p style="text-align: justify;">"Excelente atención. Llevé mi Corolla para cambio de aceite y me revisaron los frenos sin costo adicional. Muy profesionales."</p>
-                                    <div class="testimonio-autor">
-                                        <div class="testimonio-avatar">CR</div>
-                                        <div>
-                                            <strong>Carlos Ríos</strong>
-                                            <span class="d-block text-muted" style="font-size:.78rem;">Toyota Corolla 2019</span>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="carrusel-comentario-item">
-                                <div class="card-testimonio h-100" style="--color-card: 21, 101, 192;">
-                                    <div class="estrellas mb-3">
-                                        <i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i>
-                                        <i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i>
-                                        <i class="bi bi-star-fill"></i>
-                                    </div>
-                                    <p style="text-align: justify;">"Muy buen servicio, me diagnosticaron un problema eléctrico que en otro taller no encontraron. Rápido y con garantía."</p>
-                                    <div class="testimonio-autor">
-                                        <div class="testimonio-avatar">MT</div>
-                                        <div>
-                                            <strong>María Torres</strong>
-                                            <span class="d-block text-muted" style="font-size:.78rem;">Hyundai Tucson 2021</span>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="carrusel-comentario-item">
-                                <div class="card-testimonio h-100" style="--color-card: 14, 165, 233;">
-                                    <div class="estrellas mb-3">
-                                        <i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i>
-                                        <i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i>
-                                        <i class="bi bi-star-half"></i>
-                                    </div>
-                                    <p style="text-align: justify;">"Compré herramientas y repuestos aquí. Tienen todo a buen precio y el personal sabe mucho de lo que vende. Recomendado."</p>
-                                    <div class="testimonio-autor">
-                                        <div class="testimonio-avatar">JH</div>
-                                        <div>
-                                            <strong>Jorge Huanca</strong>
-                                            <span class="d-block text-muted" style="font-size:.78rem;">Nissan Sentra 2020</span>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
+                        <div class="carrusel-comentarios-grupo" id="gridTestimonios"></div>
                         <div class="carrusel-comentarios-grupo" id="gridTestimoniosClon" aria-hidden="true"></div>
                     </div>
                 </div>
@@ -306,15 +267,20 @@
                 </div>
                 <!-- Cuerpo del modal donde se recopilan los datos del comentario -->
                 <div class="modal-body">
-                    <!-- Campo de calificación: Usa un conjunto de iconos clicables para simular estrellas y permitir seleccionar una valoración -->
+                    <!-- Campo de calificación: Selector de estrellas radio (Uiverse) en color dorado claro -->
                     <div class="mb-3">
-                        <label class="form-label fw-semibold">Calificación <span class="text-danger">*</span></label>
-                        <div id="starsInput" class="d-flex gap-2 fs-4" style="cursor:pointer;">
-                            <i class="bi bi-star star-sel" data-val="1"></i>
-                            <i class="bi bi-star star-sel" data-val="2"></i>
-                            <i class="bi bi-star star-sel" data-val="3"></i>
-                            <i class="bi bi-star star-sel" data-val="4"></i>
-                            <i class="bi bi-star star-sel" data-val="5"></i>
+                        <label class="form-label fw-semibold d-block">Calificación <span class="text-danger">*</span></label>
+                        <div id="starsInput" class="rating-comentario" role="radiogroup" aria-label="Calificación con estrellas">
+                            <input value="5" name="ratingComentario" id="comStar5" type="radio">
+                            <label for="comStar5" title="5 estrellas"></label>
+                            <input value="4" name="ratingComentario" id="comStar4" type="radio">
+                            <label for="comStar4" title="4 estrellas"></label>
+                            <input value="3" name="ratingComentario" id="comStar3" type="radio">
+                            <label for="comStar3" title="3 estrellas"></label>
+                            <input value="2" name="ratingComentario" id="comStar2" type="radio">
+                            <label for="comStar2" title="2 estrellas"></label>
+                            <input value="1" name="ratingComentario" id="comStar1" type="radio">
+                            <label for="comStar1" title="1 estrella"></label>
                         </div>
                         <!-- Mensaje de error oculto que aparece si el usuario no selecciona una calificación -->
                         <div id="starError" class="text-danger small mt-1 d-none">Selecciona una calificación.</div>
@@ -355,6 +321,6 @@
     <!-- global.js: Scripts compartidos de interacción general, validación de formularios y comportamientos de navbar -->
     <script th:src="@{/js/global.js(v='5.4')}"></script>
     <!-- inicio.js: Lógica de comportamiento específica de la página de inicio -->
-    <script th:src="@{/js/navbar/inicio.js(v='2.1')}"></script>
+    <script th:src="@{/js/navbar/inicio.js(v='3.1')}"></script>
 </body>
 </html>

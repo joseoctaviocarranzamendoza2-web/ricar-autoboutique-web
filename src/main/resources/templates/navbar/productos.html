@@ -130,9 +130,11 @@
                 <!-- Grid dinámico de productos: Se rellena desde productos.js con tarjetas de producto según el filtro activo -->
                 <div id="gridProductos" class="row g-4">
                     <!-- Las tarjetas de producto se renderizan aquí mediante JavaScript cuando llega la información del catálogo -->
-                    <div class="col-12 text-center py-5 text-muted">
-                        <div class="spinner-border text-primary mb-3" style="width:3rem;height:3rem;"></div>
-                        <p class="fw-semibold">Cargando productos...</p>
+                    <div class="col-12 text-center py-4 text-muted">
+                        <span class="d-inline-flex align-items-center justify-content-center gap-2">
+                            <span class="spinner-border spinner-border-sm text-primary" aria-hidden="true"></span>
+                            <span>Cargando productos disponibles...</span>
+                        </span>
                     </div>
                 </div>
                 <!-- Mensaje de no resultados: Se muestra cuando el filtrado no encuentra productos compatibles -->
@@ -250,6 +252,6 @@
     <!-- global.js: Scripts compartidos de interacción general, validación de formularios y comportamientos de navbar -->
     <script th:src="@{/js/global.js(v='5.4')}"></script>
     <!-- productos.js: Lógica de comportamiento específica de la página de productos -->
-    <script th:src="@{/js/navbar/productos.js(v='1.5')}"></script>
+    <script th:src="@{/js/navbar/productos.js(v='1.6')}"></script>
 </body>
 </html>
